@@ -342,6 +342,7 @@ function roof(cx,cz,w,y,col,type){
 }
 function tower(cx,cz,w,y0,y1,col,type,hm){box(cx,y0,cz,w,y1-y0,w,col);windows(cx,cz,w,y0,y1,hm);roof(cx,cz,w,y1,col,type)}
 
+const WATER_SPEED=.45;   // how fast the water in falls and channels runs (1 = the original speed)
 /* waterfalls: a falling sheet with scrolling streaks. They stay still while frozen and start to flow
    once the snow at their top has melted (see frame); until then they show as ice. fade=true thins the sheet out toward the bottom. */
 function fallSheet(x,y,z,wd,h,ry,fade,shell,flat){   // flat=true: a level surface flowing toward +ry (channels, runs on the rock)
@@ -893,7 +894,7 @@ function frame(t){
    f.sw=(f.sw||0)+dt*f.act;f.th+=f.sp*dt/f.R*2*f.act;f.g.position.y=.12+Math.sin(f.sw*2+f.ph)*.012}
   const rr=f.R+Math.sin((f.sw||0)*.7+f.ph)*.3,x=Math.sin(f.th)*rr,z=Math.cos(f.th)*rr;f.g.position.x=x;f.g.position.z=z;
   f.g.rotation.y=f.th+(f.sp>0?0:PI);f.tail.rotation.y=Math.sin((f.sw||0)*9+f.ph)*.45*(f.act||0)}
- for(const f of falls){const tg=snowS(f.x,f.z)<.3?1:0;f.flow+=(tg-f.flow)*Math.min(1,dt*1.2);f.t+=dt*f.flow;f.m.uniforms.uT.value=f.t;f.m.uniforms.uF.value=f.flow}
+ for(const f of falls){const tg=snowS(f.x,f.z)<.3?1:0;f.flow+=(tg-f.flow)*Math.min(1,dt*1.2);f.t+=dt*f.flow*WATER_SPEED;f.m.uniforms.uT.value=f.t;f.m.uniforms.uF.value=f.flow}
  for(const tr of trees)if(!tr.woke&&snowS(tr.g.position.x,tr.g.position.z)<.25){tr.woke=true;poke(tr.g);SFX.tree();setTimeout(SFX.bird,250)}
  for(let i=anims.length-1;i>=0;i--){const a=anims[i],o=a.o,q=o.userData.kind;a.t+=dt;const e2=Math.exp(-a.t*3.5),t2=a.t;
   if(q==='tree'){o.rotation.z=a.rz+Math.sin(t2*22)*.14*e2;o.rotation.x=a.rx+Math.sin(t2*17+1)*.08*e2}
