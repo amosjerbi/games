@@ -107,10 +107,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <div class="dock" id="dock" role="dialog" aria-label="Settings" hidden>
   <div class="dhead"><b>Settings</b><button class="chip" id="dclose" type="button" aria-label="Close settings">Close</button></div>
   <div class="sect">Level</div>
-  <form class="seed" id="seedf"><label for="seedv">Seed</label><input id="seedv" type="number" inputmode="numeric" min="0" max="999999999" step="1"><button class="chip" type="submit">Go</button></form>
+  <form class="seed" id="seedf"><label for="seedv">Level</label><input id="seedv" type="number" inputmode="numeric" min="0" max="999999999" step="1"><button class="chip" type="submit">Go</button></form>
   <button class="go" id="gen" type="button">New level</button>
   <button id="elb" type="button" aria-expanded="false" aria-controls="elp">Elements</button>
-  <div class="sect">Look</div>
   <div class="pals" id="pals" role="radiogroup" aria-label="Palette"></div>
   <button class="tog" id="ps1" type="button" aria-pressed="false" title="Pixelated retro look (P)">Retro</button>
   <button class="tog" id="grad" type="button" aria-pressed="true">Glow</button>
@@ -173,18 +172,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <script>
 {
 const PALS=[
- {n:'Orchard',roof:'#7b2d55',rock:'#c9a54e',rock2:'#a8843a',tower:'#f4e7cc',tower2:'#e3cfa6',accent:'#e0a53a',accent2:'#c7506a',water:'#6a9aa8',rim:'#fbf1dc',base:'#6b2a4c',sand:'#efdcb0',dome:'#e0a53a',win:'#3a1530',bg:['#4a2340','#1e0d1a']},
  {n:'Cream brick',roof:'#8f2a24',rock:'#94b06a',rock2:'#6f9152',tower:'#d6503f',tower2:'#f2e4c4',accent:'#2f6b4a',accent2:'#f2c46a',water:'#6fb3a0',rim:'#fbf3df',base:'#e9dcb8',sand:'#f3e6c6',dome:'#2f6b4a',win:'#6b2a22',bg:['#f6eedb','#d9c9a3']},
- {n:'Holly',roof:'#1f5a3a',rock:'#2c6243',rock2:'#1c4630',tower:'#fbf7ee',tower2:'#e6dfcf',accent:'#e8b84a',accent2:'#d8323c',water:'#3d7f86',rim:'#fffaf0',base:'#1c4630',sand:'#efe6d2',dome:'#d8323c',win:'#2a0f12',bg:['#8e1f2a','#3a0a10']},
  {n:'Sage and terracotta',roof:'#5f7d5a',rock:'#b5c4a0',rock2:'#94a882',tower:'#d9875f',tower2:'#c46e4a',accent:'#4f6b4a',accent2:'#e3a07a',water:'#8fbfb0',rim:'#f6f1e4',base:'#b85f40',sand:'#ece2cc',dome:'#5f7d5a',win:'#4a2a1e',bg:['#9fb08c','#5e7356']},
  {n:'Meadow',roof:'#7a5cc4',rock:'#8fcf5a',rock2:'#6aad42',tower:'#fffdf4',tower2:'#f3ead2',accent:'#ffcc33',accent2:'#f07aa8',water:'#4fa3d9',rim:'#ffffff',base:'#7a5cc4',sand:'#f7efcf',dome:'#ffcc33',win:'#3d3470',bg:['#bfe3f5','#6fb0d8']},
- {n:'Ember forest',roof:'#c0392b',rock:'#58784a',rock2:'#3e5a36',tower:'#e9d7b0',tower2:'#d98a5a',accent:'#c0392b',accent2:'#f2b34a',water:'#2f7d78',rim:'#efe2c2',base:'#7a2a24',sand:'#e6d3a8',dome:'#c0392b',win:'#2a1a14',bg:['#22352a','#0b120e']},
  {n:'Lagoon',roof:'#e0735a',rock:'#e6dcae',rock2:'#c9bf8a',tower:'#9cc4b8',tower2:'#b07a8c',accent:'#f0a582',accent2:'#d98a6c',water:'#3d9c8e',rim:'#d8f0c9',base:'#6db5a3',sand:'#e9dfb4',dome:'#3f3346',win:'#5e3048',bg:['#2a5862','#0c1e24']},
- {n:'Atoll',roof:'#d9825b',rock:'#668884',rock2:'#3f5a5c',tower:'#d5dfe6',tower2:'#aebfcb',accent:'#e0cf9f',accent2:'#c2a76f',water:'#83cfc6',rim:'#f3ead0',base:'#a4dbd3',sand:'#ead7a2',dome:'#3a2c2a',win:'#2a3433',bg:['#a5e0d8','#4fa9a6']},
  {n:'Dusk',roof:'#a54fc7',rock:'#c2b4ea',rock2:'#9fd0c0',tower:'#93c6ec',tower2:'#b29ee6',accent:'#e07ad8',accent2:'#c9e7a0',water:'#3fb59b',rim:'#e4f6d8',base:'#7d7fc8',sand:'#cfe6b0',dome:'#a54fc7',win:'#4e3f8a',bg:['#4f4e99','#1f1f52']},
- {n:'Ember',roof:'#f6d35b',rock:'#f2b58e',rock2:'#e88b6d',tower:'#ef6f55',tower2:'#f49a6a',accent:'#f6d35b',accent2:'#3fb6a8',water:'#9fdcc4',rim:'#f8efe0',base:'#d65a4a',sand:'#f6dcb0',dome:'#c9443a',win:'#8e2f2a',bg:['#c4e8d6','#e6b496']},
  {n:'Frost',roof:'#5876e6',rock:'#c4d6fa',rock2:'#97b3ee',tower:'#d8e7ff',tower2:'#b4cbf7',accent:'#5876e6',accent2:'#8fe0ff',water:'#6f9cf5',rim:'#eef4ff',base:'#8aa8ee',sand:'#dfe9ff',dome:'#e9f1ff',win:'#3c58c4',bg:['#3a5fc0','#132660']},
- {n:'Moss',roof:'#d9734f',rock:'#7fa36a',rock2:'#5c8355',tower:'#e9e0c8',tower2:'#c9b48a',accent:'#d9734f',accent2:'#f2c46a',water:'#4a8fa3',rim:'#dfeccb',base:'#6f8f86',sand:'#e3d6a8',dome:'#2f4a3a',win:'#3b3528',bg:['#24443e','#0e1d1b']},
  {n:'Sakura',roof:'#c94c68',rock:'#f2c6d0',rock2:'#e7a9b8',tower:'#fff5f3',tower2:'#f6dcd8',accent:'#d9607a',accent2:'#8fbf9f',water:'#8fd0d6',rim:'#fffaf8',base:'#e9a0b0',sand:'#f6e3d8',dome:'#d9607a',win:'#6b3a48',bg:['#fbe7ea','#e9b8c3']},
  {n:'Desert',roof:'#2f8f9d',rock:'#e0a96d',rock2:'#c98a52',tower:'#f2dcb8',tower2:'#d9b98a',accent:'#e86a3a',accent2:'#2f8f9d',water:'#3fb0b8',rim:'#fbf0dc',base:'#c46a3a',sand:'#f3dcb0',dome:'#2f8f9d',win:'#5a3420',bg:['#f6d9a8','#e09a5a']},
  {n:'Midnight gold',roof:'#e8b33a',rock:'#3a4466',rock2:'#2b3352',tower:'#c9b98a',tower2:'#9a8a5e',accent:'#ffd36b',accent2:'#e8a93a',water:'#2b5f8a',rim:'#e9dfc0',base:'#252d48',sand:'#d8c9a0',dome:'#ffd36b',win:'#141a2e',bg:['#1b2140','#0a0d1c']},
@@ -196,7 +189,10 @@ const BGS=[{n:'Match level',c:null},{n:'Midnight',c:'#0f1320'},{n:'Navy',c:'#1c2
 const EL=[['rock','Rock spire'],['crystals','Loose rocks'],['tower','Main tower'],['side','Side towers'],['outer','Outer towers'],['buttress','Buttress'],['windows','Windows and doors'],['crenel','Battlements'],['dome','Domes'],['spire','Spires'],['lookout','Lookouts'],['flags','Flags'],['stairs','Stairs'],['arches','Arches'],['gate','Gates'],['bridge','Bridges'],['falls','Waterfalls'],['trees','Pine trees'],['cars','Cars on the ring road'],['fish','Fish in the pool'],['moon','Crescent moon'],['stars','Stars']];
 const on=Object.fromEntries(EL.map(e=>[e[0],true]));
 const $=s=>document.querySelector(s), stage=$('#stage'), PI=Math.PI;
-let palSel=-1;
+// saved settings and gallery entries used to store a theme by its place in this older list
+const OLD_PALS=['Orchard','Cream brick','Holly','Sage and terracotta','Meadow','Ember forest','Lagoon','Atoll','Dusk','Ember','Frost','Moss','Sakura','Desert','Midnight gold','Violet hour','Lotus pond','Mono'];
+const palIdx=n=>PALS.findIndex(p=>p.n===n), DEFAULT_PAL=palIdx('Lotus pond');
+let palSel=DEFAULT_PAL;
 
 /* ---------- renderer ---------- */
 let renderer;
@@ -803,7 +799,7 @@ function newLevel(s){seed=s??Math.floor(Math.random()*1e6);$('#seedv').value=see
 $('#gen').onclick=()=>newLevel();$('#next').onclick=()=>newLevel();
 $('#again').onclick=()=>build(seed);
 const palsEl=$('#pals');
-function renderPals(){palsEl.innerHTML=[`<button type="button" role="radio" data-i="-1" aria-checked="${palSel<0}"><i class="pz" style="background:conic-gradient(#c4372f,#f1e6c8,#7fa35b,#5876e6,#a54fc7,#c4372f)"></i><span>Random</span></button>`]
+function renderPals(){palsEl.innerHTML=[]
  .concat(PALS.map((p,i)=>`<button type="button" role="radio" data-i="${i}" aria-checked="${palSel===i}"><i class="pz">${[p.rock,p.tower,p.roof,p.base].map(c=>`<b style="background:${c}"></b>`).join('')}</i><span>${p.n}</span></button>`)).join('')}
 palsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;palSel=+b.dataset.i;renderPals();build(seed);save()});
 $('#seedf').addEventListener('submit',e=>{e.preventDefault();const raw=$('#seedv').value,v=Math.floor(Math.abs(+raw));if(raw!==''&&Number.isFinite(v)){newLevel(Math.min(v,999999999));$('#seedv').blur()}else flash('Type a whole number for the seed')});
@@ -858,9 +854,9 @@ function openGal(o){galEl.hidden=!o;galb.setAttribute('aria-expanded',o);if(o){r
 galb.onclick=e=>{e.stopPropagation();openGal(galEl.hidden)};$('#galclose').onclick=()=>openGal(false);
 let clearArm=0;$('#galclear').onclick=()=>{const b=$('#galclear');if(Date.now()-clearArm<3000){try{localStorage.removeItem(GKEY)}catch(_){}renderGal();b.textContent='Clear';clearArm=0}else{clearArm=Date.now();b.textContent='Tap again to clear';setTimeout(()=>{b.textContent='Clear'},3000)}};
 $('#gg').addEventListener('click',e=>{const b=e.target.closest('.gc');if(!b)return;const it=b.dataset.i==='demo'?DEMO:loadGal()[+b.dataset.i];if(!it)return;
- if(Number.isInteger(it.pal)&&it.pal>=0&&it.pal<PALS.length){palSel=it.pal;renderPals();save()}openGal(false);newLevel(Number(it.seed)|0);visitThawed()});
-function save(){try{localStorage.setItem('pillarThaw',JSON.stringify({bgIdx,custom,glow,pal:palSel,on,muted,ps1}))}catch(_){}}
-try{const s=JSON.parse(localStorage.getItem('pillarThaw')||'null');if(s){bgIdx=s.bgIdx||0;custom=s.custom||null;glow=s.glow!==false;{const v=+(s.pal??-1);palSel=Number.isInteger(v)&&v>=-1&&v<PALS.length?v:-1}if(custom)$('#cc').value=custom;
+ {const i=palIdx(it.name);if(i>=0){palSel=i;renderPals();save()}}openGal(false);newLevel(Number(it.seed)|0);visitThawed()});
+function save(){try{localStorage.setItem('pillarThaw',JSON.stringify({bgIdx,custom,glow,pal:PALS[palSel]?.n,on,muted,ps1}))}catch(_){}}
+try{const s=JSON.parse(localStorage.getItem('pillarThaw')||'null');if(s){bgIdx=s.bgIdx||0;custom=s.custom||null;glow=s.glow!==false;{const n=typeof s.pal==='string'?s.pal:OLD_PALS[+s.pal],i=palIdx(n);palSel=i>=0?i:DEFAULT_PAL}if(custom)$('#cc').value=custom;
  if(s.on)for(const q in s.on)if(q in on)on[q]=!!s.on[q];muted=!!s.muted;ps1=!!s.ps1;$('#ps1').setAttribute('aria-pressed',ps1);$('#grad').setAttribute('aria-pressed',glow);markBg()}}catch(_){}
 setMute(muted);renderEl();renderPals();
 
