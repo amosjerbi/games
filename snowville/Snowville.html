@@ -106,10 +106,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </style>
 <div class="dock" id="dock" role="dialog" aria-label="Settings" hidden>
   <div class="dhead"><b>Settings</b><button class="chip" id="dclose" type="button" aria-label="Close settings">Close</button></div>
-  <div class="sect">Level</div>
-  <form class="seed" id="seedf"><label for="seedv">Level</label><input id="seedv" type="number" inputmode="numeric" min="0" max="999999999" step="1"><button class="chip" type="submit">Go</button></form>
+  <form class="seed" id="seedf"><input id="seedv" type="number" inputmode="numeric" min="0" max="999999999" step="1" aria-label="Level number, press Enter to go" enterkeyhint="go"><button id="elb" type="button" aria-expanded="false" aria-controls="elp">Elements</button></form>
   <button class="go" id="gen" type="button">New level</button>
-  <button id="elb" type="button" aria-expanded="false" aria-controls="elp">Elements</button>
   <div class="pals" id="pals" role="radiogroup" aria-label="Palette"></div>
   <button class="tog" id="ps1" type="button" aria-pressed="false" title="Pixelated retro look (P)">Retro</button>
   <button class="tog" id="grad" type="button" aria-pressed="true">Glow</button>
