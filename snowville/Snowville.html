@@ -127,7 +127,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .elg label{display:flex;align-items:center;gap:10px;min-height:42px;cursor:pointer}
 .elg input{width:20px;height:20px;margin:0;accent-color:#ffd36b;flex:none}
 #sky{position:absolute;inset:0;pointer-events:none}#sky svg{display:block}
-#dot{position:fixed;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3),0 0 16px 4px rgba(255,179,71,.7);pointer-events:none;display:none;z-index:2}
+#dot{position:fixed;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;transform:rotate(45deg);border:2px solid #fff;box-sizing:border-box;background:transparent;filter:drop-shadow(0 0 1px rgba(0,0,0,.45)) drop-shadow(0 0 6px rgba(255,179,71,.6));pointer-events:none;display:none;z-index:2}
 #flash{position:fixed;left:50%;top:50%;transform:translate(-50%,-180px);padding:10px 18px;border-radius:12px;background:rgba(40,28,10,.85);border:1px solid var(--sun);color:#ffd98a;font-weight:500;font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:5;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #flash.on{opacity:1}
 #win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:24px 28px;border-radius:18px;background:rgba(18,24,30,.82);backdrop-filter:blur(8px);color:#fff;text-align:center;z-index:6;border:1px solid rgba(255,179,71,.5);max-width:90vw}
@@ -343,19 +343,21 @@ function roof(cx,cz,w,y,col,type){
 function tower(cx,cz,w,y0,y1,col,type,hm){box(cx,y0,cz,w,y1-y0,w,col);windows(cx,cz,w,y0,y1,hm);roof(cx,cz,w,y1,col,type)}
 
 /* waterfalls: a falling sheet with scrolling streaks. They stay still while frozen and start to flow
-   once the snow at their top has melted (see frame). fade=true thins the sheet out toward the bottom. */
+   once the snow at their top has melted (see frame); until then they show as ice. fade=true thins the sheet out toward the bottom. */
 function fallSheet(x,y,z,wd,h,ry,fade,shell){
  if(mute)return;
  const m=new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,depthWrite:false,
-  uniforms:{uT:{value:0},uW:{value:new THREE.Color(P.water)},uH:{value:h},uFade:{value:fade?1:0}},
+  uniforms:{uT:{value:0},uF:{value:0},uW:{value:new THREE.Color(P.water)},uH:{value:h},uFade:{value:fade?1:0}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float uT,uH,uFade;uniform vec3 uW;varying vec2 vUv;
+  fragmentShader:`uniform float uT,uF,uH,uFade;uniform vec3 uW;varying vec2 vUv;
    float hs(float n){return fract(sin(n*91.7)*43758.5);}
    void main(){float c=floor(vUv.x*6.),r=hs(c);
     float s=fract(vUv.y*uH*.55+uT*(1.1+r*.9)+r*5.);
     float st=smoothstep(0.,.1,s)*smoothstep(.5,.22,s);
     vec3 col=mix(uW*1.15,vec3(1.),st*.7+.2);
-    float a=.93*mix(.5,1.,smoothstep(0.,.14,vUv.x)*smoothstep(1.,.86,vUv.x));
+    vec3 ice=mix(vec3(.86,.94,1.),vec3(1.),smoothstep(.3,.7,fract(vUv.x*3.+vUv.y*uH*.15))*.35);
+    col=mix(ice,col,uF);
+    float a=mix(.97,.93,uF)*mix(.5,1.,smoothstep(0.,.14,vUv.x)*smoothstep(1.,.86,vUv.x));
     if(uFade>.5)a*=smoothstep(0.,.75,vUv.y);
     gl_FragColor=vec4(col,a);}`});
  const g=new THREE.PlaneGeometry(wd,h);own.push(g);own.push(m);
@@ -370,9 +372,21 @@ function stream(path){
   const a=path[q],b=path[q+1],dx=b.i-a.i,dz=b.j-a.j,ex=a.i+dx*.5,ez=a.j+dz*.5,ry=Math.atan2(dx,dz);
   box(a.i+dx*.1,a.h,a.j+dz*.1,dx?.82:wd,.07,dz?.82:wd,P.water);         // water running across this cell's top
   const y0=b.h||.14;
-  if(a.h-y0>.2){const m=fallSheet(ex+dx*.02,(a.h+y0)/2,ez+dz*.02,wd+.06,a.h-y0,ry,false,true);if(m)falls.push({m,x:a.i,z:a.j,t:0,flow:0});
+  if(a.h-y0>.2){const m=fallSheet(ex+dx*.02,(a.h+y0)/2,ez+dz*.02,wd+.06,a.h-y0,ry,false,false);if(m)falls.push({m,x:a.i,z:a.j,t:0,flow:0});
    const fy=b.h||.1;for(let f=0;f<3;f++)box(ex+dx*(.25+f*.2)+(dz?R(-.3,.3):0),fy,ez+dz*(.25+f*.2)+(dx?R(-.3,.3):0),R(.25,.45),.07,R(.25,.45),P.rim)}
  }
+}
+/* a raised stone channel from the main tower out over the pool; the water pours off its end in one tall fall */
+function aqueduct(sx,sz,ex,ez,y,hm){
+ const dx=ex-sx,dz=ez-sz,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,ry=Math.atan2(dx,dz),mx=(sx+ex)/2,mz=(sz+ez)/2,px=uz,pz=-ux;
+ box(mx,y-.45,mz,1.1,.45,L,P.tower2,ry);
+ for(const sd of [-.5,.5])box(mx+px*sd,y,mz+pz*sd,.14,.26,L,P.tower2,ry);
+ box(mx,y-.02,mz,.82,.08,L,P.water,ry);
+ for(let d=1.6;d<L-.8;d+=2.4){const x=sx+ux*d,z=sz+uz*d,hb=hm.get(k(Math.round(x),Math.round(z)))||0;if(y-.45-hb>.8)box(x,hb,z,.55,y-.45-hb,.55,P.tower2,ry)}
+ box(ex+ux*.2,y-.5,ez+uz*.2,1.2,.55,.5,P.rim,ry);
+ const fx=ex+ux*.52,fz=ez+uz*.52,m=fallSheet(fx,(y-.1+.14)/2,fz,.86,y-.24,ry,false,false);
+ for(let f=0;f<5;f++)box(fx+ux*R(-.1,.35)+px*R(-.55,.55),.1,fz+uz*R(-.1,.35)+pz*R(-.55,.55),R(.3,.55),.08,R(.3,.55),P.rim);
+ if(m)falls.push({m,x:ex,z:ez,t:0,flow:0});
 }
 /* raised walkway between two towers: a deck with a trim band, and a pier under long spans */
 function walkway(x1,z1,x2,z2,y,hm,col){
@@ -484,7 +498,7 @@ function build(seed){
    }
    const pathTop=(x1,z1,x2,z2)=>{let m=0;for(let f=0;f<=1;f+=.1)m=Math.max(m,hm.get(k(Math.round(x1+(x2-x1)*f),Math.round(z1+(z2-z1)*f)))||0);return m};
    sec(on.outer,()=>{
-    for(const o of outs){tower(o.x,o.z,o.w,0,o.h,o.c,o.t,hm);blockA.push(o.a);outerFoot.push([o.x,o.z,o.w/2+.35])}
+    for(const o of outs){tower(o.x,o.z,o.w,0,o.h,o.c,o.t,hm);blockA.push(o.a);outerFoot.push([o.x,o.z,o.w/2+.35,o.h])}
     for(const o of outs){const y=Math.max(pathTop(cx,cz,o.x,o.z)+1.2,Math.min(top,o.h)-R(.8,2.2));if(y<Math.min(top,o.h)-.4)walkway(cx,cz,o.x,o.z,y,hm,chance(.5)?P.tower2:P.tower)}
     if(outs.length>2)for(let q=0;q<outs.length;q++){const o=outs[q],o2=outs[(q+1)%outs.length];if(!chance(.45))continue;
      const y=Math.max(pathTop(o.x,o.z,o2.x,o2.z)+1.2,Math.min(o.h,o2.h)-R(.6,1.6));if(y<Math.min(o.h,o2.h)-.4)walkway(o.x,o.z,o2.x,o2.z,y,hm,o.c)}
@@ -517,7 +531,7 @@ function build(seed){
     path.push({i:o.i,j:o.j,h:hm.get(k(o.i,o.j))})}
    return null};
   const tops=[...hm].map(([key,h])=>{const [i,j]=key.split(',').map(Number);return{i,j,h}}).filter(c=>c.h>=3&&!blocked(c.i,c.j)).sort((a,b)=>b.h-a.h);
-  const nf=chance(.8)?RI(1,2):0,picked=[];
+  const nf=RI(1,2),picked=[];
   // try many starts; prefer tall streams that end on the side the camera faces at first (+x, +z)
   const cands=[];
   for(let q=0;q<40&&tops.length;q++){
@@ -527,7 +541,27 @@ function build(seed){
   for(const {path} of cands){if(picked.length>=nf)break;
    if(picked.some(o=>o.some(a=>path.some(b=>Math.abs(a.i-b.i)+Math.abs(a.j-b.j)<2))))continue;
    picked.push(path)}
-  sec(on.falls,()=>{picked.forEach(path=>{path.forEach(c=>fallCells.add(k(c.i,c.j)));stream(path)})});
+  // the big fall: try directions starting from the side the camera first faces, keep the first clear one
+  let aq=null;
+  if(chance(.85)){const offs=[0,.45,-.45,.9,-.9,1.4,-1.4,2,-2,PI].map(o=>PI/4+o+R(-.15,.15));
+   for(const a of offs){const d=r+R(.8,1.2),ex=Math.sin(a)*d,ez=Math.cos(a)*d,vx=ex-cx,vz=ez-cz,L0=Math.hypot(vx,vz);
+    if(L0<w/2+2)continue;const sx=cx+vx/L0*w/2,sz=cz+vz/L0*w/2;
+    let hmax=0,hit=false;for(let f=0;f<=1.0001;f+=.05){const x=sx+(ex-sx)*f,z=sz+(ez-sz)*f;hmax=Math.max(hmax,hm.get(k(Math.round(x),Math.round(z)))||0);
+     if(f>.08&&(foot.slice(1).some(([fx,fz,rr])=>Math.abs(x-fx)<rr&&Math.abs(z-fz)<rr)||inOuter(x,z,.3)))hit=true}
+    const y=Math.max(hmax+1.8,top*R(.4,.55));if(hit||y>top-1.2)continue;
+    aq={sx,sz,ex,ez,y,a};break}
+   // crowded around the main tower: spout off an outer tower instead, straight out over the pool
+   // straight out first, then sideways along the pool; the fall must land in the pool, not on the road
+   if(!aq)for(const [ox,oz,hh,oh] of [...outerFoot].sort((p,q)=>(q[0]+q[1])-(p[0]+p[1]))){
+    const od=Math.hypot(ox,oz)||1,rx=ox/od,rz=oz/od,hw=hh-.35,pick2=chance(.5)?1:-1;
+    for(const [ux,uz] of [[rx,rz],[rz*pick2,-rx*pick2],[-rz*pick2,rx*pick2]]){
+     const sx=ox+ux*hw,sz=oz+uz*hw,ex=ox+ux*(hw+.7),ez=oz+uz*(hw+.7),ed=Math.hypot(ex+ux*.6,ez+uz*.6);
+     if(ed>r+1.85||foot.some(([fx,fz,rr])=>Math.abs(ex-fx)<rr&&Math.abs(ez-fz)<rr)||outerFoot.some(o=>o[0]!==ox&&Math.abs(ex-o[0])<o[2]+.4&&Math.abs(ez-o[1])<o[2]+.4))continue;
+     const y=Math.min(oh-1.2,Math.max((hm.get(k(Math.round(ex),Math.round(ez)))||0)+1.8,oh*R(.45,.6)));if(y<2.5)continue;
+     aq={sx,sz,ex,ez,y,a:Math.atan2(ux,uz)};break}
+    if(aq)break}}
+  if(aq)blockA.push(aq.a);
+  sec(on.falls,()=>{picked.forEach(path=>{path.forEach(c=>fallCells.add(k(c.i,c.j)));stream(path)});if(aq)aqueduct(aq.sx,aq.sz,aq.ex,aq.ez,aq.y,hm)});
   rnd=keep}
  sec(on.gate,()=>{if(gA)gate(r+1.15,0)});sec(on.bridge,()=>{if(bA)bridge(r,inner+.4)});sec(on.arches,()=>{if(aA)arcade(r,inner+.2)});
 
@@ -818,7 +852,7 @@ function frame(t){
   let target=c.moving&&sn<.35?c.sp:0;
   for(const o of cars){if(o===c)continue;let d=((o.th-c.th)%(PI*2)+PI*2)%(PI*2);if(d<1.15/c.R)target=0;else if(d<1.8/c.R)target=Math.min(target,c.sp*.4)}
   c.v+=(target-c.v)*Math.min(1,dt*2.5);if(c.v>.001){c.th+=c.v*dt/c.R*1.6;placeCar(c)}}
- for(const f of falls){const tg=snowS(f.x,f.z)<.3?1:0;f.flow+=(tg-f.flow)*Math.min(1,dt*1.2);f.t+=dt*f.flow;f.m.uniforms.uT.value=f.t}
+ for(const f of falls){const tg=snowS(f.x,f.z)<.3?1:0;f.flow+=(tg-f.flow)*Math.min(1,dt*1.2);f.t+=dt*f.flow;f.m.uniforms.uT.value=f.t;f.m.uniforms.uF.value=f.flow}
  for(const tr of trees)if(!tr.woke&&snowS(tr.g.position.x,tr.g.position.z)<.25){tr.woke=true;poke(tr.g);SFX.tree();setTimeout(SFX.bird,250)}
  for(let i=anims.length-1;i>=0;i--){const a=anims[i],o=a.o,q=o.userData.kind;a.t+=dt;const e2=Math.exp(-a.t*3.5),t2=a.t;
   if(q==='tree'){o.rotation.z=a.rz+Math.sin(t2*22)*.14*e2;o.rotation.x=a.rx+Math.sin(t2*17+1)*.08*e2}
