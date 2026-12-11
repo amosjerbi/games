@@ -96,7 +96,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #dock .pals .pz{display:flex;height:16px;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}#dock .pals .pz b{flex:1}
 #dock .pals button[aria-checked=true]{border-color:#fff;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px #fff}
 #dock .sw{width:40px;height:40px;background:transparent;border:2px solid transparent;border-radius:50%;padding:0}#dock .sw:hover{background:rgba(255,255,255,.08)}#dock .sw i{width:24px;height:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
-#dock .sw[aria-pressed=true]{border-color:#fff}
+#dock .sw[aria-pressed=true],#dock .sw[aria-checked=true]{border-color:#fff}
+#dock .sect:empty{margin-top:12px;padding-top:6px}
 #dock .pick{width:40px;height:40px;border:1px dashed rgba(255,255,255,.4)}
 #elp .elg label{font-size:14px;color:rgba(255,255,255,.9)}
 #elp .elg input{accent-color:#ffd36b}
@@ -107,12 +108,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <div class="dock" id="dock" role="dialog" aria-label="Settings" hidden>
   <form class="seed" id="seedf"><input id="seedv" type="number" inputmode="numeric" min="0" max="999999999" step="1" aria-label="Level number, press Enter to go" enterkeyhint="go"><button id="elb" type="button" aria-expanded="false" aria-controls="elp">Elements</button></form>
   <button class="go" id="gen" type="button">New level</button>
-  <div class="pals" id="pals" role="radiogroup" aria-label="Palette"></div>
+  <div class="sect">Theme</div>
+  <div class="grp" id="pals" role="radiogroup" aria-label="Theme"></div>
+  <div class="sect">Background</div>
+  <div class="grp" id="bgs"></div>
+  <div class="sect"></div>
   <button class="tog" id="ps1" type="button" aria-pressed="false" title="Pixelated retro look (P)">Retro</button>
   <button class="tog" id="grad" type="button" aria-pressed="true">Glow</button>
   <button class="tog" id="snd" type="button" aria-pressed="true">Sound on</button>
-  <div class="sect">Background</div>
-  <div class="grp" id="bgs"></div>
 </div>
 
 
@@ -172,15 +175,11 @@ const PALS=[
  {n:'Cream brick',roof:'#8f2a24',rock:'#94b06a',rock2:'#6f9152',tower:'#d6503f',tower2:'#f2e4c4',accent:'#2f6b4a',accent2:'#f2c46a',water:'#6fb3a0',rim:'#fbf3df',base:'#e9dcb8',sand:'#f3e6c6',dome:'#2f6b4a',win:'#6b2a22',bg:['#f6eedb','#d9c9a3']},
  {n:'Sage and terracotta',roof:'#5f7d5a',rock:'#b5c4a0',rock2:'#94a882',tower:'#d9875f',tower2:'#c46e4a',accent:'#4f6b4a',accent2:'#e3a07a',water:'#8fbfb0',rim:'#f6f1e4',base:'#b85f40',sand:'#ece2cc',dome:'#5f7d5a',win:'#4a2a1e',bg:['#9fb08c','#5e7356']},
  {n:'Meadow',roof:'#7a5cc4',rock:'#8fcf5a',rock2:'#6aad42',tower:'#fffdf4',tower2:'#f3ead2',accent:'#ffcc33',accent2:'#f07aa8',water:'#4fa3d9',rim:'#ffffff',base:'#7a5cc4',sand:'#f7efcf',dome:'#ffcc33',win:'#3d3470',bg:['#bfe3f5','#6fb0d8']},
- {n:'Lagoon',roof:'#e0735a',rock:'#e6dcae',rock2:'#c9bf8a',tower:'#9cc4b8',tower2:'#b07a8c',accent:'#f0a582',accent2:'#d98a6c',water:'#3d9c8e',rim:'#d8f0c9',base:'#6db5a3',sand:'#e9dfb4',dome:'#3f3346',win:'#5e3048',bg:['#2a5862','#0c1e24']},
  {n:'Dusk',roof:'#a54fc7',rock:'#c2b4ea',rock2:'#9fd0c0',tower:'#93c6ec',tower2:'#b29ee6',accent:'#e07ad8',accent2:'#c9e7a0',water:'#3fb59b',rim:'#e4f6d8',base:'#7d7fc8',sand:'#cfe6b0',dome:'#a54fc7',win:'#4e3f8a',bg:['#4f4e99','#1f1f52']},
  {n:'Frost',roof:'#5876e6',rock:'#c4d6fa',rock2:'#97b3ee',tower:'#d8e7ff',tower2:'#b4cbf7',accent:'#5876e6',accent2:'#8fe0ff',water:'#6f9cf5',rim:'#eef4ff',base:'#8aa8ee',sand:'#dfe9ff',dome:'#e9f1ff',win:'#3c58c4',bg:['#3a5fc0','#132660']},
- {n:'Sakura',roof:'#c94c68',rock:'#f2c6d0',rock2:'#e7a9b8',tower:'#fff5f3',tower2:'#f6dcd8',accent:'#d9607a',accent2:'#8fbf9f',water:'#8fd0d6',rim:'#fffaf8',base:'#e9a0b0',sand:'#f6e3d8',dome:'#d9607a',win:'#6b3a48',bg:['#fbe7ea','#e9b8c3']},
  {n:'Desert',roof:'#2f8f9d',rock:'#e0a96d',rock2:'#c98a52',tower:'#f2dcb8',tower2:'#d9b98a',accent:'#e86a3a',accent2:'#2f8f9d',water:'#3fb0b8',rim:'#fbf0dc',base:'#c46a3a',sand:'#f3dcb0',dome:'#2f8f9d',win:'#5a3420',bg:['#f6d9a8','#e09a5a']},
- {n:'Midnight gold',roof:'#e8b33a',rock:'#3a4466',rock2:'#2b3352',tower:'#c9b98a',tower2:'#9a8a5e',accent:'#ffd36b',accent2:'#e8a93a',water:'#2b5f8a',rim:'#e9dfc0',base:'#252d48',sand:'#d8c9a0',dome:'#ffd36b',win:'#141a2e',bg:['#1b2140','#0a0d1c']},
  {n:'Violet hour',roof:'#a24fc4',rock:'#d4e6a5',rock2:'#b3cc88',tower:'#9fb4ec',tower2:'#c3b7ee',accent:'#e86a9a',accent2:'#f09a6a',water:'#6fc7d9',rim:'#eef6dc',base:'#7d86d4',sand:'#e3edc4',dome:'#c45ac0',win:'#3b2f78',halo:'#ff9a5c',bg:['#463f86','#252050']},
- {n:'Lotus pond',roof:'#f0a6b4',rock:'#e2d3b3',rock2:'#cdbb94',tower:'#ecdfc4',tower2:'#dccaa6',accent:'#e8879e',accent2:'#9ccc5a',water:'#45b5aa',rim:'#f7f0e1',base:'#d6c29c',sand:'#efe5cf',dome:'#f0a6b4',win:'#8a7458',halo:'#ffd9cc',bg:['#6dd5c8','#3aa69b']},
- {n:'Mono',roof:'#2a2a2a',rock:'#c8c8c8',rock2:'#a8a8a8',tower:'#f2f2f2',tower2:'#d8d8d8',accent:'#333333',accent2:'#777777',water:'#8a9aa6',rim:'#ffffff',base:'#5a5a5a',sand:'#e6e6e6',dome:'#2a2a2a',win:'#1a1a1a',bg:['#e9e9e9','#bdbdbd']}
+ {n:'Lotus pond',roof:'#f0a6b4',rock:'#e2d3b3',rock2:'#cdbb94',tower:'#ecdfc4',tower2:'#dccaa6',accent:'#e8879e',accent2:'#9ccc5a',water:'#45b5aa',rim:'#f7f0e1',base:'#d6c29c',sand:'#efe5cf',dome:'#f0a6b4',win:'#8a7458',halo:'#ffd9cc',bg:['#6dd5c8','#3aa69b']}
 ];
 const BGS=[{n:'Match level',c:null},{n:'Midnight',c:'#0f1320'},{n:'Navy',c:'#1c2f6b'},{n:'Teal',c:'#1f6f6b'},{n:'Sand',c:'#e9dcc0'},{n:'Paper',c:'#f5f3ee'},{n:'Black',c:'#000000'}];
 const EL=[['rock','Rock spire'],['crystals','Loose rocks'],['tower','Main tower'],['side','Side towers'],['outer','Outer towers'],['buttress','Buttress'],['windows','Windows and doors'],['crenel','Battlements'],['dome','Domes'],['spire','Spires'],['lookout','Lookouts'],['flags','Flags'],['stairs','Stairs'],['arches','Arches'],['gate','Gates'],['bridge','Bridges'],['falls','Waterfalls'],['trees','Pine trees'],['cars','Cars on the ring road'],['fish','Fish in the pool'],['moon','Crescent moon'],['stars','Stars']];
@@ -796,8 +795,7 @@ function newLevel(s){seed=s??Math.floor(Math.random()*1e6);$('#seedv').value=see
 $('#gen').onclick=()=>newLevel();$('#next').onclick=()=>newLevel();
 $('#again').onclick=()=>build(seed);
 const palsEl=$('#pals');
-function renderPals(){palsEl.innerHTML=[]
- .concat(PALS.map((p,i)=>`<button type="button" role="radio" data-i="${i}" aria-checked="${palSel===i}"><i class="pz">${[p.rock,p.tower,p.roof,p.base].map(c=>`<b style="background:${c}"></b>`).join('')}</i><span>${p.n}</span></button>`)).join('')}
+function renderPals(){palsEl.innerHTML=PALS.map((p,i)=>`<button type="button" class="sw" role="radio" data-i="${i}" aria-checked="${palSel===i}" title="${p.n}" aria-label="${p.n} theme"><i style="background:conic-gradient(${p.roof} 0 25%,${p.tower} 0 50%,${p.rock} 0 75%,${p.base} 0)"></i></button>`).join('')}
 palsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;palSel=+b.dataset.i;renderPals();build(seed);save()});
 $('#seedf').addEventListener('submit',e=>{e.preventDefault();const raw=$('#seedv').value,v=Math.floor(Math.abs(+raw));if(raw!==''&&Number.isFinite(v)){newLevel(Math.min(v,999999999));$('#seedv').blur()}else flash('Type a whole number for the seed')});
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;const q=e.key.toLowerCase();
