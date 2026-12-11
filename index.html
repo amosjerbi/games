@@ -4,33 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Games</title>
+<meta name="color-scheme" content="dark light">
+<script>
+// Theme: saved choice, else the system setting. Runs before paint so there's no flash.
+(function () {
+  const saved = localStorage.getItem('theme');
+  const sys = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : sys;
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0f1220;--card:#181c2f;--line:rgba(255,255,255,.1);--ink:#f4f5fb;--soft:rgba(244,245,251,.62);--accent:#ffb347}
+:root{color-scheme:dark;--bg:#0f1220;--card:#181c2f;--line:rgba(255,255,255,.1);--ink:#f4f5fb;--soft:rgba(244,245,251,.62);--accent:#ffb347;--ph1:#2a3156;--ph2:#151a2e;--ph-ink:rgba(255,255,255,.18);--shadow:none}
+:root[data-theme=light]{color-scheme:light;--bg:#f5f3ee;--card:#fff;--line:rgba(23,26,43,.12);--ink:#171a2b;--soft:rgba(23,26,43,.64);--accent:#e08a00;--ph1:#dfe3f3;--ph2:#c9cfe8;--ph-ink:rgba(23,26,43,.2);--shadow:0 1px 2px rgba(23,26,43,.06),0 4px 14px rgba(23,26,43,.06)}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Lexend,system-ui,sans-serif;font-weight:300}
+body{margin:0;min-height:100vh;transition:background-color .2s,color .2s;background:var(--bg);color:var(--ink);font-family:Lexend,system-ui,sans-serif;font-weight:300}
 main{max-width:1080px;margin:0 auto;padding:56px 24px 80px}
 h1{font-weight:700;font-size:clamp(2rem,5vw,3rem);margin:0 0 6px;letter-spacing:-.02em}
 .sub{color:var(--soft);margin:0 0 40px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
-a.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+a.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none;box-shadow:var(--shadow);transition:transform .15s,border-color .15s,background-color .2s}
 a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--accent);outline:none}
-.thumb{aspect-ratio:16/10;background:linear-gradient(135deg,#2a3156,#151a2e);display:grid;place-items:center;font-size:3rem;font-weight:700;color:rgba(255,255,255,.18)}
+.thumb{aspect-ratio:16/10;background:linear-gradient(135deg,var(--ph1),var(--ph2));display:grid;place-items:center;font-size:3rem;font-weight:700;color:var(--ph-ink)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .body{padding:16px 18px 20px}
 .body h2{font-weight:500;font-size:1.15rem;margin:0 0 6px}
 .body p{margin:0;color:var(--soft);font-size:.9rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .status{color:var(--soft)}
 main{position:relative}
-.gh{position:absolute;top:56px;right:24px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--soft);transition:color .15s,border-color .15s}
-.gh:hover,.gh:focus-visible{color:var(--ink);border-color:var(--accent);outline:none}
-.gh svg{width:20px;height:20px;fill:currentColor}
+.tools{position:absolute;top:56px;right:24px;display:flex;gap:8px}
+.tool{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--soft);box-shadow:var(--shadow);cursor:pointer;padding:0;font:inherit;transition:color .15s,border-color .15s,background-color .2s}
+.tool:hover,.tool:focus-visible{color:var(--ink);border-color:var(--accent);outline:none}
+.tool svg{width:20px;height:20px;fill:currentColor}
+:root[data-theme=dark] .sun-off,:root[data-theme=light] .moon-off{display:none}
 </style>
 </head>
 <body>
 <main>
-  <a class="gh" href="https://github.com/amosjerbi/games" aria-label="Source on GitHub" title="Source on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  <div class="tools">
+    <button class="tool" id="theme" type="button" aria-label="Switch theme" title="Switch theme">
+      <svg class="moon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0-5a1 1 0 011 1v1.5a1 1 0 11-2 0V3a1 1 0 011-1zm0 17.5a1 1 0 011 1V21a1 1 0 11-2 0v-.5a1 1 0 011-1zM3 11h1.5a1 1 0 110 2H3a1 1 0 110-2zm16.5 0H21a1 1 0 110 2h-1.5a1 1 0 110-2zM5.64 4.22l1.06 1.06a1 1 0 11-1.42 1.42L4.22 5.64a1 1 0 011.42-1.42zm12.72 12.72l1.06 1.06a1 1 0 01-1.42 1.42l-1.06-1.06a1 1 0 011.42-1.42zM4.22 18.36l1.06-1.06a1 1 0 111.42 1.42l-1.06 1.06a1 1 0 01-1.42-1.42zM16.94 5.64l1.06-1.06a1 1 0 111.42 1.42l-1.06 1.06a1 1 0 01-1.42-1.42z"/></svg>
+      <svg class="sun-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.6A8.5 8.5 0 019.4 3.3a.75.75 0 00-.98-.93A10 10 0 1021.63 15.6a.75.75 0 00-.93-.98z"/></svg>
+    </button>
+    <a class="tool" href="https://github.com/amosjerbi/games" aria-label="Source on GitHub" title="Source on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
   <h1>Games</h1>
   <p class="sub">AI generated games. Pick one to play.</p>
   <div class="grid" id="grid"><p class="status">Loading games…</p></div>
@@ -118,6 +136,19 @@ function card(href, name, desc, thumb) {
   return a;
 }
 render();
+
+// Theme toggle. Without a saved choice, follow the system setting live.
+const root = document.documentElement, themeBtn = document.getElementById('theme');
+const syncLabel = () => themeBtn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+themeBtn.addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('theme', root.dataset.theme);
+  syncLabel();
+});
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
+  if (!localStorage.getItem('theme')) { root.dataset.theme = e.matches ? 'light' : 'dark'; syncLabel(); }
+});
+syncLabel();
 </script>
 </body>
 </html>
