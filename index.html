@@ -43,12 +43,15 @@ const OWNER = 'amosjerbi', REPO = 'games', BRANCH = 'main';
 const grid = document.getElementById('grid');
 
 // Games hosted elsewhere. Thumbnails live in /thumbs.
+// Display order: repo folder names or EXTERNAL ids. Anything not listed goes after, A to Z.
+const ORDER = ['snowville', 'fireplace-zelda', 'sunfield', 'wrap-n-roll', 'megason'];
+
 const EXTERNAL = [
-  { title: 'Megason', url: 'https://megason.ajerbi.com/megason.html', thumb: 'thumbs/megason.jpg',
+  { id: 'megason', title: 'Megason', url: 'https://megason.ajerbi.com/megason.html', thumb: 'thumbs/megason.jpg',
     desc: 'A walk-in retro game store: step inside a neon-lit shop full of old consoles, cartridges and posters.' },
-  { title: 'Sunfield', url: 'https://sun.ajerbi.com/', thumb: 'thumbs/sunfield.jpg',
+  { id: 'sunfield', title: 'Sunfield', url: 'https://sun.ajerbi.com/', thumb: 'thumbs/sunfield.jpg',
     desc: 'A cosy driving game: run errands around a painterly valley in your little truck, and try not to bounce your cargo out of the bed.' },
-  { title: "Wrap N' Roll", url: 'https://roll.ajerbi.com/', thumb: 'thumbs/wrap-n-roll.jpg',
+  { id: 'wrap-n-roll', title: "Wrap N' Roll", url: 'https://roll.ajerbi.com/', thumb: 'thumbs/wrap-n-roll.jpg',
     desc: 'A pixel-art rolling game with a cast of customisable characters.' },
 ];
 
@@ -89,18 +92,23 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 async function render() {
   let games = [], failed = null;
   try { games = await findGames(); } catch (e) { failed = e; }
+  const items = [
+    ...EXTERNAL.map(x => ({ id: x.id, el: card(x.url, x.title, x.desc, x.thumb) })),
+    ...games.map(g => {
+      const href = enc(`${g.folder}/${g.entry}`);
+      const el = card(href, g.folder.replace(/[-_]/g, ' '), '', g.thumb && enc(g.folder + '/' + g.thumb));
+      readMeta(href).then(({ title, desc }) => {
+        if (title) el.querySelector('h2').textContent = title;
+        if (desc) el.querySelector('p').textContent = desc;
+      });
+      return { id: g.folder, el };
+    })
+  ];
+  const rank = id => { const i = ORDER.indexOf(id); return i < 0 ? Infinity : i; };
+  items.sort((a, b) => rank(a.id) - rank(b.id) || a.id.localeCompare(b.id));
   grid.innerHTML = '';
-  for (const x of EXTERNAL) grid.appendChild(card(x.url, x.title, x.desc, x.thumb));
+  for (const { el } of items) grid.appendChild(el);
   if (failed) grid.insertAdjacentHTML('beforeend', `<p class="status">Couldn't load the games in the repo (${esc(failed.message)}). Try again in a minute.</p>`);
-  for (const g of games) {
-    const href = enc(`${g.folder}/${g.entry}`);
-    const a = card(href, g.folder.replace(/[-_]/g, ' '), '', g.thumb && enc(g.folder + '/' + g.thumb));
-    grid.appendChild(a);
-    readMeta(href).then(({ title, desc }) => {
-      if (title) a.querySelector('h2').textContent = title;
-      if (desc) a.querySelector('p').textContent = desc;
-    });
-  }
 }
 function card(href, name, desc, thumb) {
   const a = document.createElement('a');
