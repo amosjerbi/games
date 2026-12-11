@@ -22,16 +22,18 @@ a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--
 .body h2{font-weight:500;font-size:1.15rem;margin:0 0 6px}
 .body p{margin:0;color:var(--soft);font-size:.9rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .status{color:var(--soft)}
-footer{margin-top:56px;color:var(--soft);font-size:.85rem}
-footer a{color:var(--soft)}
+main{position:relative}
+.gh{position:absolute;top:56px;right:24px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--soft);transition:color .15s,border-color .15s}
+.gh:hover,.gh:focus-visible{color:var(--ink);border-color:var(--accent);outline:none}
+.gh svg{width:20px;height:20px;fill:currentColor}
 </style>
 </head>
 <body>
 <main>
+  <a class="gh" href="https://github.com/amosjerbi/games" aria-label="Source on GitHub" title="Source on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   <h1>Games</h1>
   <p class="sub">AI generated games. Pick one to play.</p>
   <div class="grid" id="grid"><p class="status">Loading games…</p></div>
-  <footer><a href="https://github.com/amosjerbi/games">Source on GitHub</a></footer>
 </main>
 <script>
 // Each top-level folder with an .html file is a game. Optional: add thumbnail.png / .jpg / .webp
@@ -39,6 +41,16 @@ footer a{color:var(--soft)}
 // <title> and description meta tags. New folders show up automatically.
 const OWNER = 'amosjerbi', REPO = 'games', BRANCH = 'main';
 const grid = document.getElementById('grid');
+
+// Games hosted elsewhere. Thumbnails live in /thumbs.
+const EXTERNAL = [
+  { title: 'Megason', url: 'https://megason.ajerbi.com/megason.html', thumb: 'thumbs/megason.jpg',
+    desc: 'A walk-in retro game store: step inside a neon-lit shop full of old consoles, cartridges and posters.' },
+  { title: 'Sunfield', url: 'https://sun.ajerbi.com/', thumb: 'thumbs/sunfield.jpg',
+    desc: 'A cosy driving game: run errands around a painterly valley in your little truck, and try not to bounce your cargo out of the bed.' },
+  { title: "Wrap N' Roll", url: 'https://roll.ajerbi.com/', thumb: 'thumbs/wrap-n-roll.jpg',
+    desc: 'A pixel-art rolling game with a cast of customisable characters.' },
+];
 
 async function findGames() {
   const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`);
@@ -75,24 +87,27 @@ const enc = s => s.split('/').map(encodeURIComponent).join('/');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 async function render() {
-  let games;
-  try { games = await findGames(); }
-  catch (e) { grid.innerHTML = `<p class="status">Couldn't load the game list (${esc(e.message)}). Try again in a minute.</p>`; return; }
-  if (!games.length) { grid.innerHTML = '<p class="status">No games yet.</p>'; return; }
+  let games = [], failed = null;
+  try { games = await findGames(); } catch (e) { failed = e; }
   grid.innerHTML = '';
+  for (const x of EXTERNAL) grid.appendChild(card(x.url, x.title, x.desc, x.thumb));
+  if (failed) grid.insertAdjacentHTML('beforeend', `<p class="status">Couldn't load the games in the repo (${esc(failed.message)}). Try again in a minute.</p>`);
   for (const g of games) {
     const href = enc(`${g.folder}/${g.entry}`);
-    const a = document.createElement('a');
-    a.className = 'card'; a.href = href;
-    const name = g.folder.replace(/[-_]/g, ' ');
-    a.innerHTML = `<div class="thumb">${g.thumb ? `<img src="${enc(g.folder + '/' + g.thumb)}" alt="" loading="lazy">` : esc(name[0].toUpperCase())}</div>
-      <div class="body"><h2>${esc(name)}</h2><p></p></div>`;
+    const a = card(href, g.folder.replace(/[-_]/g, ' '), '', g.thumb && enc(g.folder + '/' + g.thumb));
     grid.appendChild(a);
     readMeta(href).then(({ title, desc }) => {
       if (title) a.querySelector('h2').textContent = title;
       if (desc) a.querySelector('p').textContent = desc;
     });
   }
+}
+function card(href, name, desc, thumb) {
+  const a = document.createElement('a');
+  a.className = 'card'; a.href = href;
+  a.innerHTML = `<div class="thumb">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy">` : esc(name[0].toUpperCase())}</div>
+    <div class="body"><h2>${esc(name)}</h2><p>${esc(desc)}</p></div>`;
+  return a;
 }
 render();
 </script>
