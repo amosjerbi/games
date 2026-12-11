@@ -495,17 +495,39 @@ function applyBg(){
  drawSky(lum(mid)>.45);
 }
 let skyLight=false;
+/* Dev-only moon tuning (DialKit). Loads only on localhost or when opened from disk, never on the live site.
+   MD holds the panel values; null means the moon uses the seed's random layout as usual. */
+let MD=null;
+const DEV=location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname);
+if(DEV)(async()=>{try{
+  const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdn.jsdelivr.net/npm/dialkit@2.1.0/dist/vanilla/styles.css';document.head.appendChild(css);
+  const {createDialKit,createDialRoot}=await import('https://cdn.jsdelivr.net/npm/dialkit@2.1.0/dist/vanilla/index.js');
+  createDialRoot({position:'top-right',theme:'dark'});
+  // Slider tuples are [default, min, max, step]. Position and size are fractions of the screen.
+  const kit=createDialKit('Moon',{
+    override:true,
+    location:{x:[.27,0,1,.005],y:[.32,0,1,.005]},
+    rotation:[-110,-180,180,1],
+    size:[.32,.05,.7,.005],
+    shape:{thickness:[.37,.02,1,.005],inner:[.96,.6,1.2,.005]},
+    look:{opacity:[1,0,1,.01],glow:[.035,0,.12,.001],glowOpacity:[.75,0,1,.01],customColor:false,color:'#fff4e2'},
+  },{id:'snowville-moon',persist:true});
+  let queued=false;kit.subscribe(v=>{MD=v.override?v:null;if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;drawSky(skyLight)})}});
+}catch(err){console.warn('DialKit did not load; the moon keeps its seed layout.',err)}})();
 function drawSky(light){skyLight=light;
  const sky=$('#sky');if(!P||(!on.moon&&!on.stars)){sky.innerHTML='';return}
- const r2=mulberry(seed*7919+11),W=innerWidth,H=innerHeight,mc=light?P.accent:'#fff4e2',sc=light?P.win:'#ffffff';
- let h=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><filter id="mg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${Math.round(Math.min(W,H)*.035)}"/></filter>`;
- const R0=Math.min(W,H)*(.27+r2()*.1),side=r2()<.5?-1:1;let cx=W/2+side*Math.min(W*.24,R0*1.1+r2()*W*.06);let cy=Math.max(R0*.9,H*(.24+r2()*.08));const t=-Math.PI/2+(r2()<.5?-1:1)*(.12+r2()*.22),off=R0*(.28+r2()*.18);
+ const r2=mulberry(seed*7919+11),W=innerWidth,H=innerHeight,sc=light?P.win:'#ffffff';let mc=light?P.accent:'#fff4e2';
+ if(MD&&MD.look.customColor)mc=MD.look.color;
+ let h=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><filter id="mg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${Math.round(Math.min(W,H)*(MD?MD.look.glow:.035))}"/></filter>`;
+ let R0=Math.min(W,H)*(.27+r2()*.1);const side=r2()<.5?-1:1;let cx=W/2+side*Math.min(W*.24,R0*1.1+r2()*W*.06);let cy=Math.max(R0*.9,H*(.24+r2()*.08));let t=-Math.PI/2+(r2()<.5?-1:1)*(.12+r2()*.22),off=R0*(.28+r2()*.18);
  const mx=Math.min(Math.max(cx,R0+24),W-R0-24),my=Math.max(cy,R0+90);cx=W>2.4*R0+48?mx:W/2;cy=my;
+ if(MD){R0=Math.min(W,H)*MD.size;cx=W*MD.location.x;cy=H*MD.location.y;t=MD.rotation*Math.PI/180;off=R0*MD.shape.thickness}
+ const inner=MD?MD.shape.inner:.96,mo=MD?MD.look.opacity:1,go=MD?MD.look.glowOpacity:.75;
  const dx=Math.cos(t)*off,dy=Math.sin(t)*off;
- h+=`<mask id="mm"><rect width="${W}" height="${H}" fill="#000"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="#fff"/><circle cx="${cx+dx}" cy="${cy+dy}" r="${R0*.96}" fill="#000"/></mask></defs>`;
+ h+=`<mask id="mm"><rect width="${W}" height="${H}" fill="#000"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="#fff"/><circle cx="${cx+dx}" cy="${cy+dy}" r="${R0*inner}" fill="#000"/></mask></defs>`;
  if(on.stars){for(let i=0;i<60;i++){const x=r2()*W,y=r2()*H*.8,z=r2()*1.6+.5,o=(.25+r2()*.65).toFixed(2);
    h+=r2()<.2?`<path d="M${x} ${y-z*2.4}L${x+z*.7} ${y}L${x} ${y+z*2.4}L${x-z*.7} ${y}Z" fill="${sc}" opacity="${o}"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(z*.6).toFixed(2)}" fill="${sc}" opacity="${o}"/>`}}
- if(on.moon)h+=`<g mask="url(#mm)"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}" filter="url(#mg)" opacity=".75"/></g><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}" mask="url(#mm)"/>`;
+ if(on.moon)h+=`<g mask="url(#mm)" opacity="${mo}"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}" filter="url(#mg)" opacity="${go}"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}"/></g>`;
  sky.innerHTML=h+'</svg>';
 }
 const bgs=$('#bgs');
