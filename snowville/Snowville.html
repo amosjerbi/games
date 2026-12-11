@@ -97,6 +97,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #dock .pals button[aria-checked=true]{border-color:#fff;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px #fff}
 #dock .sw{width:40px;height:40px;background:transparent;border:2px solid transparent;border-radius:50%;padding:0}#dock .sw:hover{background:rgba(255,255,255,.08)}#dock .sw i{width:24px;height:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 #dock .sw[aria-pressed=true],#dock .sw[aria-checked=true]{border-color:#fff}
+#dock .sect.first{border-top:0;padding-top:0;margin-top:8px}
 #dock .sect:empty{margin-top:12px;padding-top:6px}
 #dock .pick{width:40px;height:40px;border:1px dashed rgba(255,255,255,.4)}
 #elp .elg label{font-size:14px;color:rgba(255,255,255,.9)}
@@ -108,7 +109,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </style>
 <div class="dock" id="dock" role="dialog" aria-label="Settings" hidden>
   <form class="seed" id="seedf"><input id="seedv" type="number" inputmode="numeric" min="0" max="999999999" step="1" aria-label="Level number, press Enter to go" enterkeyhint="go"><button id="elb" class="ico" type="button" aria-expanded="false" aria-controls="elp" aria-label="Elements" title="Elements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button><button class="ico" id="gen" type="button" aria-label="New level" title="New level (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2.2 0 3.5 1 4.8 3l2.4 4c1.3 2 2.6 3 4.8 3H21M3 17h3.5c1.4 0 2.4-.4 3.3-1.2M14.2 8.2c.9-.8 1.9-1.2 3.3-1.2H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button></form>
-  <div class="sect">Theme</div>
+  <div class="sect first">Theme</div>
   <div class="grp" id="pals" role="radiogroup" aria-label="Theme"></div>
   <div class="sect">Background</div>
   <div class="grp" id="bgs"></div>
