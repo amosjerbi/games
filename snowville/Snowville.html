@@ -105,7 +105,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #cog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <div class="dock" id="dock" role="dialog" aria-label="Settings" hidden>
-  <div class="dhead"><b>Settings</b><button class="chip" id="dclose" type="button" aria-label="Close settings">Close</button></div>
   <form class="seed" id="seedf"><input id="seedv" type="number" inputmode="numeric" min="0" max="999999999" step="1" aria-label="Level number, press Enter to go" enterkeyhint="go"><button id="elb" type="button" aria-expanded="false" aria-controls="elp">Elements</button></form>
   <button class="go" id="gen" type="button">New level</button>
   <div class="pals" id="pals" role="radiogroup" aria-label="Palette"></div>
@@ -817,7 +816,7 @@ const panelTop=()=>Math.round($('header').getBoundingClientRect().bottom+8)+'px'
 const openDock=o=>{dockEl.hidden=!o;cog.setAttribute('aria-expanded',o);if(o){dockEl.style.top=panelTop();elp.hidden=true;elb.setAttribute('aria-expanded',false)}};
 const openEl=o=>{elp.hidden=!o;elb.setAttribute('aria-expanded',o);if(o){elp.style.top=panelTop();dockEl.hidden=true}else if(cog.getAttribute('aria-expanded')==='true')openDock(true)};
 cog.onclick=e=>{e.stopPropagation();openGal(false);const o=dockEl.hidden&&elp.hidden;openDock(o);if(!o){elp.hidden=true;elb.setAttribute('aria-expanded',false)}};
-$('#dclose').onclick=()=>openDock(false);$('#eldone').onclick=()=>openEl(false);
+$('#eldone').onclick=()=>openEl(false);
 elb.onclick=e=>{e.stopPropagation();openEl(elp.hidden)};
 addEventListener('pointerdown',e=>{if(e.target.closest('#dock,#elp,#cog,#gal,#galb'))return;if(!galEl.hidden)openGal(false);if(!elp.hidden||!dockEl.hidden){elp.hidden=true;elb.setAttribute('aria-expanded',false);openDock(false)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'){openGal(false);elp.hidden=true;elb.setAttribute('aria-expanded',false);openDock(false)}});
