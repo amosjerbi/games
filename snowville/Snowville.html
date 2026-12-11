@@ -875,9 +875,11 @@ function frame(t){
   if(f.jump>=0){f.jump+=dt/.95;const u=Math.min(1,f.jump);f.th+=f.sp*dt*3.2/f.R*2;
    f.g.position.y=.12+4*f.jh*u*(1-u);f.b.rotation.z=(.5-u)*2.4;
    if(u>=1){f.jump=-1;f.b.rotation.z=0;f.g.position.y=.12;const p=f.g.position;ripple(p.x,.13,p.z);for(let i=0;i<14;i++)spawn(p.x,.2,p.z,.45,1.2,.6);SFX.splash()}}
-  else{f.th+=f.sp*dt/f.R*2;f.g.position.y=.12+Math.sin(T*2+f.ph)*.012}
-  const rr=f.R+Math.sin(T*.7+f.ph)*.3,x=Math.sin(f.th)*rr,z=Math.cos(f.th)*rr;f.g.position.x=x;f.g.position.z=z;
-  f.g.rotation.y=f.th+(f.sp>0?0:PI);f.tail.rotation.y=Math.sin(T*9+f.ph)*.45}
+  else{// frozen in the ice until the water over them thaws, then they ease into swimming
+   const tg=snowS(f.g.position.x,f.g.position.z)<.35?1:0;f.act=(f.act||0)+(tg-(f.act||0))*Math.min(1,dt*1.5);
+   f.sw=(f.sw||0)+dt*f.act;f.th+=f.sp*dt/f.R*2*f.act;f.g.position.y=.12+Math.sin(f.sw*2+f.ph)*.012}
+  const rr=f.R+Math.sin((f.sw||0)*.7+f.ph)*.3,x=Math.sin(f.th)*rr,z=Math.cos(f.th)*rr;f.g.position.x=x;f.g.position.z=z;
+  f.g.rotation.y=f.th+(f.sp>0?0:PI);f.tail.rotation.y=Math.sin((f.sw||0)*9+f.ph)*.45*(f.act||0)}
  for(const f of falls){const tg=snowS(f.x,f.z)<.3?1:0;f.flow+=(tg-f.flow)*Math.min(1,dt*1.2);f.t+=dt*f.flow;f.m.uniforms.uT.value=f.t;f.m.uniforms.uF.value=f.flow}
  for(const tr of trees)if(!tr.woke&&snowS(tr.g.position.x,tr.g.position.z)<.25){tr.woke=true;poke(tr.g);SFX.tree();setTimeout(SFX.bird,250)}
  for(let i=anims.length-1;i>=0;i--){const a=anims[i],o=a.o,q=o.userData.kind;a.t+=dt;const e2=Math.exp(-a.t*3.5),t2=a.t;
