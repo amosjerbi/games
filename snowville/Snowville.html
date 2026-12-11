@@ -351,15 +351,25 @@ function fallSheet(x,y,z,wd,h,ry,fade,shell){
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform float uT,uF,uH,uFade;uniform vec3 uW;varying vec2 vUv;
    float hs(float n){return fract(sin(n*91.7)*43758.5);}
-   void main(){float c=floor(vUv.x*11.),r=hs(c),cx=fract(vUv.x*11.);
-    float s=fract(vUv.y*uH*.55+uT*(1.1+r*.9)+r*5.);
-    float line=1.-smoothstep(.07,.16,abs(cx-.5-(r-.5)*.3));     // thin white streaks, one per narrow column
-    float st=smoothstep(0.,.1,s)*smoothstep(.5,.22,s)*line;
-    vec3 col=mix(uW*1.15,vec3(1.),st*.75+.12);
-    vec3 ice=mix(vec3(.86,.94,1.),vec3(1.),smoothstep(.3,.7,fract(vUv.x*3.+vUv.y*uH*.15))*.35);
+   // vertical ribbons of varied width and length that slide down with the flow
+   float ribbon(float x,float y,float f,float wmin,float wmax,float len,float spd,float sd){
+    float c=floor(x*f),cx=fract(x*f),r=hs(c+sd),r2=hs(c*1.7+sd+3.),w=mix(wmin,wmax,r);
+    float b=step(abs(cx-.5-(r2-.5)*(1.-w)*.8),w*.5);
+    float s=fract(y*uH*(.16+.2*r2)+uT*spd*(.8+.5*r)+r*7.);
+    return b*step(s,len*(.6+.6*r2));}
+   void main(){float x=vUv.x,y=vUv.y;
+    vec3 col=uW,lite=mix(uW,vec3(1.),.38),pale=mix(uW,vec3(1.),.62);
+    col=mix(col,uW*.8,ribbon(x,y,5.,.25,.7,.6,.85,1.)*.85);                       // darker water
+    col=mix(col,lite,ribbon(x,y,7.,.14,.42,.62,1.05,5.));                           // lighter water
+    col=mix(col,pale,ribbon(x,y,9.,.07,.16,.32,1.35,9.)*step(.74,hs(floor(x*9.)+2.)));  // a few highlights
+    float topD=(1.-y)*uH,botD=y*uH;
+    col=mix(col,lite,1.-smoothstep(.12,.38,topD));                                  // the lip where it tips over
+    col=mix(col,pale,(1.-smoothstep(0.,.45,botD))*.75);                             // foam where it lands
+    vec3 ice=mix(vec3(.86,.94,1.),vec3(1.),smoothstep(.3,.7,fract(x*3.+y*uH*.15))*.35);
     col=mix(ice,col,uF);
-    float a=mix(.97,.93,uF)*mix(.5,1.,smoothstep(0.,.14,vUv.x)*smoothstep(1.,.86,vUv.x));
-    if(uFade>.5)a*=smoothstep(0.,.75,vUv.y);
+    float edge=min(x,1.-x),rag=step(.1,edge+.12*ribbon(x,y,13.,.4,.9,.5,1.,13.));     // ragged sides
+    float a=mix(.97,.93,uF)*mix(.35,1.,rag);
+    if(uFade>.5)a*=smoothstep(0.,.75,y);
     gl_FragColor=vec4(col,a);}`});
  const g=new THREE.PlaneGeometry(wd,h);own.push(g);own.push(m);
  const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;o.userData.water=true;if(!shell)o.userData.noShell=true;level.add(o);
