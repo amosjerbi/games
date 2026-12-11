@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d0b2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Feed the Fire</title>
+<meta name="claude:search" content="A cosy pixel-art 3D fireplace game: toss logs, crates, gems, bombs and bottled fairies from a tray into the hearth to keep the fire burning. Fill the heat bar to earn blue and purple fairies that recolour the flames, and catch a fairy that escapes with an empty bottle. Low-poly three.js scene with a night-indigo room, works with touch on phones or with mouse and keyboard.">
+<style>
+/* Feed the Fire, three.js edition of the DS game.
+   Two parts, like the DS: the hearth in 3D, and the toss tray of things to throw in.
+   Portrait (phones): hearth on top, tray below. Landscape: tray on the right. */
+:root{
+  color-scheme:dark;
+  --bg:#0d0b2a; --ink:#fff1d6; --amber:#ffb347; --plum:#1e1228;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none;
+  font:600 15px/1.3 ui-rounded,"SF Pro Rounded","Baloo 2","Nunito",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:100%}
+#stage{position:relative;overflow:hidden;min-height:0}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+#stage.smooth canvas{image-rendering:auto}
+
+/* ---- tray */
+#tray{position:relative;display:flex;flex-direction:column;
+  padding:8px calc(8px + var(--safe-r)) calc(8px + var(--safe-b)) calc(8px + var(--safe-l));
+  background-color:#120c22;background-repeat:repeat;image-rendering:pixelated;
+  border-top:2px solid var(--amber);box-shadow:inset 0 3px 0 #5a321e,0 -8px 24px rgba(0,0,0,.45)}
+#bar{display:flex;align-items:center;gap:8px;height:40px;flex:none;margin-bottom:6px}
+.btn{flex:none;width:40px;height:36px;border-radius:9px;border:2px solid var(--ink);background:var(--plum);color:var(--ink);
+  display:grid;place-items:center;padding:0;cursor:pointer;font:inherit;font-size:12px;letter-spacing:.02em}
+.btn svg{width:18px;height:18px;display:block}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.cell img:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn.on{background:#3a2210;border-color:var(--amber);color:var(--amber)}
+#heat{position:relative;flex:1;height:14px;border-radius:7px;border:2px solid var(--ink);background:#04020a;overflow:hidden}
+#heatFill{position:absolute;inset:0 auto 0 0;width:30%;border-radius:4px}
+#heatFill::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 2px,transparent 2px 12px);animation:flick .5s steps(4) infinite}
+@keyframes flick{to{background-position:12px 0}}
+#grid{flex:1;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:1fr;gap:2px;min-height:0}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+.cell::before{content:"";position:absolute;left:18%;right:18%;bottom:8%;height:14%;border-radius:50%;background:rgba(0,0,0,.42)}
+.cell img{position:relative;flex:1 1 0;min-width:0;max-width:84px;width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;
+  cursor:grab;touch-action:none;transition:opacity .2s,transform .15s;-webkit-user-drag:none}
+.cell img.lock{display:none}
+.cell img.busy{opacity:.32;cursor:default}
+.cell img.sel{animation:bob .5s steps(2) infinite}
+.cell img.held{opacity:0}
+.cell img.fresh{animation:pop .6s ease-out}
+@keyframes bob{50%{transform:translateY(-6%)}}
+@keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.cell.empty::after{content:"?";position:absolute;color:rgba(255,241,214,.16);font-size:22px}
+
+#ghost{position:fixed;left:0;top:0;width:72px;height:72px;margin:-36px 0 0 -36px;pointer-events:none;image-rendering:pixelated;
+  display:none;z-index:5;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+
+/* ---- messages over the hearth */
+#toast{position:absolute;left:50%;top:calc(12px + var(--safe-t));transform:translate(-50%,-8px);max-width:92%;
+  padding:7px 14px;border-radius:12px;background:rgba(13,11,42,.82);border:2px solid var(--amber);color:var(--ink);
+  font-size:15px;text-align:center;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 12px;border-radius:10px;
+  background:rgba(13,11,42,.7);color:var(--ink);font-size:14px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
+#hint.gone{opacity:0}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font-size:18px;z-index:10}
+
+/* landscape: tray on the right */
+@media (min-aspect-ratio:5/4){
+  #app{grid-template-rows:100%;grid-template-columns:minmax(0,1fr) clamp(250px,32vw,420px)}
+  #tray{border-top:0;border-left:2px solid var(--amber);box-shadow:inset 3px 0 0 #5a321e,-8px 0 24px rgba(0,0,0,.45);
+    padding:calc(8px + var(--safe-t)) calc(8px + var(--safe-r)) calc(8px + var(--safe-b)) 8px}
+  #grid{grid-template-columns:repeat(3,1fr)}
+}
+/* very short landscape phones: four columns so the rows stay big enough */
+@media (min-aspect-ratio:5/4) and (max-height:430px){
+  #app{grid-template-columns:minmax(0,1fr) clamp(250px,40vw,380px)}
+  #grid{grid-template-columns:repeat(5,1fr)}
+  #bar{height:34px;margin-bottom:4px}
+  .btn{height:30px;width:36px}
+}
+/* portrait: the tray takes as much room as its three rows need, up to a share of the screen */
+@media (max-aspect-ratio:5/4){
+  #tray{height:min(46vh,calc(100vw / 6 * 3 + 70px + var(--safe-b)));max-height:46dvh}
+}
+@media (prefers-reduced-motion:reduce){
+  .cell img.sel,.cell img.fresh,#heatFill::after{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="load">Lighting the hearth…</div>
+<div id="app">
+  <div id="stage">
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="hint">Tap a thing to toss it in · or drag &amp; flick it</div>
+  </div>
+  <div id="tray">
+    <div id="bar">
+      <button class="btn" id="pause" aria-label="Hold the fire" title="Hold the fire (P)"></button>
+      <div id="heat" role="meter" aria-label="Fire strength" aria-valuemin="0" aria-valuemax="100"><div id="heatFill"></div></div>
+      <button class="btn" id="sound" aria-label="Sound on" title="Sound (M)"></button>
+      <button class="btn" id="pixel" aria-label="Pixel look" title="Pixel look (X)">PX</button>
+    </div>
+    <div id="grid"></div>
+  </div>
+</div>
+<img id="ghost" alt="">
+<script src="vendor/three.min.js"></script>
+<script src="data/scene_data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
