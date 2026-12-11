@@ -189,10 +189,11 @@ const PALS=[
  {n:'Desert',roof:'#2f8f9d',rock:'#e0a96d',rock2:'#c98a52',tower:'#f2dcb8',tower2:'#d9b98a',accent:'#e86a3a',accent2:'#2f8f9d',water:'#3fb0b8',rim:'#fbf0dc',base:'#c46a3a',sand:'#f3dcb0',dome:'#2f8f9d',win:'#5a3420',bg:['#f6d9a8','#e09a5a']},
  {n:'Midnight gold',roof:'#e8b33a',rock:'#3a4466',rock2:'#2b3352',tower:'#c9b98a',tower2:'#9a8a5e',accent:'#ffd36b',accent2:'#e8a93a',water:'#2b5f8a',rim:'#e9dfc0',base:'#252d48',sand:'#d8c9a0',dome:'#ffd36b',win:'#141a2e',bg:['#1b2140','#0a0d1c']},
  {n:'Violet hour',roof:'#a24fc4',rock:'#d4e6a5',rock2:'#b3cc88',tower:'#9fb4ec',tower2:'#c3b7ee',accent:'#e86a9a',accent2:'#f09a6a',water:'#6fc7d9',rim:'#eef6dc',base:'#7d86d4',sand:'#e3edc4',dome:'#c45ac0',win:'#3b2f78',halo:'#ff9a5c',bg:['#463f86','#252050']},
+ {n:'Lotus pond',roof:'#f0a6b4',rock:'#e2d3b3',rock2:'#cdbb94',tower:'#ecdfc4',tower2:'#dccaa6',accent:'#e8879e',accent2:'#9ccc5a',water:'#45b5aa',rim:'#f7f0e1',base:'#d6c29c',sand:'#efe5cf',dome:'#f0a6b4',win:'#8a7458',halo:'#ffd9cc',bg:['#6dd5c8','#3aa69b']},
  {n:'Mono',roof:'#2a2a2a',rock:'#c8c8c8',rock2:'#a8a8a8',tower:'#f2f2f2',tower2:'#d8d8d8',accent:'#333333',accent2:'#777777',water:'#8a9aa6',rim:'#ffffff',base:'#5a5a5a',sand:'#e6e6e6',dome:'#2a2a2a',win:'#1a1a1a',bg:['#e9e9e9','#bdbdbd']}
 ];
 const BGS=[{n:'Match level',c:null},{n:'Midnight',c:'#0f1320'},{n:'Navy',c:'#1c2f6b'},{n:'Teal',c:'#1f6f6b'},{n:'Sand',c:'#e9dcc0'},{n:'Paper',c:'#f5f3ee'},{n:'Black',c:'#000000'}];
-const EL=[['rock','Rock spire'],['crystals','Loose rocks'],['tower','Main tower'],['side','Side towers'],['buttress','Buttress'],['windows','Windows and doors'],['crenel','Battlements'],['dome','Domes'],['spire','Spires'],['lookout','Lookouts'],['flags','Flags'],['stairs','Stairs'],['arches','Arches'],['gate','Gates'],['bridge','Bridges'],['trees','Pine trees'],['cars','Cars on the ring road'],['moon','Crescent moon'],['stars','Stars']];
+const EL=[['rock','Rock spire'],['crystals','Loose rocks'],['tower','Main tower'],['side','Side towers'],['outer','Outer towers'],['buttress','Buttress'],['windows','Windows and doors'],['crenel','Battlements'],['dome','Domes'],['spire','Spires'],['lookout','Lookouts'],['flags','Flags'],['stairs','Stairs'],['arches','Arches'],['gate','Gates'],['bridge','Bridges'],['trees','Pine trees'],['cars','Cars on the ring road'],['moon','Crescent moon'],['stars','Stars']];
 const on=Object.fromEntries(EL.map(e=>[e[0],true]));
 const $=s=>document.querySelector(s), stage=$('#stage'), PI=Math.PI;
 let palSel=-1;
@@ -341,6 +342,12 @@ function roof(cx,cz,w,y,col,type){
 }
 function tower(cx,cz,w,y0,y1,col,type,hm){box(cx,y0,cz,w,y1-y0,w,col);windows(cx,cz,w,y0,y1,hm);roof(cx,cz,w,y1,col,type)}
 
+/* raised walkway between two towers: a deck with a trim band, and a pier under long spans */
+function walkway(x1,z1,x2,z2,y,hm,col){
+ const dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz),ry=Math.atan2(dx,dz),mx=(x1+x2)/2,mz=(z1+z2)/2;
+ box(mx,y,mz,.95,.32,L,col,ry);box(mx,y-.12,mz,1.05,.12,L,P.accent2,ry);
+ if(L>5.5){const hb=hm.get(k(Math.round(mx),Math.round(mz)))||0;if(y-hb>1.2)box(mx,hb,mz,.7,y-hb,.7,col,ry)}
+}
 function rockField(ci,cj,r,H,hm,yb=0,expo=1.4){
  const ox=R(-.6,.6),oz=R(-.6,.6);
  for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
@@ -360,19 +367,24 @@ function stairs(hm,r,maxD){
  while(y>.01){ if(Math.hypot(x,z)>maxD){box(x,0,z,dx?.5:1,y,dz?.5:1,P.rock2);break}
   box(x,0,z,dx?.5:1,y,dz?.5:1,col);y-=.5;x+=dx*.5;z+=dz*.5}
 }
+/* outer towers block these angles; gates, bridges and arcades turn away from them without drawing extra randoms */
+let blockA=[],outerFoot=[];
+const angGap=(a,b)=>Math.abs(((a-b)%(PI*2)+PI*3)%(PI*2)-PI);
+function clearA(a){for(let n=0;n<12&&blockA.some(b=>angGap(a,b)<.6);n++)a+=.55;return a}
+const inOuter=(x,z,pad=0)=>outerFoot.some(([ox,oz,h])=>Math.abs(x-ox)<h+pad&&Math.abs(z-oz)<h+pad);
 function gate(dist,y){
- const a=R(0,Math.PI*2),gx=Math.sin(a)*dist,gz=Math.cos(a)*dist,tx=Math.cos(a),tz=-Math.sin(a),h=R(2.2,3),c=P.accent;
+ const a=clearA(R(0,Math.PI*2)),gx=Math.sin(a)*dist,gz=Math.cos(a)*dist,tx=Math.cos(a),tz=-Math.sin(a),h=R(2.2,3),c=P.accent;
  for(const s of [-.85,.85])box(gx+tx*s,y,gz+tz*s,.34,h,.34,c,a);
  box(gx,y+h,gz,2.5,.3,.42,c,a);box(gx,y+h-.75,gz,1.9,.18,.3,c,a);
 }
 function bridge(r,B){
- const a=R(0,Math.PI*2),sx=Math.sin(a),sz=Math.cos(a),tx=Math.cos(a),tz=-Math.sin(a),d0=r-.3,d1=B-.4,m=(d0+d1)/2,y=R(.9,1.6);
+ const a=clearA(R(0,Math.PI*2)),sx=Math.sin(a),sz=Math.cos(a),tx=Math.cos(a),tz=-Math.sin(a),d0=r-.3,d1=B-.4,m=(d0+d1)/2,y=R(.9,1.6);
  box(sx*m,y,sz*m,.9,.18,d1-d0,P.accent2,a);
  for(let d=d0+.4;d<d1;d+=1.1)for(const s of [-.4,.4])box(sx*d+tx*s,0,sz*d+tz*s,.14,y+.5,.14,P.accent2,a);
 }
 
 function arcade(r,B){
- const a=R(0,Math.PI*2),n=RI(2,4),d0=r-.8,d1=B-.25,len=d1-d0,h=R(2.4,3.8),dep=.8,sp=len/n,rad=sp*R(.26,.36),spring=h-rad-R(.4,.7),col=chance(.5)?P.accent:P.tower2;
+ const a=clearA(R(0,Math.PI*2)),n=RI(2,4),d0=r-.8,d1=B-.25,len=d1-d0,h=R(2.4,3.8),dep=.8,sp=len/n,rad=sp*R(.26,.36),spring=h-rad-R(.4,.7),col=chance(.5)?P.accent:P.tower2;
  const s=new THREE.Shape();s.moveTo(0,0);
  for(let i=0;i<n;i++){const cx=sp*(i+.5);s.lineTo(cx-rad,0);s.lineTo(cx-rad,spring);s.absarc(cx,spring,rad,Math.PI,0,true);s.lineTo(cx+rad,0)}
  s.lineTo(len,0);s.lineTo(len,h);s.lineTo(0,h);s.lineTo(0,0);
@@ -423,6 +435,31 @@ function build(seed){
  if(chance(.5)){const [dx,dz]=pick([[1,0],[0,1],[-1,0],[0,-1]]),bh=RI(1,3);sec(on.buttress,()=>{box(cx+dx*(w/2+.6),0,cz+dz*(w/2+.6),1.2,peak.h+bh,1.2,P.tower2);foot.push([cx+dx*(w/2+.6),cz+dz*(w/2+.6),1.1])})}
  sec(on.stairs,()=>{stairs(hm,r,r+1.6);if(chance(.55))stairs(hm,r,r+1.6)});
 
+ /* spread layout: in about half the levels, 2 to 4 more towers stand at the plateau's edge, by the pool, joined to the
+    main tower (and sometimes to each other) by raised walkways. Uses its own random stream, so the rest of
+    every seed's level stays exactly as it was. */
+ blockA=[];outerFoot=[];
+ {const keep=rnd;rnd=mulberry(seed^0x70e75);
+  if(chance(.5)){
+   const n=pick([2,2,3,3,4]),a0=R(0,PI*2),outs=[];
+   for(let q=0;q<n;q++){
+    const a=a0+q*PI*2/n+R(-.22,.22),d=r+R(-.2,.9),ow=pick([1,2,2]);
+    const x=Math.round(Math.sin(a)*d)+(ow%2?0:.5),z=Math.round(Math.cos(a)*d)+(ow%2?0:.5);
+    if(Math.hypot(x-cx,z-cz)<w/2+ow/2+1.6)continue;           // too close to the main tower
+    if(outs.some(o=>Math.hypot(o.x-x,o.z-z)<o.w/2+ow/2+1.6))continue;
+    const hb=hm.get(k(Math.round(x),Math.round(z)))||0,oh=Math.max(hb+4,Math.round(top*R(.62,.9)));
+    outs.push({x,z,w:ow,h:oh,a,c:chance(.5)?P.tower2:P.tower,t:pick(types)});
+   }
+   const pathTop=(x1,z1,x2,z2)=>{let m=0;for(let f=0;f<=1;f+=.1)m=Math.max(m,hm.get(k(Math.round(x1+(x2-x1)*f),Math.round(z1+(z2-z1)*f)))||0);return m};
+   sec(on.outer,()=>{
+    for(const o of outs){tower(o.x,o.z,o.w,0,o.h,o.c,o.t,hm);blockA.push(o.a);outerFoot.push([o.x,o.z,o.w/2+.35])}
+    for(const o of outs){const y=Math.max(pathTop(cx,cz,o.x,o.z)+1.2,Math.min(top,o.h)-R(.8,2.2));if(y<Math.min(top,o.h)-.4)walkway(cx,cz,o.x,o.z,y,hm,chance(.5)?P.tower2:P.tower)}
+    if(outs.length>2)for(let q=0;q<outs.length;q++){const o=outs[q],o2=outs[(q+1)%outs.length];if(!chance(.45))continue;
+     const y=Math.max(pathTop(o.x,o.z,o2.x,o2.z)+1.2,Math.min(o.h,o2.h)-R(.6,1.6));if(y<Math.min(o.h,o2.h)-.4)walkway(o.x,o.z,o2.x,o2.z,y,hm,o.c)}
+   });
+  }
+  rnd=keep}
+
  /* pillar with a ring road around a pool */
  const B=r+3.4,seg=pick([8,8,12,10]),inner=B-1.35;poolR=inner+.05;
  const col=new THREE.CylinderGeometry(B,B*1.02,60,seg);own.push(col);mesh(col,P.base,0,-30,0,1,1,1,0,false).userData.noShell=true;
@@ -440,7 +477,7 @@ function build(seed){
  for(let q=cells.length-1;q>0;q--){const j=Math.floor(rnd()*(q+1));[cells[q],cells[j]]=[cells[j],cells[q]]}
  const nT=RI(4,9),used=new Set();
  cells.slice(0,nT).forEach(c=>{const s=R(.3,.48),ry=R(0,6.28);used.add(k(c.i,c.j));
-  sec(on.trees,()=>{const t=pine();t.position.set(c.i,c.h,c.j);t.rotation.y=ry;t.scale.setScalar(s);level.add(t);trees.push({g:t,woke:false});grow(c.i,c.j,1,c.h,c.h+2.6*s)})});
+  sec(on.trees&&!inOuter(c.i,c.j),()=>{const t=pine();t.position.set(c.i,c.h,c.j);t.rotation.y=ry;t.scale.setScalar(s);level.add(t);trees.push({g:t,woke:false});grow(c.i,c.j,1,c.h,c.h+2.6*s)})});
 
  /* cars parked around the ring road; they drive off once thawed */
  const nC=RI(2,4),th0=R(0,6.28);
@@ -451,6 +488,7 @@ function build(seed){
  const sc=cells.slice(nT).filter(c=>!used.has(k(c.i,c.j)));let tries=0;
  const spots=[];while(spots.length<6&&tries++<400){let x,z,y;
   if(sc.length&&chance(.65)){const c=sc[Math.floor(rnd()*sc.length)];x=c.i;z=c.j;y=c.h}else{const a=R(0,6.28),d=R(r+.8,inner-.3);x=Math.sin(a)*d;z=Math.cos(a)*d;y=.12}
+  {const o=outerFoot.find(([ox,oz,h])=>Math.abs(x-ox)<h&&Math.abs(z-oz)<h);if(o){const d=Math.hypot(o[0],o[1])||1;x=o[0]-o[0]/d*(o[2]+.7);z=o[1]-o[1]/d*(o[2]+.7);y=(hm.get(k(Math.round(x),Math.round(z)))||0)||.12}}
   if(spots.some(s=>Math.hypot(s[0]-x,s[2]-z)<2.4))continue;spots.push([x,y,z])}
  spots.forEach(([x,y,z])=>{const g=new THREE.OctahedronGeometry(.24,0);own.push(g);const m=new THREE.Mesh(g,mat('#c9902e','#3a2404'));m.position.set(x,y+.08,z);m.userData.stone=true;level.add(m);stones.push({m,x,y:y+.08,z,shown:false,found:false,t:0})});
 
