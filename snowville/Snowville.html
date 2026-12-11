@@ -188,6 +188,7 @@ const PALS=[
  {n:'Sakura',roof:'#c94c68',rock:'#f2c6d0',rock2:'#e7a9b8',tower:'#fff5f3',tower2:'#f6dcd8',accent:'#d9607a',accent2:'#8fbf9f',water:'#8fd0d6',rim:'#fffaf8',base:'#e9a0b0',sand:'#f6e3d8',dome:'#d9607a',win:'#6b3a48',bg:['#fbe7ea','#e9b8c3']},
  {n:'Desert',roof:'#2f8f9d',rock:'#e0a96d',rock2:'#c98a52',tower:'#f2dcb8',tower2:'#d9b98a',accent:'#e86a3a',accent2:'#2f8f9d',water:'#3fb0b8',rim:'#fbf0dc',base:'#c46a3a',sand:'#f3dcb0',dome:'#2f8f9d',win:'#5a3420',bg:['#f6d9a8','#e09a5a']},
  {n:'Midnight gold',roof:'#e8b33a',rock:'#3a4466',rock2:'#2b3352',tower:'#c9b98a',tower2:'#9a8a5e',accent:'#ffd36b',accent2:'#e8a93a',water:'#2b5f8a',rim:'#e9dfc0',base:'#252d48',sand:'#d8c9a0',dome:'#ffd36b',win:'#141a2e',bg:['#1b2140','#0a0d1c']},
+ {n:'Violet hour',roof:'#a24fc4',rock:'#d4e6a5',rock2:'#b3cc88',tower:'#9fb4ec',tower2:'#c3b7ee',accent:'#e86a9a',accent2:'#f09a6a',water:'#6fc7d9',rim:'#eef6dc',base:'#7d86d4',sand:'#e3edc4',dome:'#c45ac0',win:'#3b2f78',halo:'#ff9a5c',bg:['#463f86','#252050']},
  {n:'Mono',roof:'#2a2a2a',rock:'#c8c8c8',rock2:'#a8a8a8',tower:'#f2f2f2',tower2:'#d8d8d8',accent:'#333333',accent2:'#777777',water:'#8a9aa6',rim:'#ffffff',base:'#5a5a5a',sand:'#e6e6e6',dome:'#2a2a2a',win:'#1a1a1a',bg:['#e9e9e9','#bdbdbd']}
 ];
 const BGS=[{n:'Match level',c:null},{n:'Midnight',c:'#0f1320'},{n:'Navy',c:'#1c2f6b'},{n:'Teal',c:'#1f6f6b'},{n:'Sand',c:'#e9dcc0'},{n:'Paper',c:'#f5f3ee'},{n:'Black',c:'#000000'}];
@@ -498,11 +499,13 @@ let skyLight=false;
 /* Fixed moon layout (tuned by eye). Position and size are fractions of the screen; rotation is
    the way the crescent points, in degrees; thickness is the cut-out circle's offset as a fraction of the radius. */
 const MOON={location:{x:.365,y:.31},rotation:-30,size:.17,shape:{thickness:.37,inner:.96},
-  look:{opacity:1,glow:.035,glowOpacity:.89,customColor:false,color:'#fff4e2'}};
+  look:{opacity:1,glow:.035,glowOpacity:.89,customColor:false,color:'#fff4e2'},
+  halo:{color:'#ffa766',opacity:.6,blur:.15,shift:.22}};  // soft warm glow outside the crescent; a palette can set its own halo colour
 function drawSky(light){skyLight=light;
  const sky=$('#sky');if(!P||(!on.moon&&!on.stars)){sky.innerHTML='';return}
  const r2=mulberry(seed*7919+11),W=innerWidth,H=innerHeight,sc=light?P.win:'#ffffff';const mc=MOON.look.customColor?MOON.look.color:light?P.accent:'#fff4e2';
  let h=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><filter id="mg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${Math.round(Math.min(W,H)*MOON.look.glow)}"/></filter>`;
+ h+=`<filter id="mh" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${(Math.min(W,H)*MOON.size*MOON.halo.blur).toFixed(1)}"/></filter>`;
  let R0=Math.min(W,H)*(.27+r2()*.1);const side=r2()<.5?-1:1;let cx=W/2+side*Math.min(W*.24,R0*1.1+r2()*W*.06);let cy=Math.max(R0*.9,H*(.24+r2()*.08));let t=-Math.PI/2+(r2()<.5?-1:1)*(.12+r2()*.22),off=R0*(.28+r2()*.18);
  const mx=Math.min(Math.max(cx,R0+24),W-R0-24),my=Math.max(cy,R0+90);cx=W>2.4*R0+48?mx:W/2;cy=my;
  // the random draws above stay so the stars keep the same layout per seed; the moon itself uses MOON
@@ -512,7 +515,7 @@ function drawSky(light){skyLight=light;
  h+=`<mask id="mm"><rect width="${W}" height="${H}" fill="#000"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="#fff"/><circle cx="${cx+dx}" cy="${cy+dy}" r="${R0*inner}" fill="#000"/></mask></defs>`;
  if(on.stars){for(let i=0;i<60;i++){const x=r2()*W,y=r2()*H*.8,z=r2()*1.6+.5,o=(.25+r2()*.65).toFixed(2);
    h+=r2()<.2?`<path d="M${x} ${y-z*2.4}L${x+z*.7} ${y}L${x} ${y+z*2.4}L${x-z*.7} ${y}Z" fill="${sc}" opacity="${o}"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(z*.6).toFixed(2)}" fill="${sc}" opacity="${o}"/>`}}
- if(on.moon)h+=`<g mask="url(#mm)" opacity="${mo}"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}" filter="url(#mg)" opacity="${go}"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}"/></g>`;
+ if(on.moon)h+=`<g filter="url(#mh)" opacity="${(MOON.halo.opacity*mo).toFixed(2)}"><g transform="translate(${(-dx*MOON.halo.shift).toFixed(1)} ${(-dy*MOON.halo.shift).toFixed(1)})"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${P.halo||MOON.halo.color}" mask="url(#mm)"/></g></g><g mask="url(#mm)" opacity="${mo}"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}" filter="url(#mg)" opacity="${go}"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}"/></g>`;
  sky.innerHTML=h+'</svg>';
 }
 const bgs=$('#bgs');
