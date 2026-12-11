@@ -351,10 +351,11 @@ function fallSheet(x,y,z,wd,h,ry,fade,shell){
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform float uT,uF,uH,uFade;uniform vec3 uW;varying vec2 vUv;
    float hs(float n){return fract(sin(n*91.7)*43758.5);}
-   void main(){float c=floor(vUv.x*6.),r=hs(c);
+   void main(){float c=floor(vUv.x*11.),r=hs(c),cx=fract(vUv.x*11.);
     float s=fract(vUv.y*uH*.55+uT*(1.1+r*.9)+r*5.);
-    float st=smoothstep(0.,.1,s)*smoothstep(.5,.22,s);
-    vec3 col=mix(uW*1.15,vec3(1.),st*.7+.2);
+    float line=1.-smoothstep(.07,.16,abs(cx-.5-(r-.5)*.3));     // thin white streaks, one per narrow column
+    float st=smoothstep(0.,.1,s)*smoothstep(.5,.22,s)*line;
+    vec3 col=mix(uW*1.15,vec3(1.),st*.75+.12);
     vec3 ice=mix(vec3(.86,.94,1.),vec3(1.),smoothstep(.3,.7,fract(vUv.x*3.+vUv.y*uH*.15))*.35);
     col=mix(ice,col,uF);
     float a=mix(.97,.93,uF)*mix(.5,1.,smoothstep(0.,.14,vUv.x)*smoothstep(1.,.86,vUv.x));
