@@ -810,9 +810,11 @@ elg.addEventListener('change',e=>{const q=e.target.dataset.k;if(!q)return;on[q]=
 const setAll=v=>{EL.forEach(e=>on[e[0]]=v);renderEl();save();build(seed)};
 $('#elall').onclick=()=>setAll(true);$('#elnone').onclick=()=>setAll(false);
 const dockEl=$('#dock'),cog=$('#cog');
-const panelTop=()=>Math.round($('header').getBoundingClientRect().bottom+8)+'px';
-const openDock=o=>{dockEl.hidden=!o;cog.setAttribute('aria-expanded',o);if(o){dockEl.style.top=panelTop();elp.hidden=true;elb.setAttribute('aria-expanded',false)}};
-const openEl=o=>{elp.hidden=!o;elb.setAttribute('aria-expanded',o);if(o){elp.style.top=panelTop();dockEl.hidden=true}else if(cog.getAttribute('aria-expanded')==='true')openDock(true)};
+// panels open just under the header buttons, lined up with their right edge
+const panelTop=()=>Math.round(cog.getBoundingClientRect().bottom+8)+'px';
+const panelRight=()=>Math.max(10,Math.round(innerWidth-cog.getBoundingClientRect().right))+'px';
+const openDock=o=>{dockEl.hidden=!o;cog.setAttribute('aria-expanded',o);if(o){dockEl.style.top=panelTop();dockEl.style.right=panelRight();elp.hidden=true;elb.setAttribute('aria-expanded',false)}};
+const openEl=o=>{elp.hidden=!o;elb.setAttribute('aria-expanded',o);if(o){elp.style.top=panelTop();elp.style.right=panelRight();dockEl.hidden=true}else if(cog.getAttribute('aria-expanded')==='true')openDock(true)};
 cog.onclick=e=>{e.stopPropagation();openGal(false);const o=dockEl.hidden&&elp.hidden;openDock(o);if(!o){elp.hidden=true;elb.setAttribute('aria-expanded',false)}};
 $('#eldone').onclick=()=>openEl(false);
 elb.onclick=e=>{e.stopPropagation();openEl(elp.hidden)};
@@ -845,7 +847,7 @@ function renderGal(){const list=loadGal(),gg=$('#gg');$('#galclear').hidden=!lis
  const demo=`<button class="gc" type="button" data-i="demo" aria-label="Visit the example level"><img src="${DEMO.img}" alt="Example of a thawed level"><div>${esc(fmtWhen(DEMO.t))}</div></button>`;
  gg.innerHTML=list.map((e,i)=>`<button class="gc" type="button" data-i="${i}" aria-label="Play level ${Number(e.seed)|0} again"><img src="${String(e.img||'').startsWith('data:image/')?e.img:''}" alt="" class="${e.px?'px':''}"><div>${esc(fmtWhen(e.t))}</div></button>`).join('')+demo}
 const esc=v=>v.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function openGal(o){galEl.hidden=!o;galb.setAttribute('aria-expanded',o);if(o){renderGal();galEl.style.top=panelTop();openDock(false);elp.hidden=true;elb.setAttribute('aria-expanded',false)}}
+function openGal(o){galEl.hidden=!o;galb.setAttribute('aria-expanded',o);if(o){renderGal();galEl.style.top=panelTop();galEl.style.right=panelRight();openDock(false);elp.hidden=true;elb.setAttribute('aria-expanded',false)}}
 galb.onclick=e=>{e.stopPropagation();openGal(galEl.hidden)};$('#galclose').onclick=()=>openGal(false);
 let clearArm=0;$('#galclear').onclick=()=>{const b=$('#galclear');if(Date.now()-clearArm<3000){try{localStorage.removeItem(GKEY)}catch(_){}renderGal();b.textContent='Clear';clearArm=0}else{clearArm=Date.now();b.textContent='Tap again to clear';setTimeout(()=>{b.textContent='Clear'},3000)}};
 $('#gg').addEventListener('click',e=>{const b=e.target.closest('.gc');if(!b)return;const it=b.dataset.i==='demo'?DEMO:loadGal()[+b.dataset.i];if(!it)return;
