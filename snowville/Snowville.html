@@ -102,11 +102,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #elp .elg label{font-size:14px;color:rgba(255,255,255,.9)}
 #elp .elg input{accent-color:#ffd36b}
 #cog,#galb{border-radius:12px}
+#elb{width:44px;padding:0;display:grid;place-items:center}#elb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #galb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#galb[aria-expanded=true]{background:var(--ink);color:var(--bgc,#163a40)}
 #cog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <div class="dock" id="dock" role="dialog" aria-label="Settings" hidden>
-  <form class="seed" id="seedf"><input id="seedv" type="number" inputmode="numeric" min="0" max="999999999" step="1" aria-label="Level number, press Enter to go" enterkeyhint="go"><button id="elb" type="button" aria-expanded="false" aria-controls="elp">Elements</button></form>
+  <form class="seed" id="seedf"><input id="seedv" type="number" inputmode="numeric" min="0" max="999999999" step="1" aria-label="Level number, press Enter to go" enterkeyhint="go"><button id="elb" class="ico" type="button" aria-expanded="false" aria-controls="elp" aria-label="Elements" title="Elements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button></form>
   <button class="go" id="gen" type="button">New level</button>
   <div class="sect">Theme</div>
   <div class="grp" id="pals" role="radiogroup" aria-label="Theme"></div>
