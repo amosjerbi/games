@@ -6,7 +6,7 @@
 <title>Snowville</title>
 <meta name="claude:search" content="A small 3D game where your pointer is the sun and you melt the snow off a randomly generated isometric pillar level: a rocky spire with towers, domes, arches, pine trees, a water pool and little cars on a ring road. Thawed cars start driving, trees rustle and birds sing, and the pool ripples and splashes when tapped. Uncover and click six buried sun stones that make the sun 10% hotter. Each level has a seed, a palette, an element checklist and a background colour picker with a crescent moon and stars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;500;700&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, toy-like, wintry — you hold the sun over a tiny monument.
    IDEA: a snow-capped diorama on a turntable that thaws under your pointer.
@@ -29,7 +29,7 @@ canvas{display:block;position:fixed;inset:0}canvas.px{image-rendering:pixelated}
 <style>
 header{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;z-index:3}
 header>*{pointer-events:auto}
-h1{margin:0;font-weight:700;font-size:clamp(22px,3vw,30px);line-height:1.05}
+h1{margin:0;font-family:'Roboto Slab',Georgia,serif;font-weight:400;font-size:clamp(20px,2.6vw,27px);line-height:1.1;text-transform:uppercase;letter-spacing:.16em}
 .meter{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .mrow{display:flex;align-items:center;gap:10px}
 .bar{width:200px;height:12px;border-radius:99px;background:var(--btn);border:1px solid var(--line);overflow:hidden}
@@ -193,7 +193,7 @@ const PALS=[
  {n:'Mono',roof:'#2a2a2a',rock:'#c8c8c8',rock2:'#a8a8a8',tower:'#f2f2f2',tower2:'#d8d8d8',accent:'#333333',accent2:'#777777',water:'#8a9aa6',rim:'#ffffff',base:'#5a5a5a',sand:'#e6e6e6',dome:'#2a2a2a',win:'#1a1a1a',bg:['#e9e9e9','#bdbdbd']}
 ];
 const BGS=[{n:'Match level',c:null},{n:'Midnight',c:'#0f1320'},{n:'Navy',c:'#1c2f6b'},{n:'Teal',c:'#1f6f6b'},{n:'Sand',c:'#e9dcc0'},{n:'Paper',c:'#f5f3ee'},{n:'Black',c:'#000000'}];
-const EL=[['rock','Rock spire'],['crystals','Loose rocks'],['tower','Main tower'],['side','Side towers'],['outer','Outer towers'],['buttress','Buttress'],['windows','Windows and doors'],['crenel','Battlements'],['dome','Domes'],['spire','Spires'],['lookout','Lookouts'],['flags','Flags'],['stairs','Stairs'],['arches','Arches'],['gate','Gates'],['bridge','Bridges'],['falls','Waterfalls'],['trees','Pine trees'],['cars','Cars on the ring road'],['moon','Crescent moon'],['stars','Stars']];
+const EL=[['rock','Rock spire'],['crystals','Loose rocks'],['tower','Main tower'],['side','Side towers'],['outer','Outer towers'],['buttress','Buttress'],['windows','Windows and doors'],['crenel','Battlements'],['dome','Domes'],['spire','Spires'],['lookout','Lookouts'],['flags','Flags'],['stairs','Stairs'],['arches','Arches'],['gate','Gates'],['bridge','Bridges'],['falls','Waterfalls'],['trees','Pine trees'],['cars','Cars on the ring road'],['fish','Fish in the pool'],['moon','Crescent moon'],['stars','Stars']];
 const on=Object.fromEntries(EL.map(e=>[e[0],true]));
 const $=s=>document.querySelector(s), stage=$('#stage'), PI=Math.PI;
 let palSel=-1;
@@ -459,12 +459,20 @@ function car(c,kind){const g=new THREE.Group(),gl='#1b2730';let L=2.1,W=.95;
  g.userData.kind='car';g.userData.len=L;return g}
 
 /* ---------- level ---------- */
-let cars=[],trees=[],stones=[],water=null,poolR=1,anims=[];
+let cars=[],trees=[],stones=[],water=null,poolR=1,anims=[],fish=[];
+/* a little koi: body, tail and fins, built along +x; the inner group tilts for jumps */
+const FISH_COLS=[['#f08a3c','#fff4e6'],['#f4f0e8','#e2553a'],['#e8b33a','#f08a3c'],['#e2553a','#f4f0e8'],['#2b2b33','#e8b33a']];
+function koi(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const [c1,c2]=FISH_COLS[Math.floor(Math.random()*FISH_COLS.length)];
+ const body=new THREE.SphereGeometry(.5,10,6);own.push(body);part(b,body,c1,0,0,0).scale.set(.55,.13,.2);
+ const spot=new THREE.SphereGeometry(.5,8,5);own.push(spot);part(b,spot,c2,.06,.035,0).scale.set(.22,.08,.13);
+ const tail=new THREE.ConeGeometry(.13,.26,4);own.push(tail);const t=part(b,tail,c1,-.36,0,0,{rz:PI/2});t.scale.set(1,1,.35);
+ const fin=new THREE.BoxGeometry(.12,.02,.34);own.push(fin);part(b,fin,c2,.02,-.01,0);
+ g.userData.kind='fish';g.userData.noShell=true;g.traverse(o=>{o.userData.noShell=true;o.castShadow=false});return{g,b,tail:t}}
 const CAR_COLS=['#c9cbcf','#8b2f2f','#3b5b8c','#3f6b45','#e0b33a','#d0703c','#2f8f7a','#efe6cf'];
 function build(seed){
  rnd=mulberry(seed);
  while(level.children.length)level.remove(level.children[0]);
- (own||[]).forEach(g=>g.dispose());own=[];boxes=[];foot=[];Rh=0;ymin=0;ymax=0;cars=[];trees=[];stones=[];anims=[];
+ (own||[]).forEach(g=>g.dispose());own=[];boxes=[];foot=[];Rh=0;ymin=0;ymax=0;cars=[];trees=[];stones=[];anims=[];fish=[];
  const pi=palSel; P=PALS[pi>=0?pi:Math.floor(rnd()*PALS.length)]; if(pi>=0)rnd();
  const r=RI(4,6), H=RI(6,11), hm=new Map();
  rockField(0,0,r,H,hm,0,R(1.3,1.9));
@@ -577,6 +585,11 @@ function build(seed){
  for(let q=0;q<nC;q++){const th=th0+q*(PI*2/nC)+R(-.3,.3),c=pick(CAR_COLS),kd=pick(['sedan','hatch','suv','pickup','van']),sp=R(.35,.6);
   sec(on.cars,()=>{const g=car(c,kd);g.scale.setScalar(.5);level.add(g);cars.push({g,th,R:roadR,sp,v:0,moving:false});placeCar(cars[cars.length-1])})}
 
+ /* koi in the pool, between the rock and the road; own random stream so the rest of the level is unchanged */
+ {const keep=rnd;rnd=mulberry(seed^0xf15);const nF=RI(3,6),r0=r+.75,r1=poolR-.45;
+  for(let q=0;q<nF;q++){const R0=R(r0,Math.max(r0+.1,r1)),th=R(0,PI*2),sp=R(.25,.5)*(chance(.5)?1:-1),ph=R(0,6.28);
+   sec(on.fish,()=>{const f=koi();f.g.scale.setScalar(R(1.2,1.6));level.add(f.g);fish.push({...f,R:R0,th,sp,ph,jump:-1,jh:0})})}
+  rnd=keep}
  /* six sun stones buried under the snow */
  const sc=cells.slice(nT).filter(c=>!used.has(k(c.i,c.j)));let tries=0;
  const spots=[];while(spots.length<6&&tries++<400){let x,z,y;
@@ -729,6 +742,7 @@ function owner(o){while(o&&o.parent!==level)o=o.parent;return o}
 function flash(t){const f=$('#flash');f.textContent=t;f.classList.add('on');flashT=2.4}
 function stonesUI(){const f=stones.filter(o=>o.found).length;$('#stones').innerHTML=stones.map((_,i)=>`<i class="${i<f?'f':''}"></i>`).join('')+`<span>sun heat ${Math.round(heat*100)}%</span>`;$('#stones').setAttribute('aria-label',`Sun stones ${f} of ${stones.length}`)}
 function poke(o){let a=anims.find(q=>q.o===o);if(!a){a={o,rx:o.rotation.x,rz:o.rotation.z,y:o.position.y};anims.push(a)}a.t=0}
+function jumpFish(f){f.jump=0;f.jh=R(1.3,2.1);const p=f.g.position;ripple(p.x,.13,p.z);for(let i=0;i<12;i++)spawn(p.x,.2,p.z,.35,1.6,.6);SFX.splash()}
 function tap(cx,cy,touch){
  const h=hitAt(cx,cy);if(!h)return false;
  const st=stones.find(o=>o.shown&&!o.found&&Math.hypot(o.x-h.point.x,o.z-h.point.z)<(touch?1.5:.9));
@@ -737,7 +751,11 @@ function tap(cx,cy,touch){
  const o=owner(h.object);
  if(o&&o.userData.kind==='car'){poke(o);SFX.honk();melt(o.position.x,o.position.z,.9,2.5,.25);for(let i=0;i<14;i++)spawn(o.position.x,o.position.y+.5,o.position.z,.8,.8,1);return true}
  if(o&&o.userData.kind==='tree'){poke(o);SFX.tree();if(snowS(o.position.x,o.position.z)<.4)SFX.bird();const top=o.position.y+2*o.scale.x;for(let i=0;i<24;i++)spawn(o.position.x,top,o.position.z,1.2*o.scale.x,-.6,1);melt(o.position.x,o.position.z,1,2.5,.25);return true}
- if(h.object.userData.water){if(snowS(h.point.x,h.point.z)<.35)ripple(h.point.x,.13,h.point.z);else{SFX.thud();flash('The pool is still frozen · melt it first')}return true}
+ const fishAt=(x,z,rad)=>fish.filter(f=>f.jump<0).map(f=>({f,d:Math.hypot(f.g.position.x-x,f.g.position.z-z)})).filter(o=>o.d<rad).sort((a,b)=>a.d-b.d)[0]?.f;
+ const tapFish=f=>{if(snowS(f.g.position.x,f.g.position.z)>=.35){SFX.thud();flash('The pool is still frozen · melt it first');return}jumpFish(f)};
+ if(o&&o.userData.kind==='fish'){const f=fish.find(q=>q.g===o);if(f&&f.jump<0)tapFish(f);return true}
+ if(h.object.userData.water){const f=fishAt(h.point.x,h.point.z,touch?1.6:1.15);if(f&&snowS(h.point.x,h.point.z)<.35){jumpFish(f);return true}
+  if(snowS(h.point.x,h.point.z)<.35)ripple(h.point.x,.13,h.point.z);else{SFX.thud();flash('The pool is still frozen · melt it first')}return true}
  return true}
 
 const touches=new Map();let pinch0=0,zoom0=1,drag=null;
@@ -852,6 +870,14 @@ function frame(t){
   let target=c.moving&&sn<.35?c.sp:0;
   for(const o of cars){if(o===c)continue;let d=((o.th-c.th)%(PI*2)+PI*2)%(PI*2);if(d<1.15/c.R)target=0;else if(d<1.8/c.R)target=Math.min(target,c.sp*.4)}
   c.v+=(target-c.v)*Math.min(1,dt*2.5);if(c.v>.001){c.th+=c.v*dt/c.R*1.6;placeCar(c)}}
+ /* koi swim in loops with a little weave; a jump is a short arc that also speeds them along */
+ for(const f of fish){const T=t/1000;
+  if(f.jump>=0){f.jump+=dt/.95;const u=Math.min(1,f.jump);f.th+=f.sp*dt*3.2/f.R*2;
+   f.g.position.y=.12+4*f.jh*u*(1-u);f.b.rotation.z=(.5-u)*2.4;
+   if(u>=1){f.jump=-1;f.b.rotation.z=0;f.g.position.y=.12;const p=f.g.position;ripple(p.x,.13,p.z);for(let i=0;i<14;i++)spawn(p.x,.2,p.z,.45,1.2,.6);SFX.splash()}}
+  else{f.th+=f.sp*dt/f.R*2;f.g.position.y=.12+Math.sin(T*2+f.ph)*.012}
+  const rr=f.R+Math.sin(T*.7+f.ph)*.3,x=Math.sin(f.th)*rr,z=Math.cos(f.th)*rr;f.g.position.x=x;f.g.position.z=z;
+  f.g.rotation.y=f.th+(f.sp>0?0:PI);f.tail.rotation.y=Math.sin(T*9+f.ph)*.45}
  for(const f of falls){const tg=snowS(f.x,f.z)<.3?1:0;f.flow+=(tg-f.flow)*Math.min(1,dt*1.2);f.t+=dt*f.flow;f.m.uniforms.uT.value=f.t;f.m.uniforms.uF.value=f.flow}
  for(const tr of trees)if(!tr.woke&&snowS(tr.g.position.x,tr.g.position.z)<.25){tr.woke=true;poke(tr.g);SFX.tree();setTimeout(SFX.bird,250)}
  for(let i=anims.length-1;i>=0;i--){const a=anims[i],o=a.o,q=o.userData.kind;a.t+=dt;const e2=Math.exp(-a.t*3.5),t2=a.t;
