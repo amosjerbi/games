@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Snowville</title>
-<meta name="claude:search" content="A small 3D game where your pointer is the sun and you melt the snow off a randomly generated isometric pillar level: a rocky spire with towers joined by walkways, domes, arches, pine trees, waterfalls, a koi pool and little cars on a ring road. Unfrozen cars drive, waterfalls flow, trees rustle and tapped koi leap from the pool. Find six buried sun stones that make the sun hotter. Each level has a seed, a palette, an element checklist and a background colour picker with a crescent moon and stars.">
+<meta name="claude:search" content="A small 3D game where your pointer is the sun and you melt the snow off a randomly generated isometric pillar town of towers, walkways, waterfalls, pine trees, a koi pool and cars on a ring road. As it thaws, chimneys smoke, flags flap, cars drive and little figures walk the walkways; at the end windows light up and white birds fly off in a V. Find six buried sun stones to heat the sun. Levels have seeds, palettes, an element checklist and a gallery.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;500;700&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -130,9 +130,18 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #dot{position:fixed;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;transform:rotate(45deg);border:2px solid #fff;box-sizing:border-box;background:transparent;filter:drop-shadow(0 0 1px rgba(0,0,0,.45)) drop-shadow(0 0 6px rgba(255,179,71,.6));pointer-events:none;display:none;z-index:2}
 #flash{position:fixed;left:50%;top:50%;transform:translate(-50%,-180px);padding:10px 18px;border-radius:12px;background:rgba(40,28,10,.85);border:1px solid var(--sun);color:#ffd98a;font-weight:500;font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:5;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #flash.on{opacity:1}
-#win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:24px 28px;border-radius:18px;background:rgba(18,24,30,.82);backdrop-filter:blur(8px);color:#fff;text-align:center;z-index:6;border:1px solid rgba(255,179,71,.5);max-width:90vw}
-#win h2{margin:0 0 8px;font-family:'Roboto Slab',Georgia,serif;font-weight:400;font-size:28px;line-height:1.1;text-transform:uppercase;letter-spacing:.16em;padding-left:.16em;color:#fff}#win p{margin:0 0 16px;color:#cfd8e2}
-#win .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#win button{color:#fff;background:none;border-color:transparent}#win .row{flex-direction:column;align-items:stretch;gap:4px}#win #next{width:100%;padding-top:14px;padding-bottom:14px;height:auto;background:#fff;color:#1d2027;font-weight:600}#win #next:hover{background:#eef0f3}#win #again{color:rgba(255,255,255,.85)}#win #again:hover{color:#fff;text-decoration:underline}
+/* win: a notification shade that slides down from the top, so the level stays in view */
+#win{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 20px));box-sizing:border-box;display:flex;align-items:center;gap:14px;
+ padding:calc(10px + env(safe-area-inset-top)) 12px 12px 12px;border-radius:0 0 16px 16px;background:rgba(18,24,30,.86);backdrop-filter:blur(8px);color:#fff;text-align:left;z-index:6;
+ border:1px solid rgba(255,179,71,.5);border-top:0;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:shade .45s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes shade{from{transform:translate(-50%,-110%)}to{transform:translate(-50%,0)}}
+#win .txt{flex:1;min-width:0}
+#win h2{margin:0 0 2px;font-family:'Roboto Slab',Georgia,serif;font-weight:400;font-size:19px;line-height:1.1;text-transform:uppercase;letter-spacing:.14em;color:#fff}
+#win p{margin:0;color:#cfd8e2;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#win .row{display:flex;flex-direction:row;align-items:center;gap:6px;flex:none;margin-left:auto}
+#win button{color:#fff;background:none;border-color:transparent;white-space:nowrap}
+#win #next{padding:10px 18px;height:auto;background:#fff;color:#1d2027;font-weight:600}#win #next:hover{background:#eef0f3}
+#win #again{color:rgba(255,255,255,.85)}#win #again:hover{color:#fff;text-decoration:underline}
 .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;font-size:13px;color:var(--soft);pointer-events:none;transition:opacity .6s;text-align:center;width:90vw;z-index:2}
 </style>
 <div class="elp" id="elp" hidden role="dialog" aria-label="Elements to include">
@@ -155,7 +164,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .gc div{padding:8px 10px;font-size:12px;line-height:1.3;color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gc div b{display:block;color:#fff;font-weight:500;font-size:13px}
 .gempty{color:rgba(255,255,255,.65);font-size:14px;padding:18px 4px;text-align:center}
-#win img{display:block;width:180px;height:180px;object-fit:cover;border-radius:12px;margin:0 auto 12px}
+#win img{display:block;width:52px;height:52px;flex:none;object-fit:cover;border-radius:10px;margin:0}
+@media(max-width:520px){#win{gap:10px}#win img{width:40px;height:40px}#win p{white-space:normal;font-size:12px}#win h2{font-size:16px}#win #again{padding:8px 6px}#win #next{padding:9px 12px}}
 </style>
 <div id="gal" hidden role="dialog" aria-label="Gallery of unfrozen levels">
   <div class="gh"><b>Unfrozen levels</b><span><button id="galclear" type="button">Clear</button><button id="galclose" type="button">Close</button></span></div>
@@ -167,7 +177,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #visit button{font:inherit;font-size:13px;min-height:38px;padding:0 14px;border-radius:99px;border:0;background:#fff;color:#1d2027;font-weight:500;cursor:pointer;flex:none}
 </style>
 <div id="visit" hidden><span id="vtxt">Visiting an unfrozen level</span><button id="vplay" type="button">Re-Freeze</button></div>
-<div id="win" hidden><img id="wimg" alt="" hidden><h2>Done!</h2><p id="wmsg">Revisit levels from gallery</p><div class="row"><button id="next" type="button">Next level</button><button id="again" type="button">Re-Freeze</button></div></div>
+<div id="win" role="status" hidden><img id="wimg" alt="" hidden><div class="txt"><h2>Done!</h2><p id="wmsg">Revisit levels from gallery</p></div><div class="row"><button id="again" type="button">Re-Freeze</button><button id="next" type="button">Next level</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -269,10 +279,13 @@ function snowify(mat,kind){
   sh.vertexShader=v;sh.fragmentShader=f;ps1Patch(sh)};
  return mat}
 const shellMat=snowify(new THREE.MeshLambertMaterial({color:'#eef3fb',emissive:'#1c2434',polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),'shell');
+const glowMat=ps1ify(new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
 const sheetMat=snowify(new THREE.MeshLambertMaterial({color:'#eef3fb',emissive:'#1c2434'}),'sheet');
 
 /* ---------- builders ---------- */
-const G={box:new THREE.BoxGeometry(1,1,1),hex:new THREE.CylinderGeometry(1,1,1,6),c16:new THREE.CylinderGeometry(1,1,1,16),wheel:new THREE.CylinderGeometry(.21,.21,.2,8).rotateX(PI/2)};
+const G={box:new THREE.BoxGeometry(1,1,1),hex:new THREE.CylinderGeometry(1,1,1,6),c16:new THREE.CylinderGeometry(1,1,1,16),wheel:new THREE.CylinderGeometry(.21,.21,.2,8).rotateX(PI/2),
+ bloom:new THREE.IcosahedronGeometry(.26,0),bBody:new THREE.BoxGeometry(.18,.08,.09),bHead:new THREE.BoxGeometry(.07,.07,.07),bWing:new THREE.BoxGeometry(.1,.015,.14),
+ wLeg:new THREE.BoxGeometry(.05,.16,.05).translate(0,-.08,0),wBody:new THREE.BoxGeometry(.15,.2,.1),wHead:new THREE.SphereGeometry(.07,8,6),wHat:new THREE.BoxGeometry(.13,.04,.13)};
 const mats={}, mat=(c,e)=>{const q=c+'|'+(e||'');return mats[q]||(mats[q]=ps1ify(new THREE.MeshLambertMaterial({color:c,emissive:e||0})))};
 let rnd,P,boxes,own,Rh,ymin,ymax;
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -288,7 +301,7 @@ function ringGeo(seg,ro,ri,depth){const s=new THREE.Shape(),h=new THREE.Path();
  s.holes.push(h);const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:false});g.rotateX(-Math.PI/2);own.push(g);return g}
 
 /* ---------- architecture pieces ---------- */
-function windows(cx,cz,w,y0,y1,hm){sec(on.windows,()=>winBody(cx,cz,w,y0,y1,hm))}
+function windows(cx,cz,w,y0,y1,hm){sec(on.windows,()=>{const b0=boxes.length;winBody(cx,cz,w,y0,y1,hm);for(let i=b0;i<boxes.length;i++)boxes[i].win=true})}
 function winBody(cx,cz,w,y0,y1,hm){
  const cols=w>=3?[-.75,0,.75]:w>=2?[-.42,.42]:[0];
  for(const [fx,fz] of [[1,0],[-1,0],[0,1],[0,-1]]){
@@ -330,8 +343,18 @@ function roof(cx,cz,w,y,col,type){
   box(cx,y,cz,w*.5,.08,w*.5,P.accent);
  }
  if(type==='flat')box(cx,y,cz,w+.1,.16,w+.1,P.roof);
+ /* a chimney on flat and walled roofs; it smokes once its roof has thawed (no random draws, so levels stay the same) */
+ if(!mute&&(type==='crenel'||type==='broken'||type==='flat')){const hx=cx+w*.22,hz=cz-w*.22,y0=type==='flat'?y+.16:y;
+  box(hx,y0,hz,.3,.75,.3,P.tower2);box(hx,y0+.75,hz,.4,.08,.4,P.roof);chims.push({x:hx,y:y0+.9,z:hz,t:Math.random(),on:false});
+  perches.push([hx,y0+.83,hz]);
+  if(type==='crenel'){const t=.24,n=Math.max(3,Math.round(w/.42)),o=-w/2+w/n/2;perches.push([cx+o,y+.45,cz+w/2-t/2],[cx+w/2-t/2,y+.45,cz+o])}
+  if(type==='flat')perches.push([cx-w*.3,y+.16,cz+w*.3])}
+ if(!mute&&type!=='gazebo'){const p=w/2-.15;perches.push([cx+p,y+(type==='crenel'?.45:type==='flat'?.16:0),cz+p],[cx-p,y+(type==='crenel'?.45:type==='flat'?.16:0),cz+p],[cx+p,y+(type==='crenel'?.45:type==='flat'?.16:0),cz-p])}
+ if(!mute&&type==='gazebo'){const p=w/2-.1;perches.push([cx+p,y+1.42,cz+p],[cx-p,y+1.42,cz+p])}
  if(chance(.3))sec(on.flags,()=>{const h=y+(type==='spire'?w*1.4:type==='gazebo'?1.42+w*.42+.4:.4);
-  box(cx,h,cz,.06,1.3,.06,P.win);box(cx+.32,h+.9,cz,.6,.34,.04,P.rim)})
+  box(cx,h,cz,.06,1.3,.06,P.win);
+  if(!mute){const g=new THREE.BoxGeometry(.6,.34,.04,10,2,1).translate(.3,0,0);own.push(g);const m=mesh(g,P.rim,cx+.02,h+1.07,cz,1,1,1,0,false);
+   grow(cx+.32,cz,.32,h+.9,h+1.24);flags.push({g,m,base:Float32Array.from(g.attributes.position.array),x:cx,z:cz,ph:Math.random()*6,amp:0})}})
 }
 function tower(cx,cz,w,y0,y1,col,type,hm){box(cx,y0,cz,w,y1-y0,w,col);windows(cx,cz,w,y0,y1,hm);roof(cx,cz,w,y1,col,type)}
 
@@ -396,10 +419,14 @@ function aqueduct(sx,sz,ex,ez,y,hm){
  if(m)falls.push({m,x:ex,z:ez,t:0,flow:0});
 }
 /* raised walkway between two towers: a deck with a trim band, and a pier under long spans */
-function walkway(x1,z1,x2,z2,y,hm,col){
+function walkway(x1,z1,x2,z2,y,hm,col,w1=1,w2=1){
  const dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz),ry=Math.atan2(dx,dz),mx=(x1+x2)/2,mz=(z1+z2)/2;
  box(mx,y,mz,.95,.32,L,col,ry);box(mx,y-.12,mz,1.05,.12,L,P.accent2,ry);
  if(L>5.5){const hb=hm.get(k(Math.round(mx),Math.round(mz)))||0;if(y-hb>1.2)box(mx,hb,mz,.7,y-hb,.7,col,ry)}
+ /* someone walks the deck once both of its ends have thawed */
+ const d0=w1*.71+.25,d1=L-(w2*.71+.25);
+ if(!mute&&d1-d0>.6){const ux=dx/L,uz=dz/L,f=walker();f.g.visible=false;level.add(f.g);
+  walks.push({...f,x1,z1,ux,uz,y:y+.32,d0,d1,d:d0,dir:1,wait:0,ph:0,pop:0,on:false,ax:x1+ux*d0,az:z1+uz*d0,bx:x1+ux*d1,bz:z1+uz*d1})}
 }
 function rockField(ci,cj,r,H,hm,yb=0,expo=1.4){
  const ox=R(-.6,.6),oz=R(-.6,.6);
@@ -454,7 +481,24 @@ const bx=(w,h,d)=>{const g=new THREE.BoxGeometry(w,h,d);own.push(g);return g};
 function pine(){const g=new THREE.Group(),cs=['#24412e','#2b4b34','#325538'];
  const t=new THREE.CylinderGeometry(.09,.13,.7,5);own.push(t);part(g,t,'#4a3424',0,.35,0);
  for(let i=0;i<3;i++){const c=new THREE.ConeGeometry(1-i*.26,1.15-i*.1,7);own.push(c);part(g,c,cs[i],0,.95+i*.62,0,{ry:rnd()*3})}
- g.userData.kind='tree';return g}
+ /* spring blossoms, hidden until the finale pops them open */
+ const bl=[],at=[];for(let i=0;i<3;i++){const r=1-i*.26,h=1.15-i*.1,cy=.95+i*.62,n=5-i,f=.32;
+  for(let q=0;q<n;q++){const a=q/n*PI*2+i*1.1;at.push([Math.sin(a)*(r*(1-f)+.06),cy-h/2+h*f,Math.cos(a)*(r*(1-f)+.06)])}}
+ at.push([0,.95+2*.62+.4,0]);
+ at.forEach(([x,y,z],q)=>{const m=new THREE.Mesh(G.bloom,q%3?mat('#f4a3bd','#5c1f33'):mat('#fff1f5','#4a3a40'));m.position.set(x,y,z);m.rotation.set(q,q*2,0);
+  m.scale.setScalar(0);m.visible=false;m.userData.noShell=true;m.userData.d=0;g.add(m);bl.push(m)});
+ g.userData.blooms=bl;g.userData.kind='tree';return g}
+/* a small bird: body along +x, wings on pivots that flap about x */
+function bird(){const g=new THREE.Group(),c='#f7f8fb';part(g,G.bBody,c,0,.05,0);part(g,G.bHead,c,.1,.1,0);
+ const wl=new THREE.Group(),wr=new THREE.Group();wl.position.set(-.01,.08,.04);wr.position.set(-.01,.08,-.04);
+ part(wl,G.bWing,c,0,0,.07);part(wr,G.bWing,c,0,0,-.07);g.add(wl,wr);
+ g.traverse(o=>{o.userData.noShell=true;o.castShadow=false});g.scale.setScalar(2.6);return{g,wl,wr}}
+/* a little walker for the walkways */
+const WALK_COLS=['#d0503c','#3b6bb0','#e0b33a','#3f8f5a','#8a4fb0','#e07a9a'];
+function walker(){const g=new THREE.Group(),c=WALK_COLS[Math.random()*WALK_COLS.length|0],legs=[];
+ for(const s of [-.04,.04]){const l=new THREE.Group();l.position.set(0,.16,s);part(l,G.wLeg,'#2b2b33',0,0,0);g.add(l);legs.push(l)}
+ part(g,G.wBody,c,0,.26,0);part(g,G.wHead,'#f1c9a0',0,.43,0);part(g,G.wHat,c,0,.5,0);
+ g.traverse(o=>{o.userData.noShell=true});return{g,legs}}
 function car(c,kind){const g=new THREE.Group(),gl='#1b2730';let L=2.1,W=.95;
  if(kind==='sedan'){part(g,bx(L,.42,W),c,0,.42,0);part(g,taper(bx(1.1,.4,.86),.75),gl,-.1,.83,0);part(g,bx(.82,.06,.64),c,-.1,1.04,0)}
  if(kind==='hatch'){L=1.75;part(g,bx(L,.42,W),c,0,.42,0);part(g,taper(bx(1.05,.42,.86),.8),gl,-.25,.84,0);part(g,bx(.84,.06,.68),c,-.25,1.06,0)}
@@ -467,6 +511,7 @@ function car(c,kind){const g=new THREE.Group(),gl='#1b2730';let L=2.1,W=.95;
 
 /* ---------- level ---------- */
 let cars=[],trees=[],stones=[],water=null,poolR=1,anims=[],fish=[];
+let chims=[],flags=[],walks=[],birds=[],perches=[],winGlow=null,fin=null,sT=-1,flock=null;
 /* a little koi: body, tail and fins, built along +x; the inner group tilts for jumps */
 const FISH_COLS=[['#f08a3c','#fff4e6'],['#f4f0e8','#e2553a'],['#e8b33a','#f08a3c'],['#e2553a','#f4f0e8'],['#2b2b33','#e8b33a']];
 function koi(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const [c1,c2]=FISH_COLS[Math.floor(Math.random()*FISH_COLS.length)];
@@ -480,6 +525,7 @@ function build(seed){
  rnd=mulberry(seed);
  while(level.children.length)level.remove(level.children[0]);
  (own||[]).forEach(g=>g.dispose());own=[];boxes=[];foot=[];Rh=0;ymin=0;ymax=0;cars=[];trees=[];stones=[];anims=[];fish=[];
+ chims=[];flags=[];walks=[];birds=[];perches=[];winGlow=null;fin=null;sT=-1;flock=null;sAge.fill(-1);hemi.intensity=sun.intensity=.62;
  const pi=palSel; P=PALS[pi>=0?pi:Math.floor(rnd()*PALS.length)]; if(pi>=0)rnd();
  const r=RI(4,6), H=RI(6,11), hm=new Map();
  rockField(0,0,r,H,hm,0,R(1.3,1.9));
@@ -514,9 +560,9 @@ function build(seed){
    const pathTop=(x1,z1,x2,z2)=>{let m=0;for(let f=0;f<=1;f+=.1)m=Math.max(m,hm.get(k(Math.round(x1+(x2-x1)*f),Math.round(z1+(z2-z1)*f)))||0);return m};
    sec(on.outer,()=>{
     for(const o of outs){tower(o.x,o.z,o.w,0,o.h,o.c,o.t,hm);blockA.push(o.a);outerFoot.push([o.x,o.z,o.w/2+.35,o.h])}
-    for(const o of outs){const y=Math.max(pathTop(cx,cz,o.x,o.z)+1.2,Math.min(top,o.h)-R(.8,2.2));if(y<Math.min(top,o.h)-.4)walkway(cx,cz,o.x,o.z,y,hm,chance(.5)?P.tower2:P.tower)}
+    for(const o of outs){const y=Math.max(pathTop(cx,cz,o.x,o.z)+1.2,Math.min(top,o.h)-R(.8,2.2));if(y<Math.min(top,o.h)-.4)walkway(cx,cz,o.x,o.z,y,hm,chance(.5)?P.tower2:P.tower,w,o.w)}
     if(outs.length>2)for(let q=0;q<outs.length;q++){const o=outs[q],o2=outs[(q+1)%outs.length];if(!chance(.45))continue;
-     const y=Math.max(pathTop(o.x,o.z,o2.x,o2.z)+1.2,Math.min(o.h,o2.h)-R(.6,1.6));if(y<Math.min(o.h,o2.h)-.4)walkway(o.x,o.z,o2.x,o2.z,y,hm,o.c)}
+     const y=Math.max(pathTop(o.x,o.z,o2.x,o2.z)+1.2,Math.min(o.h,o2.h)-R(.6,1.6));if(y<Math.min(o.h,o2.h)-.4)walkway(o.x,o.z,o2.x,o2.z,y,hm,o.c,o.w,o2.w)}
    });
   }
   rnd=keep}
@@ -605,9 +651,17 @@ function build(seed){
   if(spots.some(s=>Math.hypot(s[0]-x,s[2]-z)<2.4))continue;spots.push([x,y,z])}
  spots.forEach(([x,y,z])=>{const g=new THREE.OctahedronGeometry(.24,0);own.push(g);const m=new THREE.Mesh(g,mat('#c9902e','#3a2404'));m.position.set(x,y+.08,z);m.userData.stone=true;level.add(m);stones.push({m,x,y:y+.08,z,shown:false,found:false,t:0})});
 
+ /* birds sit on the roofs until spring sends them up */
+ for(let q=perches.length-1;q>0;q--){const j=Math.random()*(q+1)|0;[perches[q],perches[j]]=[perches[j],perches[q]]}
+ perches.slice(0,10+(Math.random()*7|0)).forEach(([x,y,z])=>{const b=bird();b.g.position.set(x,y,z);b.g.rotation.y=Math.random()*6.28;level.add(b.g);birds.push({...b,state:0,go:-1,t:Math.random()*4})});
  const im=new THREE.InstancedMesh(G.box,ps1ify(new THREE.MeshLambertMaterial({color:0xffffff})),boxes.length),dm=new THREE.Object3D(),cl=new THREE.Color();
  boxes.forEach((b,i)=>{dm.position.set(b.x,b.y+b.h/2,b.z);dm.scale.set(b.w,b.h,b.d);dm.rotation.set(0,b.ry,0);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);im.setColorAt(i,cl.set(b.c))});
  im.castShadow=im.receiveShadow=true;level.add(im);own.push({dispose:()=>im.material.dispose()});
+ /* warm light for every window and door, added on top and kept black (invisible) until the finale */
+ const wl=[];boxes.forEach((b,i)=>{if(b.win)wl.push(b)});
+ if(wl.length){const n=wl.length,gm=new THREE.InstancedMesh(G.box,glowMat,n*2);
+  wl.forEach((b,i)=>{for(const [j,e] of [[i,.03],[i+n,.26]]){dm.position.set(b.x,b.y+b.h/2,b.z);dm.scale.set(b.w+e,b.h+e,b.d+e);dm.rotation.set(0,b.ry,0);dm.updateMatrix();gm.setMatrixAt(j,dm.matrix);gm.setColorAt(j,cl.setRGB(0,0,0))}});
+  gm.renderOrder=2;gm.raycast=()=>{};gm.frustumCulled=false;level.add(gm);winGlow={m:gm,d:wl.map(()=>Math.random()*1.8)}}
  const ish=new THREE.InstancedMesh(G.box,shellMat,boxes.length);ish.instanceMatrix=im.instanceMatrix;ish.receiveShadow=true;ish.raycast=()=>{};level.add(ish);
  /* shells for every ordinary mesh, including the parts of cars and trees */
  const list=[];level.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.noShell&&!o.userData.shell)list.push(o)});
@@ -735,6 +789,15 @@ const pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.Buf
 const pts=new THREE.Points(pGeo,new THREE.PointsMaterial({color:'#f4f7ff',size:3,sizeAttenuation:false,transparent:true,opacity:.75,depthWrite:false}));pts.frustumCulled=false;scene.add(pts);
 function spawn(x,y,z,sp,vy,life){const i=pI++%PN;pPos[i*3]=x+(Math.random()-.5)*sp;pPos[i*3+1]=y;pPos[i*3+2]=z+(Math.random()-.5)*sp;
  pVel[i*3]=(Math.random()-.5)*.3;pVel[i*3+1]=vy*(.6+Math.random()*.6);pVel[i*3+2]=(Math.random()-.5)*.3;pLife[i]=life*(.6+Math.random()*.6)}
+/* chimney smoke: soft round puffs that grow and fade as they drift downwind (+x) */
+const SN=240,sPos=new Float32Array(SN*3).fill(-999),sVel=new Float32Array(SN*3),sAge=new Float32Array(SN).fill(-1);let sI=0;
+const sGeo=new THREE.BufferGeometry();sGeo.setAttribute('position',new THREE.BufferAttribute(sPos,3));sGeo.setAttribute('aAge',new THREE.BufferAttribute(sAge,1));
+const smokeMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uPx:{value:1}},
+ vertexShader:'attribute float aAge;uniform float uPx;varying float vA;void main(){vA=aAge;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=aAge<0.?0.:(8.+26.*aAge)*uPx;}',
+ fragmentShader:'varying float vA;void main(){if(vA<0.)discard;float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(mix(vec3(.96,.96,.97),vec3(.72,.74,.8),vA),(1.-vA)*smoothstep(.5,.2,d)*min(1.,vA*10.)*.7);}'});
+const smoke=new THREE.Points(sGeo,smokeMat);smoke.frustumCulled=false;smoke.renderOrder=4;scene.add(smoke);
+function puff(x,y,z){const i=sI++%SN;sPos[i*3]=x+(Math.random()-.5)*.12;sPos[i*3+1]=y;sPos[i*3+2]=z+(Math.random()-.5)*.12;
+ sVel[i*3]=.1+Math.random()*.1;sVel[i*3+1]=.5+Math.random()*.25;sVel[i*3+2]=(Math.random()-.5)*.08;sAge[i]=0}
 const ripGeo=new THREE.RingGeometry(.86,1,32).rotateX(-PI/2);
 const ripples=Array.from({length:12},()=>{const m=new THREE.Mesh(ripGeo,new THREE.MeshBasicMaterial({color:'#e8f6ff',transparent:true,opacity:0,depthWrite:false}));m.visible=false;m.renderOrder=3;scene.add(m);return{m,t:0,d:1.6}});
 let ripI=0;
@@ -786,7 +849,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(3,Math.max(.6,z
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* revisit a gallery level already unfrozen: no snow, cars driving, stones glowing */
-function visitThawed(){snow.fill(0);pushTex();dirty=false;won=true;
+function visitThawed(){snow.fill(0);pushTex();dirty=false;won=true;sT=99;springAt(99);for(const b of birds){b.g.visible=false;b.state=2}
  for(const tr of trees)tr.woke=true;for(const c of cars){c.moving=true;c.v=c.sp}
  for(const o of stones){o.shown=true;o.m.material=mat('#ffd36a','#ff9a1f')}
  $('#pct').textContent='100%';$('#fill').style.width='100%';$('#hint').style.opacity=0;
@@ -836,6 +899,17 @@ function snapshot(){ring.visible=false;dot.style.display='none';renderer.render(
  x.imageSmoothingEnabled=!ps1;x.drawImage(cv,sx,sy,side,side,0,0,W,W);return c.toDataURL('image/jpeg',.84)}
 const fmtDur=s=>{s=Math.max(1,Math.round(s));return s<60?`${s}s`:`${Math.floor(s/60)}m ${String(s%60).padStart(2,'0')}s`};
 const fmtWhen=t=>{try{return new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}catch(_){return new Date(t).toLocaleString()}};
+/* spring finale: the last snow goes, windows light up and birds lift off the roofs;
+   the camera stays put, and the photo and the win card come once the flock has gone */
+const easeBack=u=>{u=Math.min(1,Math.max(0,u));return 1+2.70158*Math.pow(u-1,3)+1.70158*Math.pow(u-1,2)};
+const FIN_LEN=9;
+function startFinale(){fin={t:0,az0:az,birds:false,bells:false};sT=0;ring.visible=false;$('#hint').style.opacity=0;
+ for(const tr of trees)for(const b of tr.g.userData.blooms||[])b.userData.d=.3+Math.random()*1.6}
+function springAt(T){
+ if(winGlow){const c=new THREE.Color(),m=winGlow.m;winGlow.d.forEach((d,i)=>{const k=Math.min(1,Math.max(0,(T-.8-d)/.5));
+   m.setColorAt(i,c.setRGB(1*k,.8*k,.38*k));m.setColorAt(i+winGlow.d.length,c.setRGB(.42*k,.26*k,.08*k))});m.instanceColor.needsUpdate=true}
+ /* the light dims to a soft dusk so the windows read */
+ const dim=Math.min(1,Math.max(0,(T-.4)/2));hemi.intensity=.62*(1-.16*dim);sun.intensity=.62*(1-.24*dim)}
 function thawed(){
  snow.fill(0);pushTex();dirty=false; /* spring finishes the last patches before the photo */
  const secs=(performance.now()-startT)/1000,img=snapshot(),pi=PALS.indexOf(P);
@@ -864,7 +938,7 @@ function frame(t){
  requestAnimationFrame(frame);
  const dt=Math.min(.05,(t-last)/1000);last=t;
  if(Math.abs(azT-az)>.0005){az+=(azT-az)*Math.min(1,dt*7);placeCam()}
- let hit=null;if(ptr.in)hit=hitAt(ptr.x,ptr.y);
+ let hit=null;if(ptr.in&&!fin)hit=hitAt(ptr.x,ptr.y);
  if(hit){const{x,z}=hit.point,found=stones.filter(o=>o.found).length,Rw=1.5*(1+.15*found),got=melt(x,z,Rw,.3*heat,dt);
   ring.visible=true;ring.position.set(x,hit.point.y+.06,z);ring.scale.setScalar(Rw*(1+.04*Math.sin(t/120)));
   if(got>.02&&Math.random()<.8)spawn(x,hit.point.y+.1,z,Rw*1.2,.9,1.4);
@@ -898,6 +972,47 @@ function frame(t){
  for(const o of stones){if(o.shown&&!o.found){o.m.scale.setScalar(1+.18*Math.sin(t/160));o.m.rotation.y+=dt*.8;if(Math.random()<.06)spawn(o.x,o.y+.3,o.z,.4,.5,.6)}
   if(!o.found)continue;o.m.scale.setScalar(1.25);o.t+=dt;const q=Math.min(1,o.t);o.m.position.y=o.y+.5*q*(2-q)+Math.sin(t/500)*.06;o.m.rotation.y+=dt*2;if(Math.random()<.12)spawn(o.x,o.m.position.y,o.z,.3,.6,.8)}
  if(flashT>0&&(flashT-=dt)<=0)$('#flash').classList.remove('on');
+ /* the finale timeline */
+ if(fin){fin.t+=dt;const T=fin.t;
+  if(T<2){let any=false;for(let i=0;i<N*N;i++)if(snow[i]>0){snow[i]=Math.max(0,snow[i]-dt*.8);any=true}if(any)dirty=true}
+  if(T>.6&&!fin.bells){fin.bells=true;[784,988,1175,1568].forEach((f,i)=>bell(f,.25+i*.18,.04))}
+  if(T>.7&&!fin.birds){fin.birds=true;const a=az+PI/2+.35;   // leave toward the right of the screen as it is now, and a little away
+   flock={t:0,x:0,y:ymax+1.2,z:0,dx:Math.sin(a),dz:Math.cos(a),n:0};birds.forEach((b,i)=>b.go=i*.08+Math.random()*.25)}
+  if(T>=FIN_LEN){fin=null;azT=az;thawed()}}
+ if(sT>=0&&sT<6){sT+=dt;springAt(sT)}
+ /* chimneys smoke once their roof is clear */
+ for(const c of chims){if(!c.on){if(snowS(c.x,c.z)<.3){c.on=true;for(let i=0;i<4;i++)puff(c.x,c.y,c.z)}continue}
+  if((c.t-=dt)<=0){c.t=.3+Math.random()*.25;puff(c.x,c.y,c.z)}}
+ for(let i=0;i<SN;i++){if(sAge[i]<0)continue;sAge[i]+=dt/3.4;const o=i*3;if(sAge[i]>=1){sAge[i]=-1;sPos[o+1]=-999;continue}
+  sVel[o]+=dt*.05;sPos[o]+=sVel[o]*dt;sPos[o+1]+=sVel[o+1]*dt*(1-sAge[i]*.5);sPos[o+2]+=sVel[o+2]*dt}
+ sGeo.attributes.position.needsUpdate=true;sGeo.attributes.aAge.needsUpdate=true;smokeMat.uniforms.uPx.value=cv.height/700*zoom;
+ /* flags start flapping as the snow around them melts */
+ for(const f of flags){const tg=snowS(f.x,f.z)<.3?1:0;f.amp+=(tg-f.amp)*Math.min(1,dt*.8);if(f.amp<.005&&tg===0)continue;
+  const p=f.g.attributes.position,a=p.array,T=t/1000;
+  for(let i=0;i<p.count;i++){const x=f.base[i*3],k=x/.6;a[i*3+2]=f.base[i*3+2]+Math.sin(x*9-T*7+f.ph)*.08*k*f.amp;a[i*3+1]=f.base[i*3+1]-.03*k*k*(1-f.amp)}
+  p.needsUpdate=true;f.g.computeVertexNormals()}
+ /* walkers come out once both ends of their walkway are clear */
+ for(const w of walks){
+  if(!w.on){if(snowS(w.ax,w.az)<.25&&snowS(w.bx,w.bz)<.25){w.on=true;w.g.visible=true;for(let i=0;i<8;i++)spawn(w.ax,w.y+.2,w.az,.3,.8,.6)}else continue}
+  w.pop=Math.min(1,w.pop+dt*2.5);w.g.scale.setScalar(easeBack(w.pop));
+  let step=0;if(w.wait>0)w.wait-=dt;else{w.d+=w.dir*dt*.42;step=1;
+   if(w.d>=w.d1){w.d=w.d1;w.dir=-1;w.wait=.8+Math.random()*1.5}else if(w.d<=w.d0){w.d=w.d0;w.dir=1;w.wait=.8+Math.random()*1.5}}
+  w.ph+=dt*9*step;const sw=Math.sin(w.ph)*.55*step;w.legs[0].rotation.z=sw;w.legs[1].rotation.z=-sw;
+  w.g.position.set(w.x1+w.ux*w.d,w.y+Math.abs(Math.sin(w.ph))*.02*step,w.z1+w.uz*w.d);w.g.rotation.y=Math.atan2(-w.uz*w.dir,w.ux*w.dir)}
+ if(flock){flock.t+=dt;const sp=Math.min(3.6,Math.max(0,flock.t-1.6)*1.4);flock.vx=flock.dx*sp;flock.vz=flock.dz*sp;flock.vy=Math.min(.9,Math.max(0,flock.t-1.6)*.4);
+  flock.x+=flock.vx*dt;flock.y+=flock.vy*dt;flock.z+=flock.vz*dt}
+ /* birds: perched ones look around; at the finale they lift off, form a V and fly off screen */
+ for(const b of birds){if(b.state===2)continue;b.t+=dt;
+  if(b.state===0){if(b.go>=0&&(b.go-=dt)<0){b.state=1;b.t=0;b.slot=flock?flock.n++:0;b.vx=(Math.random()-.5)*.6;b.vz=(Math.random()-.5)*.6;b.vy=1.6+Math.random()*.5;if(Math.random()<.45)SFX.bird()}
+   else{if(b.t>2.5+Math.random()*3){b.t=0;b.g.rotation.y+=(Math.random()-.5)*2.2}b.wl.rotation.x=.15;b.wr.rotation.x=-.15}continue}
+  /* after the lift-off each bird takes its place in a V behind the leader: slot 0 leads, then pairs left and right */
+  if(flock){const p=b.g.position,row=Math.ceil(b.slot/2),side=b.slot%2?1:-1,px=-flock.dz,pz=flock.dx;
+   const sx=flock.x-flock.dx*row*1+px*side*row*.8,sy=flock.y-row*.12,sz=flock.z-flock.dz*row*1+pz*side*row*.8;
+   const k=Math.min(1,dt*3*Math.min(1,b.t/1.2));
+   b.vx+=((sx-p.x)*1.6+flock.vx-b.vx)*k;b.vy+=((sy-p.y)*1.6+flock.vy-b.vy)*k;b.vz+=((sz-p.z)*1.6+flock.vz-b.vz)*k;
+   if(Math.hypot(p.x,p.z)>60){b.g.visible=false;b.state=2}}
+  b.g.position.x+=b.vx*dt;b.g.position.y+=b.vy*dt;b.g.position.z+=b.vz*dt;b.g.rotation.y=Math.atan2(-b.vz,b.vx);
+  const fl=Math.sin(b.t*22+b.slot*.7)*.9;b.wl.rotation.x=-fl;b.wr.rotation.x=fl}
  for(let i=0;i<PN;i++){if(pLife[i]<=0)continue;pLife[i]-=dt;const o=i*3;pPos[o]+=pVel[o]*dt+Math.sin(t/400+i)*.004;pPos[o+1]+=pVel[o+1]*dt;pPos[o+2]+=pVel[o+2]*dt;if(pLife[i]<=0)pPos[o+1]=-999}
  pGeo.attributes.position.needsUpdate=true;
  if(dirty){pushTex();dirty=false}
@@ -906,7 +1021,7 @@ function frame(t){
   let s=0;for(let i=0;i<N*N;i++)s+=snow[i];const pcn=Math.min(100,Math.round((1-s/snowTotal)*100));
   $('#pct').textContent=pcn+'%';$('#fill').style.width=pcn+'%';
   if(waterG){let pw=0,n=0;for(let a=0;a<6.28;a+=.5)for(const d of [.4,.7,.9]){pw+=snowS(Math.sin(a)*poolR*d,Math.cos(a)*poolR*d);n++}waterG.gain.setTargetAtTime(muted?0:.06*Math.max(0,1-pw/n/.6),AC.currentTime,.4)}
-  if(pcn>=92&&!won){won=true;chime([523,659,784,1047,1319]);thawed()}}
+  if(pcn>=92&&!won){won=true;chime([523,659,784,1047,1319]);startFinale()}}
  renderer.render(scene,camera);
 }
 resize();
