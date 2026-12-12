@@ -1,7 +1,7 @@
 # games
 AI generated games made by me
 
-Play them at **https://amosjerbi.github.io/games/**
+Play them at **https://games.ajerbi.com/**
 
 ## Adding a game
 Put each game in its own top-level folder with an `.html` file (e.g. `snowville/Snowville.html`).
