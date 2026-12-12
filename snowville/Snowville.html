@@ -131,8 +131,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #flash{position:fixed;left:50%;top:50%;transform:translate(-50%,-180px);padding:10px 18px;border-radius:12px;background:rgba(40,28,10,.85);border:1px solid var(--sun);color:#ffd98a;font-weight:500;font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:5;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #flash.on{opacity:1}
 #win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:24px 28px;border-radius:18px;background:rgba(18,24,30,.82);backdrop-filter:blur(8px);color:#fff;text-align:center;z-index:6;border:1px solid rgba(255,179,71,.5);max-width:90vw}
-#win h2{margin:0 0 6px;font-size:28px;color:var(--sun)}#win p{margin:0 0 16px;color:#cfd8e2}
-#win .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#win button{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}
+#win h2{margin:0 0 8px;font-family:'Roboto Slab',Georgia,serif;font-weight:400;font-size:28px;line-height:1.1;text-transform:uppercase;letter-spacing:.16em;padding-left:.16em;color:#fff}#win p{margin:0 0 16px;color:#cfd8e2}
+#win .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#win button{color:#fff;background:none;border-color:transparent}#win .row{flex-direction:column;align-items:stretch;gap:4px}#win #next{width:100%;padding-top:14px;padding-bottom:14px;height:auto;background:#fff;color:#1d2027;font-weight:600}#win #next:hover{background:#eef0f3}#win #again{color:rgba(255,255,255,.85)}#win #again:hover{color:#fff;text-decoration:underline}
 .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;font-size:13px;color:var(--soft);pointer-events:none;transition:opacity .6s;text-align:center;width:90vw;z-index:2}
 </style>
 <div class="elp" id="elp" hidden role="dialog" aria-label="Elements to include">
@@ -167,7 +167,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #visit button{font:inherit;font-size:13px;min-height:38px;padding:0 14px;border-radius:99px;border:0;background:#fff;color:#1d2027;font-weight:500;cursor:pointer;flex:none}
 </style>
 <div id="visit" hidden><span id="vtxt">Visiting a thawed level</span><button id="vplay" type="button">Re-Freeze</button></div>
-<div id="win" hidden><img id="wimg" alt="" hidden><h2>Done!</h2><p id="wmsg">You can revisit a level from gallery</p><div class="row"><button id="again" type="button">Re-Freeze</button><button id="next" type="button">Next level</button></div></div>
+<div id="win" hidden><img id="wimg" alt="" hidden><h2>Done!</h2><p id="wmsg">You can revisit a level from gallery</p><div class="row"><button id="next" type="button">Next level</button><button id="again" type="button">Re-Freeze</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
