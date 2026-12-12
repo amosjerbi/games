@@ -22,9 +22,9 @@ Background
 
 Point at the snow to melt it · tap cars, trees and water · drag the sky to turn
 
-**Thawed levels**
+**Unfrozen levels**
 
-Visiting a thawed level
+Visiting an unfrozen level
 
 ## Done!
 
