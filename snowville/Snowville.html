@@ -62,7 +62,7 @@ h1{margin:0;font-family:'Roboto Slab',Georgia,serif;font-weight:400;font-size:cl
 button,select{white-space:nowrap;font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
 select{font-size:16px;padding-right:8px}select option{color:#111}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.go{background:#ffd36b;color:#1d2027;border-color:transparent;font-weight:700;padding:0 18px}
+.go{background:#fff;color:#1d2027;border-color:transparent;font-weight:700;padding:0 18px}
 .chip{min-height:40px;padding:0 12px;border-radius:10px;font-size:13px}
 .ico{width:44px;padding:0;font-size:20px;line-height:1}
 .sw{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:transparent;border:2px solid transparent}
@@ -84,7 +84,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #dock .dhead+.sect{margin-top:2px;padding-top:0;border-top:0}
 #dock button,#dock select,#elp button,#dock .seed input{font-family:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:11px;min-height:42px;transition:background .15s,border-color .15s}
 #dock button:hover,#elp button:hover,#dock select:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.24)}
-#dock .go{background:#ffd36b;color:#1d2027;border-color:transparent;font-weight:500}#dock .go:hover{background:#ffdc85}
+#dock .go{background:#fff;color:#1d2027;border-color:transparent;font-weight:500}#dock .go:hover{background:#eef0f3}
 #dock .tog[aria-pressed=true],#dock #elb[aria-expanded=true]{background:#fff;color:#141a20;border-color:#fff}
 #dock select{font-size:16px;padding:0 10px}#dock select option{color:#111}
 #dock .seed{color:rgba(255,255,255,.6);font-size:13px}
@@ -164,10 +164,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <style>
 #visit{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:99px;background:rgba(18,23,29,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:14px;white-space:nowrap;max-width:calc(100% - 20px)}
 #visit span{overflow:hidden;text-overflow:ellipsis}
-#visit button{font:inherit;font-size:13px;min-height:38px;padding:0 14px;border-radius:99px;border:0;background:#ffd36b;color:#1d2027;font-weight:500;cursor:pointer;flex:none}
+#visit button{font:inherit;font-size:13px;min-height:38px;padding:0 14px;border-radius:99px;border:0;background:#fff;color:#1d2027;font-weight:500;cursor:pointer;flex:none}
 </style>
-<div id="visit" hidden><span id="vtxt">Visiting a thawed level</span><button id="vplay" type="button">Refreeze and play</button></div>
-<div id="win" hidden><img id="wimg" alt="" hidden><h2>Thawed</h2><p id="wmsg">Spring has come to the pillar.</p><div class="row"><button id="again" type="button">Refreeze</button><button id="next" type="button">Next level</button></div></div>
+<div id="visit" hidden><span id="vtxt">Visiting a thawed level</span><button id="vplay" type="button">Re-Freeze</button></div>
+<div id="win" hidden><img id="wimg" alt="" hidden><h2>Done!</h2><p id="wmsg">You can revisit a level from gallery</p><div class="row"><button id="again" type="button">Re-Freeze</button><button id="next" type="button">Next level</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -842,7 +842,7 @@ function thawed(){
  const list=loadGal();list.unshift({seed,pal:pi,name:P.n,t:Date.now(),secs:Math.round(secs),img,px:ps1});
  const ok=storeGal(list.slice(0,30));
  $('#wimg').src=img;$('#wimg').hidden=false;$('#wimg').classList.toggle('px',ps1);
- $('#wmsg').textContent=`Level ${seed} thawed in ${fmtDur(secs)}.${ok?' Saved to your gallery.':''}`;$('#win').hidden=false;
+ $('#wmsg').textContent=ok?'You can revisit a level from gallery':`Level ${seed} thawed in ${fmtDur(secs)}.`;$('#win').hidden=false;
 }
 function renderGal(){const list=loadGal(),gg=$('#gg');$('#galclear').hidden=!list.length;
  const demo=`<button class="gc" type="button" data-i="demo" aria-label="Visit the example level"><img src="${DEMO.img}" alt="Example of a thawed level"><div>${esc(fmtWhen(DEMO.t))}</div></button>`;

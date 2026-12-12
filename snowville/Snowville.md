@@ -26,6 +26,6 @@ Point at the snow to melt it · tap cars, trees and water · drag the sky to tur
 
 Visiting a thawed level
 
-## Thawed
+## Done!
 
 Spring has come to the pillar.
