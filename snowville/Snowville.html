@@ -539,6 +539,7 @@ function bird(){const g=new THREE.Group(),c='#f7f8fb';part(g,G.bBody,c,0,.05,0);
  g.traverse(o=>{o.userData.noShell=true;o.castShadow=false});g.scale.setScalar(2.6);return{g,wl,wr}}
 /* a little walker for the walkways */
 const WALK_COLS=['#d0503c','#3b6bb0','#e0b33a','#3f8f5a','#8a4fb0','#e07a9a'];
+const WTMP=new THREE.Vector3();
 function walker(){const g=new THREE.Group(),c=WALK_COLS[Math.random()*WALK_COLS.length|0],legs=[];
  for(const s of [-.04,.04]){const l=new THREE.Group();l.position.set(0,.16,s);part(l,G.wLeg,'#2b2b33',0,0,0);g.add(l);legs.push(l)}
  part(g,G.wBody,c,0,.26,0);part(g,G.wHead,'#f1c9a0',0,.43,0);part(g,G.wHat,c,0,.5,0);
@@ -617,11 +618,13 @@ function build(seed){
   rnd=keep}
 
  /* pillar with a ring road around a pool */
- const B=r+3.4,seg=pick([8,8,12,10]),inner=B-1.35;poolR=inner+.05;
+ const B=r+3.4,seg=pick([8,8,12,10]),inner=B-1.35;poolR=inner+.05;window.ringInfo={B,seg,inner,roadR:B-.66};
  const col=new THREE.CylinderGeometry(B,B*1.02,60,seg);own.push(col);mesh(col,P.base,0,-30,0,1,1,1,0,false).userData.noShell=true;
  const band=new THREE.CylinderGeometry(B+.12,B+.12,.5,seg);own.push(band);mesh(band,P.water,0,-1.6,0,1,1,1,0,false).userData.noShell=true;
- mesh(ringGeo(seg,B+.08,inner,.42),P.rim,0,0,0,1,1,1,0,false);
- const roadR=B-.66;for(let i=0;i<28;i++){const a=i/28*PI*2;box(Math.sin(a)*roadR,.42,Math.cos(a)*roadR,.42,.02,.07,P.accent2,a)}
+ mesh(ringGeo(seg,B+.08,inner,.42),'#76b356',0,0,0,1,1,1,0,false);
+ {
+  const tq=mulberry(seed^0x6a55),tuft=new THREE.BoxGeometry(.05,.12,.05);own.push(tuft);for(const [r0,r1,n] of [[inner+.05,B,260]])for(let i=0;i<n;i++){const a=tq()*PI*2,rr=r0+tq()*(r1-r0),k=Math.cos(PI/seg)/Math.cos((((a%(PI*2/seg))+PI*2/seg)%(PI*2/seg))-PI/seg);const t=mesh(tuft,tq()<.5?'#5f9e44':'#8cc56a',Math.sin(a)*rr*k,.45,Math.cos(a)*rr*k,1,.6+tq()*.8,1,tq()*3,false);t.castShadow=false}}
+ const roadR=B-.66;
  const wg=new THREE.CylinderGeometry(poolR,poolR,.4,seg);own.push(wg);water=mesh(wg,P.water,0,-.08,0,1,1,1,0,false);water.userData.noShell=true;water.userData.water=true;
  const sg=new THREE.CircleGeometry(poolR,seg*4).rotateX(-PI/2);own.push(sg);const sheet=new THREE.Mesh(sg,sheetMat);sheet.position.y=.16;sheet.userData.noShell=true;sheet.raycast=()=>{};level.add(sheet);
  grow(0,0,B+.1,-2.4,.6);
@@ -719,7 +722,7 @@ function build(seed){
 
  resetSnow(B+.4,mulberry(seed^0x5eed));
  hemi.groundColor.set(P.base);sun.target.position.set(0,(ymin+ymax)/2,0);
- won=false;heat=1;powerCount=0;dawnAge=-1;extraReset(seed);startT=performance.now();$('#win').hidden=true;$('#visit').hidden=true;stonesUI();fitCam();applyBg();
+ won=false;heat=1;powerCount=0;dawnAge=-1;extraReset(seed);startT=performance.now();$('#win').hidden=true;$('#visit').hidden=true;stonesUI();fitCam();applyBg();if(window.RAD)RAD.reset();
 }
 function placeCar(c){c.g.position.set(Math.sin(c.th)*c.R,.42,Math.cos(c.th)*c.R);c.g.rotation.y=c.th}
 
@@ -964,7 +967,14 @@ $('#gen').onclick=()=>newLevel();$('#next').onclick=()=>newLevel();
 $('#again').onclick=()=>build(seed);
 const palsEl=$('#pals');
 function renderPals(){palsEl.innerHTML=PALS.map((p,i)=>`<button type="button" class="sw" role="radio" data-i="${i}" aria-checked="${palSel===i}" title="${p.n}" aria-label="${p.n} theme"><i style="background:conic-gradient(${p.roof} 0 25%,${p.tower} 0 50%,${p.rock} 0 75%,${p.base} 0)"></i></button>`).join('')}
-palsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;palSel=+b.dataset.i;renderPals();build(seed);save()});
+/* a new theme repaints the same level: melted snow, collected stones, sun heat and the clock carry over */
+function rebuildKeep(){const keep={snow:Float32Array.from(snow),st:stones.map(o=>[o.shown,o.found]),heat,powerCount,dawnAge,startT,won};
+ build(seed);
+ for(let i=0;i<snow.length;i++)snow[i]=Math.min(snow[i],keep.snow[i]);dirty=true;
+ stones.forEach((o,i)=>{const k=keep.st[i];if(!k)return;o.shown=k[0];o.found=k[1];if(o.found){const pw=POWERS[i];if(pw)o.m.material=mat(pw.color,pw.color)}});
+ heat=keep.heat;powerCount=keep.powerCount;dawnAge=keep.dawnAge;startT=keep.startT;stonesUI();
+ if(keep.won){won=true;if(window.RAD)RAD.keepWon();$('#win').hidden=false}}
+palsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;palSel=+b.dataset.i;renderPals();rebuildKeep();save()});
 $('#seedf').addEventListener('submit',e=>{e.preventDefault();const raw=$('#seedv').value,v=Math.floor(Math.abs(+raw));if(raw!==''&&Number.isFinite(v)){newLevel(Math.min(v,999999999));$('#seedv').blur()}else flash('Type a whole number for the seed')});
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;const q=e.key.toLowerCase();
  if(e.code==='Space'||q==='n'){e.preventDefault();newLevel()}if(q==='r')build(seed);if(q==='p')$('#ps1').click();if(q==='m')$('#snd').click();
@@ -1006,8 +1016,8 @@ const fmtWhen=t=>{try{return new Date(t).toLocaleString([],{dateStyle:'medium',t
 /* spring finale: the last snow goes, windows light up and birds lift off the roofs;
    the camera stays put, and the photo and the win card come once the flock has gone */
 const easeBack=u=>{u=Math.min(1,Math.max(0,u));return 1+2.70158*Math.pow(u-1,3)+1.70158*Math.pow(u-1,2)};
-const FIN_LEN=9;
-function startFinale(){$('#thawExtras').hidden=true;fin={t:0,az0:az,birds:false,bells:false};sT=0;flashT=0;$('#flash').classList.remove('on');ring.visible=false;$('#hint').style.opacity=0;
+const FIN_LEN=6;
+function startFinale(){if(window.RAD)RAD.win();$('#thawExtras').hidden=true;fin={t:0,az0:az,birds:false,bells:false};sT=0;flashT=0;$('#flash').classList.remove('on');ring.visible=false;$('#hint').style.opacity=0;
  for(const tr of trees)for(const b of tr.g.userData.blooms||[])b.userData.d=.3+Math.random()*1.6}
 function springAt(T){
  if(winGlow){const c=new THREE.Color(),m=winGlow.m;winGlow.d.forEach((d,i)=>{const k=Math.min(1,Math.max(0,(T-.8-d)/.5));
@@ -1020,7 +1030,7 @@ function thawed(){
  const list=loadGal();list.unshift({seed,pal:pi,name:P.n,t:Date.now(),secs:Math.round(secs),img,px:ps1});
  const ok=storeGal(list.slice(0,30));
  $('#wimg').src=img;$('#wimg').hidden=false;$('#wimg').classList.toggle('px',ps1);
- $('#wmsg').textContent='Revisit levels from gallery';$('#win').hidden=false;
+ $('#wmsg').textContent=(window.RAD&&RAD.summary())||'Revisit levels from gallery';$('#win').hidden=false;
 }
 function renderGal(){const list=loadGal(),gg=$('#gg');$('#galclear').hidden=!list.length;
  const demo=`<button class="gc" type="button" data-i="demo" aria-label="Visit the example level"><img src="${DEMO.img}" alt="Example of an unfrozen level"><div>${esc(fmtWhen(DEMO.t))}</div></button>`;
@@ -1057,7 +1067,7 @@ function frame(t){
   if(powerCount>=3&&!won)melt(-x,-z,Rw*.65,rate*.55,dt);
   ring.visible=true;ring.position.set(x,hit.point.y+.06,z);ring.scale.setScalar(Rw*(1+.04*Math.sin(t/120)));
   if(got>.02&&Math.random()<.8)spawn(x,hit.point.y+.1,z,Rw*1.2,.9,1.4);
-  if(got>.0001)melodyTick(got,dt);extraCharge(got,hit.point);
+  if(got>.0001)melodyTick(got,dt);extraCharge(got,hit.point);RAD.onSun(got,dt,hit.point,Rw);
  }else ring.visible=false;
  const over=hit&&(stones.some(o=>o.shown&&!o.found&&Math.hypot(o.x-hit.point.x,o.z-hit.point.z)<.9)||['car','tree'].includes(owner(hit.object)?.userData.kind)||hit.object.userData.water);
  cv.style.cursor=hit?(over?'pointer':'none'):'grab';dot.style.display=hit&&!over?'block':'none';dot.style.left=ptr.x+'px';dot.style.top=ptr.y+'px';
@@ -1093,7 +1103,7 @@ function frame(t){
   if(T<2){let any=false;for(let i=0;i<N*N;i++)if(snow[i]>0){snow[i]=Math.max(0,snow[i]-dt*.8);any=true}if(any)dirty=true}
   if(T>.6&&!fin.bells){fin.bells=true;[784,988,1175,1568].forEach((f,i)=>bell(f,.25+i*.18,.04))}
   if(T>.7&&!fin.birds){fin.birds=true;const a=az+PI/2+.35;   // leave toward the right of the screen as it is now, and a little away
-   flock={t:0,x:0,y:ymax+1.2,z:0,dx:Math.sin(a),dz:Math.cos(a),n:0};birds.forEach((b,i)=>b.go=i*.08+Math.random()*.25)}
+   flock={t:0,x:0,y:ymax+1.2,z:0,dx:Math.sin(a),dz:Math.cos(a),n:0};birds.forEach((b,i)=>b.go=i*.04+Math.random()*.12)}
   if(T>=FIN_LEN){fin=null;azT=az;thawed()}}
  if(sT>=0&&sT<6){sT+=dt;springAt(sT)}
  /* chimneys smoke once their roof is clear */
@@ -1111,24 +1121,30 @@ function frame(t){
  for(const w of walks){
   if(!w.on){if(snowS(w.ax,w.az)<.25&&snowS(w.bx,w.bz)<.25){w.on=true;w.g.visible=true;for(let i=0;i<8;i++)spawn(w.ax,w.y+.2,w.az,.3,.8,.6)}else continue}
   w.pop=Math.min(1,w.pop+dt*2.5);w.g.scale.setScalar(easeBack(w.pop));
-  let step=0;if(w.wait>0)w.wait-=dt;else{w.d+=w.dir*dt*.42;step=1;
+  /* warm them with the sun and they lie down to bask; take the sun away and they get up and walk on */
+  const wp=w.g.position,warm=!!hit&&ray.ray.distanceToPoint(WTMP.set(wp.x,w.y+.25,wp.z))<1.2;
+  if(warm&&!w.bask){w.bask=true;tone(523,0,.25,.03,'sine',392,.02,true);tone(392,.12,.35,.025,'sine',330,.02,true)}
+  if(!warm&&w.bask&&w.lay<.05)w.bask=false;
+  w.lay=Math.max(0,Math.min(1,(w.lay||0)+(warm?dt*3:-dt*2.2)));const ly=w.lay*w.lay*(3-2*w.lay);
+  let step=0;if(w.lay>0){if(warm&&Math.random()<dt*2)spawn(wp.x,w.y+.15,wp.z,.15,.5,.5)}else if(w.wait>0)w.wait-=dt;else{w.d+=w.dir*dt*.42;step=1;
    if(w.d>=w.d1){w.d=w.d1;w.dir=-1;w.wait=.8+Math.random()*1.5}else if(w.d<=w.d0){w.d=w.d0;w.dir=1;w.wait=.8+Math.random()*1.5}}
   w.ph+=dt*9*step;const sw=Math.sin(w.ph)*.55*step;w.legs[0].rotation.z=sw;w.legs[1].rotation.z=-sw;
-  w.g.position.set(w.x1+w.ux*w.d,w.y+Math.abs(Math.sin(w.ph))*.02*step,w.z1+w.uz*w.d);w.g.rotation.y=Math.atan2(-w.uz*w.dir,w.ux*w.dir)}
- if(flock){flock.t+=dt;const sp=Math.min(3.6,Math.max(0,flock.t-1.6)*1.4);flock.vx=flock.dx*sp;flock.vz=flock.dz*sp;flock.vy=Math.min(.9,Math.max(0,flock.t-1.6)*.4);
+  w.g.position.set(w.x1+w.ux*w.d,w.y+Math.abs(Math.sin(w.ph))*.02*step+ly*.05,w.z1+w.uz*w.d);w.g.rotation.y=Math.atan2(-w.uz*w.dir,w.ux*w.dir);w.g.rotation.z=ly*PI/2;
+  if(ly>0){w.legs[0].rotation.z=-.25*ly;w.legs[1].rotation.z=-.05*ly}}
+ if(flock){flock.t+=dt;const sp=Math.min(8,Math.max(0,flock.t-.6)*4);flock.vx=flock.dx*sp;flock.vz=flock.dz*sp;flock.vy=Math.min(1.8,Math.max(0,flock.t-.6)*1);
   flock.x+=flock.vx*dt;flock.y+=flock.vy*dt;flock.z+=flock.vz*dt}
  /* birds: perched ones look around; at the finale they lift off, form a V and fly off screen */
  for(const b of birds){if(b.state===2)continue;b.t+=dt;
-  if(b.state===0){if(b.go>=0&&(b.go-=dt)<0){b.state=1;b.t=0;b.slot=flock?flock.n++:0;b.vx=(Math.random()-.5)*.6;b.vz=(Math.random()-.5)*.6;b.vy=1.6+Math.random()*.5;if(Math.random()<.45)SFX.bird()}
+  if(b.state===0){if(b.go>=0&&(b.go-=dt)<0){b.state=1;b.t=0;b.slot=flock?flock.n++:0;b.vx=(Math.random()-.5)*.6;b.vz=(Math.random()-.5)*.6;b.vy=2.6+Math.random()*.6;if(Math.random()<.45)SFX.bird()}
    else{if(b.t>2.5+Math.random()*3){b.t=0;b.g.rotation.y+=(Math.random()-.5)*2.2}b.wl.rotation.x=.15;b.wr.rotation.x=-.15}continue}
   /* after the lift-off each bird takes its place in a V behind the leader: slot 0 leads, then pairs left and right */
   if(flock){const p=b.g.position,row=Math.ceil(b.slot/2),side=b.slot%2?1:-1,px=-flock.dz,pz=flock.dx;
    const sx=flock.x-flock.dx*row*1+px*side*row*.8,sy=flock.y-row*.12,sz=flock.z-flock.dz*row*1+pz*side*row*.8;
-   const k=Math.min(1,dt*3*Math.min(1,b.t/1.2));
-   b.vx+=((sx-p.x)*1.6+flock.vx-b.vx)*k;b.vy+=((sy-p.y)*1.6+flock.vy-b.vy)*k;b.vz+=((sz-p.z)*1.6+flock.vz-b.vz)*k;
+   const k=Math.min(1,dt*5*Math.min(1,b.t/.6));
+   b.vx+=((sx-p.x)*2.6+flock.vx-b.vx)*k;b.vy+=((sy-p.y)*2.6+flock.vy-b.vy)*k;b.vz+=((sz-p.z)*2.6+flock.vz-b.vz)*k;
    if(Math.hypot(p.x,p.z)>60){b.g.visible=false;b.state=2}}
   b.g.position.x+=b.vx*dt;b.g.position.y+=b.vy*dt;b.g.position.z+=b.vz*dt;b.g.rotation.y=Math.atan2(-b.vz,b.vx);
-  const fl=Math.sin(b.t*22+b.slot*.7)*.9;b.wl.rotation.x=-fl;b.wr.rotation.x=fl}
+  const fl=Math.sin(b.t*32+b.slot*.7)*.9;b.wl.rotation.x=-fl;b.wr.rotation.x=fl}
  for(let i=0;i<PN;i++){if(pLife[i]<=0)continue;pLife[i]-=dt;const o=i*3;pPos[o]+=pVel[o]*dt+Math.sin(t/400+i)*.004;pPos[o+1]+=pVel[o+1]*dt;pPos[o+2]+=pVel[o+2]*dt;if(pLife[i]<=0)pPos[o+1]=-999}
  pGeo.attributes.position.needsUpdate=true;
  if(dirty){pushTex();dirty=false}
@@ -1139,8 +1155,237 @@ function frame(t){
   if(waterG){let pw=0,n=0;for(let a=0;a<6.28;a+=.5)for(const d of [.4,.7,.9]){pw+=snowS(Math.sin(a)*poolR*d,Math.cos(a)*poolR*d);n++}waterG.gain.setTargetAtTime(muted?0:.06*Math.max(0,1-pw/n/.6),AC.currentTime,.4)}
   /* the level is done once at least 95% of the snow is gone; sun stones are optional helpers */
   if(pcn>=95&&!won){won=true;chime([523,659,784,1047,1319]);startFinale()}}
+ RAD.tick(dt,t,hit);
  renderer.render(scene,camera);
 }
+/* =====================================================================================
+   RADICAL MODE: score and combos, frostlings that refreeze the snow, cold fronts,
+   a live soundtrack that builds with your combo, falling snow that turns to sun motes,
+   a mood light that warms as the island thaws, and a levels-and-stars run.
+   ===================================================================================== */
+var RAD=(()=>{
+ const q$=s=>document.querySelector(s);
+ document.head.insertAdjacentHTML('beforeend',`<style>
+ #rhud{display:none!important;position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:baseline;gap:14px;
+  padding:8px 18px 12px;border-radius:16px;background:rgba(18,24,30,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.22);color:#fff;font-family:Lexend,system-ui,sans-serif;pointer-events:none;white-space:nowrap}
+ #rlv{font-size:12px;color:rgba(255,255,255,.78)}
+ #rsc{font:400 26px/1 'Roboto Slab',Georgia,serif;letter-spacing:.03em;min-width:6ch;text-align:center;font-variant-numeric:tabular-nums}
+ #rcb{font-weight:700;font-size:18px;color:var(--cc,#ffd36b);display:inline-block;transition:transform .12s}#rcb.bump{transform:scale(1.5)}
+ #rcm{position:absolute;left:16px;right:16px;bottom:5px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+ #rcm u{display:block;height:100%;width:0;background:var(--cc,#ffd36b);transition:width .1s linear}
+ #rfront{position:fixed;left:50%;top:max(76px,calc(env(safe-area-inset-top) + 62px));transform:translateX(-50%);z-index:3;font:600 13px Lexend,system-ui,sans-serif;color:#dff1ff;
+  letter-spacing:.04em;text-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:none;opacity:0;transition:opacity .4s}#rfront.on{opacity:1}
+ .rmood{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s}
+ #rmC{background:linear-gradient(180deg,rgba(90,130,230,.42),rgba(20,30,80,.32))}
+ #rmW{background:radial-gradient(ellipse 70% 60% at 50% 35%,rgba(255,200,110,.5),rgba(255,140,60,.12) 60%,transparent 80%)}
+ #rmS{background:linear-gradient(180deg,rgba(40,50,80,.62),rgba(150,170,200,.35))}
+ .rpop{position:fixed;z-index:4;pointer-events:none;font:700 16px Lexend,system-ui,sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);
+  animation:rpop 1.15s ease-out forwards;white-space:nowrap}
+ .rpop.big{font:400 30px 'Roboto Slab',Georgia,serif;color:#ffd36b;letter-spacing:.04em}
+ .rpop.huge{font:400 46px 'Roboto Slab',Georgia,serif;color:#fff;animation-duration:2.2s;letter-spacing:.06em}
+ @keyframes rpop{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}15%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-240%) scale(1)}}
+ #rflash{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(circle at 50% 50%,rgba(255,240,200,.85),rgba(255,180,80,.3) 50%,transparent 75%);opacity:0;transition:opacity .5s}
+ @media(max-width:700px){#rhud{top:auto;bottom:calc(96px + env(safe-area-inset-bottom));gap:10px;padding:6px 14px 10px}#rsc{font-size:22px}#rfront{top:auto;bottom:calc(150px + env(safe-area-inset-bottom))}}
+ @media(prefers-reduced-motion:reduce){.rpop{animation-duration:.01s}}
+ </style>`);
+ document.body.insertAdjacentHTML('beforeend',`<div id="rhud"><span id="rlv" hidden></span><b id="rsc">0</b><span id="rcb">×1</span><i id="rcm"><u></u></i></div><div id="rfront"></div><div id="rflash"></div>`);
+ const stageEl=q$('#stage');stageEl.insertAdjacentHTML('afterend','<div class="rmood" id="rmC"></div><div class="rmood" id="rmW"></div><div class="rmood" id="rmS"></div>');
+ const hudSc=q$('#rsc'),hudCb=q$('#rcb'),hudLv=q$('#rlv'),hudCm=q$('#rcm u'),frontEl=q$('#rfront');
+
+ /* ---------------- state ---------------- */
+ let lvl=1,score=0,shown=0,mult=1,comboT=0,idle=9,pend=0,pendT=0,lastP=null,lastRw=1.5,melting=0;
+ let frosts=[],spawnT=9,cf=null,cfT=1e9,snow0=null,shakeT=0,pctNow=0,sumT=0,popsSeen=0,cleared=false,summary='',introShown=false,frontsSurvived=0;
+ let best=0;try{best=+localStorage.getItem('snowvilleRadicalBest')||0}catch(_){}
+ const TIERS=[null,'#ffd36b','#ffd36b','#ffb347','#ff8a3c','#ff6a55','#ff5e9a','#d68bff','#ffffff'];
+ const COMBO_STEP=2.2;
+
+ /* ---------------- the sun's own light ---------------- */
+ const sunL=new THREE.PointLight(0xffb347,0,7.5,2);   // kept for reference, not added to the scene: no light under the pointer
+
+ /* ---------------- falling snow that turns into rising sun motes ---------------- */
+ const FN=380,fPos=new Float32Array(FN*3),fVel=new Float32Array(FN*3),fGeo=new THREE.BufferGeometry();
+ fGeo.setAttribute('position',new THREE.BufferAttribute(fPos,3));
+ const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})();
+ const fMat=new THREE.PointsMaterial({map:dotTex,size:5,sizeAttenuation:false,transparent:true,depthWrite:false,opacity:.9,color:0xffffff});
+ const flakes=new THREE.Points(fGeo,fMat);flakes.frustumCulled=false;flakes.renderOrder=5;flakes.visible=false;
+ const seedFlake=(i,top)=>{const a=Math.random()*PI*2,r=Math.sqrt(Math.random())*(Rh+4),o=i*3;fPos[o]=Math.sin(a)*r;fPos[o+2]=Math.cos(a)*r;
+  fPos[o+1]=top?ymax+4+Math.random()*4:ymin-1+Math.random()*(ymax-ymin+8);fVel[o]=(Math.random()-.5)*.3;fVel[o+1]=-(.7+Math.random()*.8);fVel[o+2]=(Math.random()-.5)*.3};
+ const cold=new THREE.Color('#ffffff'),warm=new THREE.Color('#ffd27a');
+
+ /* ---------------- frostlings ---------------- */
+ const GI={body:new THREE.IcosahedronGeometry(.44,0),eye:new THREE.BoxGeometry(.09,.13,.05),spike:new THREE.ConeGeometry(.07,.26,4),cheek:new THREE.BoxGeometry(.07,.035,.03)};
+ const ICE=new THREE.Color('#5cc4ff'),ICE_E=new THREE.Color('#1d5fa8'),HOT=new THREE.Color('#ff7a3c'),HOT_E=new THREE.Color('#ff3a10');
+ const dRay=new THREE.Raycaster(),DOWN=new THREE.Vector3(0,-1,0),tmpV=new THREE.Vector3();
+ function groundY(x,z){dRay.set(tmpV.set(x,80,z),DOWN);const h=dRay.intersectObjects(level.children,true);return h.length?h[0].point.y:0}
+ function frostling(x,z){
+  const g=new THREE.Group(),m=ps1ify(new THREE.MeshLambertMaterial({color:ICE.clone(),emissive:ICE_E.clone()}));own.push(m);
+  const body=new THREE.Mesh(GI.body,m);body.castShadow=true;g.add(body);
+  const ink=mat('#13202c');for(const s of [-1,1]){const e=new THREE.Mesh(GI.eye,ink);e.position.set(s*.14,.06,.38);g.add(e);const c=new THREE.Mesh(GI.cheek,mat('#ff9ab8'));c.position.set(s*.25,-.08,.35);g.add(c)}
+  for(let i=0;i<3;i++){const sp=new THREE.Mesh(GI.spike,mat('#f4fbff','#3a5a70'));sp.position.set((i-1)*.19,.42,-(i===1?.02:.06));sp.rotation.z=(1-i)*.45;g.add(sp)}
+  g.traverse(o=>{o.userData.noShell=true;if(o.isMesh)o.raycast=()=>{}});
+  const gy=groundY(x,z);g.position.set(x,gy+.45,z);g.scale.setScalar(.01);level.add(g);
+  const f={g,m,body,x,z,gy,tx:x,tz:z,heat:0,ph:Math.random()*6,age:0,rayT:0,alive:true};pickTarget(f);frosts.push(f);
+  noise(0,.4,'highpass',3000,1,.06,9000);tone(1568,0,.25,.03,'sine',784,.004,true);tone(1175,.08,.3,.025,'sine',587,.004,true);
+  for(let i=0;i<14;i++)spawn(x,gy+.2,z,.4,1.2,.7);
+  if(!introShown){introShown=true;flashRich('Frostlings!','They refreeze the snow. Hold the sun on one to pop it','',FROST_SVG)}
+  return f}
+ function snowyCell(minS){for(let n=0;n<40;n++){const i=Math.random()*N|0,j=Math.random()*N|0,q=j*N+i;if(snow0[q]>.3&&snow[q]>=minS&&snow[q]<=(minS<.5?.15:9))return[(i+.5)/N*S-S/2,(j+.5)/N*S-S/2]}return null}
+ function pickTarget(f){const c=(Math.random()<.65&&snowyCell(0))||snowyCell(.5);if(c){f.tx=c[0];f.tz=c[1]}else{const a=Math.random()*PI*2,d=Math.random()*(poolR-.5);f.tx=Math.sin(a)*d;f.tz=Math.cos(a)*d}}
+ function freeze(x,z,Rw,rate,dt){const cx=(x/S+.5)*N,cz=(z/S+.5)*N,rc=Rw/S*N;let put=0;
+  for(let j=Math.max(0,Math.floor(cz-rc));j<=Math.min(N-1,Math.ceil(cz+rc));j++)for(let i=Math.max(0,Math.floor(cx-rc));i<=Math.min(N-1,Math.ceil(cx+rc));i++){
+   const d=Math.hypot(i+.5-cx,j+.5-cz)/rc;if(d>=1)continue;const q=j*N+i,cap=snow0[q]*.92;if(snow[q]<cap){const a=Math.min(cap-snow[q],rate*dt*(1-d*d));snow[q]+=a;put+=a}}
+  if(put>0)dirty=true;return put}
+ function popFrost(f,quiet){f.alive=false;level.remove(f.g);const p=f.g.position;
+  for(let i=0;i<40;i++)spawn(p.x,p.y,p.z,.6,2.4,1);melt(p.x,p.z,1.9,5,.3);
+  if(!quiet){const pts=Math.round(300*mult*(1+lvl*.15));addScore(pts);floatAt(p,`+${pts.toLocaleString()} POP!`,'big');comboT+=COMBO_STEP*.8;idle=0;shakeT=.28;
+   extraEnergy=Math.min(1,extraEnergy+.2);extraUI();popsSeen++}
+  tone(880,0,.12,.07,'square',1760,.003,true);tone(1318,.05,.5,.05,'sine',2637,.004,true);noise(0,.3,'bandpass',2600,.7,.12,800);tone(220,0,.25,.08,'sine',90,.003,false)}
+
+ /* ---------------- icons for the notification bar ---------------- */
+ const FROST_SVG='<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" fill="#16313a"/><polygon points="26,9 41,18 41,34 26,43 11,34 11,18" fill="#bfe9ff"/><polygon points="26,9 41,18 26,26 11,18" fill="#e8f7ff"/><polygon points="26,26 41,18 41,34 26,43" fill="#8fcbe6"/>'+
+  '<rect x="19.5" y="22" width="4" height="6" rx="1" fill="#13202c"/><rect x="28.5" y="22" width="4" height="6" rx="1" fill="#13202c"/><rect x="15" y="30" width="4" height="2" rx="1" fill="#ff9ab8"/><rect x="33" y="30" width="4" height="2" rx="1" fill="#ff9ab8"/>'+
+  '<path d="M20 9l-2-6M26 8V2M32 9l2-6" stroke="#f4fbff" stroke-width="2" stroke-linecap="round"/></svg>';
+ const FRONT_SVG='<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" fill="#1d2633"/><path d="M14 30a8 8 0 0 1 2-15.6A10 10 0 0 1 35 13a8 8 0 0 1 3 17z" fill="#cfd9e6"/>'+
+  '<g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M18 36v8M14.5 38l7 4M14.5 42l7-4M34 35v8M30.5 37l7 4M30.5 41l7-4"/></g><circle cx="26" cy="42" r="1.6" fill="#fff"/></svg>';
+ const SUN_SVG='<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" fill="#2b2213"/><circle cx="26" cy="26" r="10" fill="#ffd36a"/><circle cx="26" cy="26" r="15" fill="none" stroke="#ffb347" stroke-width="2" stroke-dasharray="3 4"/></svg>';
+
+ /* ---------------- score, combo, floating text ---------------- */
+ function addScore(n){score+=n}
+ function floatAt(p,txt,cls){const v=tmpV.copy(p).project(camera);if(v.z>1)return;const d=document.createElement('div');d.className='rpop'+(cls?' '+cls:'');d.textContent=txt;
+  d.style.left=((v.x+1)/2*innerWidth)+'px';d.style.top=((1-v.y)/2*innerHeight)+'px';document.body.appendChild(d);d.addEventListener('animationend',()=>d.remove())}
+ function floatCenter(txt,cls){const d=document.createElement('div');d.className='rpop '+cls;d.textContent=txt;d.style.left='50%';d.style.top='42%';document.body.appendChild(d);d.addEventListener('animationend',()=>d.remove())}
+ function setMult(m){if(m===mult)return;const up=m>mult;mult=m;hudCb.textContent='×'+m;const c=TIERS[m]||'#fff';document.documentElement.style.setProperty('--cc',c);
+  ring.material.color.set(m>1?c:'#ffb347');glow2.material.color.set(m>1?c:'#ffb347');
+  if(up){hudCb.classList.add('bump');setTimeout(()=>hudCb.classList.remove('bump'),140);
+   tone(523*Math.pow(2,(m-1)/6),0,.18,.05,'triangle',0,.004,true);tone(784*Math.pow(2,(m-1)/6),.07,.25,.04,'triangle',0,.004,true)}}
+ function onSun(got,dt,p,Rw){if(won||fin)return;lastRw=Rw;lastP=p.clone();
+  if(got>.0005){idle=0;melting=1;comboT+=dt;const pts=got*14*mult;score+=pts;pend+=pts}}
+
+ /* ---------------- cold fronts ---------------- */
+ function frontUI(t){frontEl.textContent=t;frontEl.classList.toggle('on',!!t)}
+ function startFront(){cf={t:0,phase:0};flashRich('Cold front coming!','Fresh snow will fall for a few seconds. Keep the sun moving','',FRONT_SVG);
+  noise(0,2.5,'lowpass',400,.6,.08,1200);tone(110,0,2.5,.05,'sawtooth',82,.6,true)}
+ /* ---------------- live soundtrack ---------------- */
+ const hz=n=>440*Math.pow(2,(n-69)/12),BPM=104,STEP=60/BPM/4;
+ const MAJ=[[48,60,64,67,72],[43,59,62,67,71],[45,57,60,64,69],[41,57,60,65,69]],MIN=[[45,57,60,64,69],[41,57,60,65,69],[38,57,62,65,69],[40,56,59,64,68]];
+ const PENT=[72,74,76,79,81,84,86,88];let mNext=0,mStep=0,leadI=3;
+ function musicStep(s,d){const bar=Math.floor(s/16)%4,i=s%16,ch=(cf&&cf.phase<2?MIN:MAJ)[bar],live=idle<.9&&!won,m=live?mult:0;
+  if(i===0){tone(hz(ch[1]),d,STEP*17,.012,'sine',0,.6,true);tone(hz(ch[2]),d+.03,STEP*17,.009,'sine',0,.7,true);tone(hz(ch[3]),d+.06,STEP*17,.008,'sine',0,.8,true);
+   if(cf&&cf.phase<2)noise(d,STEP*16,'lowpass',420,.7,.045,260)}
+  if(live&&(m>=3||i%2===0)){const idx=[1,2,3,4,3,2,3,1][(i>>(m>=3?0:1))%8];tone(hz(ch[idx]+12),d,.2,.016+.002*m,'triangle',0,.004,true)}
+  if(m>=2){if(i%4===0)tone(140,d,.22,.13,'sine',42,.002,false);if(i%4===2)noise(d,.04,'highpass',7500,.7,.03)}
+  if(m>=4&&(i===4||i===12))noise(d,.15,'bandpass',1900,.8,.075,1200);
+  if(m>=3&&[0,3,6,8,11,14].includes(i))tone(hz(ch[0]-12),d,.26,.06,'triangle',0,.006,false);
+  if(m>=6&&i%2===0&&Math.random()<.6){leadI=Math.max(0,Math.min(PENT.length-1,leadI+[-2,-1,1,2][Math.random()*4|0]));tone(hz(PENT[leadI]),d,.3,.016,'square',0,.008,true)}
+  if(m>=8&&i%4===3)tone(hz(PENT[(leadI+2)%PENT.length]+12),d,.12,.012,'sine',0,.003,true)}
+ function musicTick(){if(!AC||muted||AC.state!=='running'||won)return;const now=AC.currentTime;if(mNext<now-.2)mNext=now+.05;
+  while(mNext<now+.14){musicStep(mStep,Math.max(0,mNext-now));mNext+=STEP;mStep++}}
+ melodyTick=()=>{};   // the soundtrack above replaces the old melting melody
+
+ /* ---------------- per-frame ---------------- */
+ function tick(dt,t,hit){
+  const play=!won&&!fin&&snow0;
+  // combo
+  if(play){idle+=dt;if(idle>.9&&mult>1){comboT=0;setMult(1)}
+   setMult(Math.min(8,1+Math.floor(comboT/COMBO_STEP)));hudCm.style.width=(mult>=8?100:(comboT%COMBO_STEP)/COMBO_STEP*100)+'%';
+}
+  if(idle>.3)melting=Math.max(0,melting-dt*3);
+  shown+=(score-shown)*Math.min(1,dt*8);hudSc.textContent=Math.round(shown).toLocaleString();
+  // the sun's warm light
+  sunL.intensity+=((hit&&melting>.1?1.1+.12*mult:0)-sunL.intensity)*Math.min(1,dt*6);if(hit)sunL.position.set(hit.point.x,hit.point.y+.9,hit.point.z);
+  sunL.color.set(mult>1?TIERS[mult]:'#ffb347');
+  // frostlings
+  if(play){spawnT-=dt;const maxF=Math.min(1+lvl,7);
+   for(const f of frosts){f.age+=dt;const p=f.g.position;
+    const near=hit&&Math.hypot(hit.point.x-p.x,hit.point.z-p.z)<lastRw*.95;
+    if(near){f.heat+=dt/(.6+lvl*.04);const dx=p.x-hit.point.x,dz=p.z-hit.point.z,dl=Math.hypot(dx,dz)||1;f.x+=dx/dl*dt*1.5;f.z+=dz/dl*dt*1.5}
+    else{f.heat=Math.max(0,f.heat-dt*.45);const dx=f.tx-f.x,dz=f.tz-f.z,dl=Math.hypot(dx,dz);
+     if(dl<.3)pickTarget(f);else{const sp=(.55+lvl*.07)*dt;f.x+=dx/dl*Math.min(dl,sp);f.z+=dz/dl*Math.min(dl,sp)}
+     freeze(f.x,f.z,1,.2*(1+lvl*.1),dt);if(Math.random()<dt*6)spawn(f.x,f.gy+.15,f.z,.6,.4,.6)}
+    const rr=Math.hypot(f.x,f.z),lim=poolR+.6;if(rr>lim){f.x*=lim/rr;f.z*=lim/rr}
+    if((f.rayT-=dt)<=0){f.rayT=.2;f.gy=groundY(f.x,f.z)}
+    const k=Math.min(1,f.heat),jit=k>.5?(Math.random()-.5)*.08*k:0;
+    p.set(f.x+jit,p.y+((f.gy+.62+Math.sin(f.age*4+f.ph)*.09)-p.y)*Math.min(1,dt*6),f.z+jit);
+    f.g.rotation.y=Math.atan2(f.tx-f.x,f.tz-f.z)*.6+Math.sin(f.age*2+f.ph)*.3;
+    f.g.scale.setScalar(1.45*Math.min(1,f.age*3)*(1-.35*k)*(1+.08*Math.sin(f.age*9)));
+    f.m.color.copy(ICE).lerp(HOT,k);f.m.emissive.copy(ICE_E).lerp(HOT_E,k);
+    if(k>.3&&Math.random()<dt*20*k)spawn(p.x,p.y+.2,p.z,.3,1.2,.5);
+    if(f.heat>=1)popFrost(f)}
+   frosts=frosts.filter(f=>f.alive)}
+  // cold fronts (from level 2)
+  if(play){   // cold fronts (snowfall spells) are switched off
+   if(cf){cf.t+=dt;
+    if(cf.phase===0){frontUI('❄ Cold front in '+Math.ceil(3-cf.t));if(cf.t>=3){cf.phase=1;cf.t=0}}
+    else if(cf.phase===1){frontUI('❄ Snowfall '+Math.ceil(8-cf.t)+'s');for(let q=0;q<N*N;q++){const cap=snow0[q]*.5;if(snow[q]<cap)snow[q]=Math.min(cap,snow[q]+dt*.05)}dirty=true;
+     if(cf.t>=8){cf.phase=2;cf.t=0;frontUI('');frontsSurvived++;const b=500*lvl;addScore(b);floatCenter('Front weathered','big');cfT=Math.max(32,58-lvl*4)+Math.random()*10}}
+    else if(cf.phase===2&&cf.t>.1)cf=null}}
+  else frontUI('');
+  // mood light and falling snow
+  if((sumT-=dt)<=0){sumT=.3;let s=0;for(let i=0;i<N*N;i++)s+=snow[i];pctNow=Math.max(0,(1-s/snowTotal)*100);
+   const w=won?1:pctNow/100,storm=cf&&cf.phase===1;q$('#rmC').style.opacity=storm?0:Math.max(0,.9-w*1.4).toFixed(2);q$('#rmW').style.opacity=storm?0:Math.max(0,(w-.35)*1.4).toFixed(2);q$('#rmS').style.opacity=storm?1:0}
+  const storm=cf&&cf.phase===1,w=won?1:pctNow/100,rise=w>.6&&!storm,spd=storm?3.2:1;
+  fMat.color.copy(cold).lerp(warm,Math.min(1,Math.max(0,(w-.45)*2.2)));fMat.opacity=storm?.95:won?.8:Math.max(.2,.75-w*.5);fMat.size=(storm?4.5:rise?3.2:3.4)*Math.min(2,renderer.getPixelRatio()*1.2);
+  if(flakes.visible)for(let i=0;i<FN;i++){const o=i*3;
+   if(rise){fPos[o+1]+=(.35+(i%7)*.05)*dt;fPos[o]+=Math.sin(t/900+i)*.006;fPos[o+2]+=Math.cos(t/1100+i)*.006;if(fPos[o+1]>ymax+8)seedFlake(i,false),fPos[o+1]=ymin}
+   else{fPos[o]+=(fVel[o]+(storm?1.4:0)+Math.sin(t/700+i)*.25)*dt*spd;fPos[o+1]+=fVel[o+1]*dt*spd;fPos[o+2]+=(fVel[o+2]+Math.cos(t/800+i)*.25)*dt*spd;if(fPos[o+1]<ymin-1||Math.hypot(fPos[o],fPos[o+2])>Rh+6)seedFlake(i,true)}}
+  fGeo.attributes.position.needsUpdate=true;
+  // screen shake
+  if(shakeT>0){shakeT-=dt;placeCam();if(shakeT>0){const a=shakeT*1.6;camera.position.x+=(Math.random()-.5)*a;camera.position.y+=(Math.random()-.5)*a;camera.position.z+=(Math.random()-.5)*a}}
+  if(hit&&!fin)bloomNear(hit.point,lastRw,dt);flowerTick(dt,t);
+  musicTick()}
+
+ /* ---------------- level flow ---------------- */
+ /* ---------------- flowers along the ring road: buds that bloom where the sun passes ---------------- */
+ const GF={stem:new THREE.BoxGeometry(.035,.24,.035).translate(0,.12,0),bud:new THREE.OctahedronGeometry(.07,0),head:new THREE.CylinderGeometry(.17,.05,.05,5),eye:new THREE.BoxGeometry(.075,.05,.075),leaf:new THREE.BoxGeometry(.12,.02,.05)};
+ const PETALS=['#ff8fb1','#ffd25a','#ffffff','#ff7a5c','#c79bff','#7fc8ff','#ffb0d8'];
+ let flowers=[],bloomSfx=0;
+ function plantFlowers(){flowers=[];const ri=window.ringInfo;if(!ri)return;const {B,seg,inner,roadR}=ri,step=PI*2/seg,
+  polyR=(R0,a)=>R0*Math.cos(PI/seg)/Math.cos((((a%step)+step)%step)-step/2);
+  const add=(a,r)=>{const g=new THREE.Group(),x=Math.sin(a)*r,z=Math.cos(a)*r,c=PETALS[Math.random()*PETALS.length|0];
+   const stem=new THREE.Mesh(GF.stem,mat('#4f9a4a'));g.add(stem);const lf=new THREE.Mesh(GF.leaf,mat('#5fae55'));lf.position.set(.05,.09,0);lf.rotation.z=.5;g.add(lf);
+   const bud=new THREE.Mesh(GF.bud,mat('#7bc463'));bud.position.y=.26;g.add(bud);
+   const head=new THREE.Mesh(GF.head,mat(c,shade(c,-.75)));head.position.y=.27;head.rotation.x=-.35;head.scale.setScalar(0);head.visible=false;g.add(head);
+   const eye=new THREE.Mesh(GF.eye,mat('#ffcf3a','#3a2a00'));eye.position.set(0,.03,0);head.add(eye);
+   g.traverse(o=>{o.userData.noShell=true;if(o.isMesh){o.raycast=()=>{};o.castShadow=false}});
+   g.position.set(x,.42,z);g.rotation.y=Math.random()*PI*2;const s=.75+Math.random()*.35;g.scale.setScalar(s);level.add(g);
+   flowers.push({g,bud,head,x,z,t:-1,d:0,ph:Math.random()*6})};
+  // scattered over the whole grass ring, leaving a narrow lane where the cars drive
+  const n=Math.round(PI*(B*B-inner*inner)*3.6);let tries=0;for(let k=0;k<n&&tries<n*6;tries++){const a=Math.random()*PI*2,r=Math.sqrt(inner*inner+Math.random()*(B*B-inner*inner));
+   if(r<polyR(inner,a)+.08||r>polyR(B+.08,a)-.08||Math.abs(r-roadR)<.17)continue;const x=Math.sin(a)*r,z=Math.cos(a)*r;if(flowers.some(f=>Math.hypot(f.x-x,f.z-z)<.3))continue;add(a,r);k++}}
+ function bloomNear(p,Rw,dt){let k=0;for(const f of flowers){if(f.t>=0)continue;const d=Math.hypot(f.x-p.x,f.z-p.z);if(d<Rw*1.1){f.w=(f.w||0)+dt*(d<Rw*.6?1.6:1);if(f.w>=.25){f.t=0;f.d=d*.08;k++}}}
+  if(k&&bloomSfx<=0){bloomSfx=.09;const n=[72,74,76,79,81,84][Math.random()*6|0];tone(hz(n),0,.5,.03,'triangle',0,.004,true);tone(hz(n+12),.04,.3,.012,'sine',0,.003,true)}}
+ function flowerTick(dt,t){bloomSfx-=dt;
+  for(const f of flowers){if(f.t<0)continue;if(f.d>0){f.d-=dt;continue}
+   if(f.t<1){f.t=Math.min(1,f.t+dt/.55);const e=easeBack(f.t);f.head.visible=true;f.head.scale.setScalar(e);f.bud.scale.setScalar(Math.max(0,1-f.t*1.6));
+    if(f.t===1)f.bud.visible=false;if(f.t<.12&&Math.random()<.5)spawn(f.x,.75,f.z,.2,.8,.5)}
+   f.g.rotation.z=Math.sin(t/700+f.ph)*.07;f.g.rotation.x=Math.cos(t/900+f.ph)*.05}}
+ function reset(){score=0;shown=0;comboT=0;idle=9;pend=0;lastP=null;mult=1;hudCb.textContent='×1';document.documentElement.style.setProperty('--cc',TIERS[1]);ring.material.color.set('#ffb347');glow2.material.color.set('#ffb347');hudCm.style.width='0%';frosts=[];cf=null;frontUI('');frontsSurvived=0;popsSeen=0;
+  plantFlowers();snow0=Float32Array.from(snow);spawnT=lvl===1?12:7;cfT=lvl>=2?26+Math.random()*10:1e9;sumT=0;pctNow=0;cleared=false;
+  for(let i=0;i<FN;i++)seedFlake(i,false);q$('#win h2').textContent='Done!'}
+ function win(){if(cleared)return;cleared=true;flowers.forEach(f=>{if(f.t<0){f.t=0;f.d=.3+Math.random()*2.2}});
+  addScore(150*frosts.length);frosts.forEach((f,i)=>setTimeout(()=>{if(f.alive)popFrost(f,true)},250+i*220));frosts=[];cf=null;frontUI('');
+  const secs=(performance.now()-startT)/1000,par=Math.max(45,snowTotal/32)*(1+lvl*.04),stars=secs<=par?3:secs<=par*1.6?2:1;
+  const bonus=Math.round(Math.max(0,par*1.6-secs)*40*lvl);score+=bonus;setMult(1);
+  let bestT=0;try{bestT=+localStorage.getItem('snowvilleRadicalBestTime')||0}catch(_){}const isBest=!bestT||secs<bestT;if(isBest){bestT=secs;try{localStorage.setItem('snowvilleRadicalBestTime',String(secs))}catch(_){}}
+  const fl=q$('#rflash');fl.style.transition='none';fl.style.opacity=1;requestAnimationFrame(()=>{fl.style.transition='opacity 1.6s';fl.style.opacity=0});shakeT=.4;
+  floatCenter('Done!','huge');
+  [523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.15+i*.09,.9,.05,'triangle',0,.005,true));tone(130.8,.15,1.6,.1,'sine',0,.01,false);
+  summary=`${'★'.repeat(stars)}${'☆'.repeat(3-stars)}  ${fmtDur(secs)}${isBest?' · new best time!':` · best ${fmtDur(bestT)}`}`}
+ function summaryText(){return summary}
+ function next(){if(cleared)lvl++}
+ function keepWon(){cleared=true;flowers.forEach(f=>{f.t=0;f.d=Math.random()*.6})}
+ return{tick,onSun,reset,win,summary:summaryText,next,keepWon,
+  _fs:()=>frosts.map(f=>{const v=f.g.position.clone().project(camera);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]}),
+  _fl:()=>flowers.map(f=>{const v=new THREE.Vector3(f.x,.6,f.z).project(camera);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,f.t>=0?1:0]}),
+  _wk:()=>walks.filter(w=>w.on).map(w=>{const v=w.g.position.clone().project(camera);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,+(w.lay||0).toFixed(2),+w.d.toFixed(2)]}),
+  _hp:(x,y)=>{const h=hitAt(x,y);return h&&[h.point.x,h.point.y,h.point.z,h.object.name||h.object.type]},_wp:()=>walks.filter(w=>w.on).map(w=>[w.g.position.x,w.y,w.g.position.z]),
+  _wd:(x,y)=>{const h=hitAt(x,y);return walks.filter(w=>w.on).map(w=>+ray.ray.distanceToPoint(WTMP.set(w.g.position.x,w.y+.25,w.g.position.z)).toFixed(2)).concat([!!h,ptr.in])},
+  _dbg:()=>({score:Math.round(score),mult,frosts:frosts.length,front:cf?cf.phase:-1,lvl,pct:Math.round(pctNow)}),_front:()=>{cfT=0},_melt:()=>{snow.fill(0);dirty=true},_thin:()=>{for(let i=0;i<N*N;i++)snow[i]=Math.min(snow[i],.2);dirty=true}}
+})();
+$('#next').onclick=()=>{RAD.next();newLevel()};
+
 resize();
 const hs=/^#s(\d{1,9})$/.exec(location.hash);newLevel(hs?+hs[1]:undefined);
 requestAnimationFrame(frame);
