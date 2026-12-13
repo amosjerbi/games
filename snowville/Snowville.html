@@ -116,7 +116,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <div class="grp" id="bgs"></div>
   <div class="sect"></div>
   <button class="tog" id="ps1" type="button" aria-pressed="false" title="Pixelated retro look (P)">Retro</button>
-  <button class="tog" id="grad" type="button" aria-pressed="true">Glow</button>
+  <button class="tog" id="grad" type="button" aria-pressed="false" hidden>Glow</button>
   <button class="tog" id="snd" type="button" aria-pressed="true">Sound on</button>
 </div>
 
@@ -742,7 +742,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(ps1?Ma
 addEventListener('resize',resize);
 
 /* ---------- background ---------- */
-let bgIdx=0,custom=null,glow=true;
+let bgIdx=0,custom=null,glow=false;
 const shade=(hex,f)=>{const c=new THREE.Color(hex);if(f<0)c.multiplyScalar(1+f);else c.lerp(new THREE.Color(1,1,1),f);return '#'+c.getHexString()};
 const lum=hex=>{const c=new THREE.Color(hex);return .2126*c.r+.7152*c.g+.0722*c.b};
 function applyBg(){
@@ -756,13 +756,14 @@ function applyBg(){
 let skyLight=false;
 /* Fixed moon layout (tuned by eye). Position and size are fractions of the screen; rotation is
    the way the crescent points, in degrees; thickness is the cut-out circle's offset as a fraction of the radius. */
-const MOON={location:{x:.365,y:.31},rotation:-30,size:.17,shape:{thickness:.37,inner:.96},
-  look:{opacity:1,glow:.035,glowOpacity:.89,customColor:false,color:'#fff4e2'},
-  halo:{color:'#ffa766',opacity:.6,blur:.15,shift:.22}};  // soft warm glow outside the crescent; a palette can set its own halo colour
+const MOON={location:{x:.365,y:.31},rotation:-30,size:.17,shape:{thickness:.24,inner:.99},
+  look:{opacity:1,glow:.006,glowOpacity:.9,customColor:true,color:'#fffdf8'},
+  halo:{color:'#ff9a52',opacity:.95,blur:.16,shift:.32}};  // soft warm glow outside the crescent; a palette can set its own halo colour
 function drawSky(light){skyLight=light;
  const sky=$('#sky');if(!P||(!on.moon&&!on.stars)){sky.innerHTML='';return}
  const r2=mulberry(seed*7919+11),W=innerWidth,H=innerHeight,sc=light?P.win:'#ffffff';const mc=MOON.look.customColor?MOON.look.color:light?P.accent:'#fff4e2';
  let h=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><filter id="mg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${Math.round(Math.min(W,H)*MOON.look.glow)}"/></filter>`;
+ h+=`<filter id="mh2" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="${(Math.min(W,H)*MOON.size*.38).toFixed(1)}"/></filter>`;
  h+=`<filter id="mh" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${(Math.min(W,H)*MOON.size*MOON.halo.blur).toFixed(1)}"/></filter>`;
  let R0=Math.min(W,H)*(.27+r2()*.1);const side=r2()<.5?-1:1;let cx=W/2+side*Math.min(W*.24,R0*1.1+r2()*W*.06);let cy=Math.max(R0*.9,H*(.24+r2()*.08));let t=-Math.PI/2+(r2()<.5?-1:1)*(.12+r2()*.22),off=R0*(.28+r2()*.18);
  const mx=Math.min(Math.max(cx,R0+24),W-R0-24),my=Math.max(cy,R0+90);cx=W>2.4*R0+48?mx:W/2;cy=my;
@@ -773,7 +774,7 @@ function drawSky(light){skyLight=light;
  h+=`<mask id="mm"><rect width="${W}" height="${H}" fill="#000"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="#fff"/><circle cx="${cx+dx}" cy="${cy+dy}" r="${R0*inner}" fill="#000"/></mask></defs>`;
  if(on.stars){for(let i=0;i<60;i++){const x=r2()*W,y=r2()*H*.8,z=r2()*1.6+.5,o=(.25+r2()*.65).toFixed(2);
    h+=r2()<.2?`<path d="M${x} ${y-z*2.4}L${x+z*.7} ${y}L${x} ${y+z*2.4}L${x-z*.7} ${y}Z" fill="${sc}" opacity="${o}"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(z*.6).toFixed(2)}" fill="${sc}" opacity="${o}"/>`}}
- if(on.moon)h+=`<g filter="url(#mh)" opacity="${(MOON.halo.opacity*mo).toFixed(2)}"><g transform="translate(${(-dx*MOON.halo.shift).toFixed(1)} ${(-dy*MOON.halo.shift).toFixed(1)})"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${P.halo||MOON.halo.color}" mask="url(#mm)"/></g></g><g mask="url(#mm)" opacity="${mo}"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}" filter="url(#mg)" opacity="${go}"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}"/></g>`;
+ if(on.moon)h+=`<g filter="url(#mh)" opacity="${(MOON.halo.opacity*mo).toFixed(2)}"><g transform="translate(${(-dx*MOON.halo.shift).toFixed(1)} ${(-dy*MOON.halo.shift).toFixed(1)})"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${MOON.halo.color}" mask="url(#mm)"/></g></g><g filter="url(#mh2)" opacity="${(.8*mo).toFixed(2)}"><g transform="translate(${(-dx*.6).toFixed(1)} ${(-dy*.6).toFixed(1)})"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="#ff7a3a" mask="url(#mm)"/></g></g><g mask="url(#mm)" opacity="${mo}"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}" filter="url(#mg)" opacity="${go}"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}"/></g>`;
  sky.innerHTML=h+'</svg>';
 }
 const bgs=$('#bgs');
@@ -1042,7 +1043,7 @@ let clearArm=0;$('#galclear').onclick=()=>{const b=$('#galclear');if(Date.now()-
 $('#gg').addEventListener('click',e=>{const b=e.target.closest('.gc');if(!b)return;const it=b.dataset.i==='demo'?DEMO:loadGal()[+b.dataset.i];if(!it)return;
  {const i=palIdx(it.name);if(i>=0){palSel=i;renderPals();save()}}openGal(false);newLevel(Number(it.seed)|0);visitThawed()});
 function save(){try{localStorage.setItem('pillarThaw',JSON.stringify({bgIdx,custom,glow,pal:PALS[palSel]?.n,on,muted,ps1}))}catch(_){}}
-try{const s=JSON.parse(localStorage.getItem('pillarThaw')||'null');if(s){bgIdx=s.bgIdx||0;custom=s.custom||null;glow=s.glow!==false;{const n=typeof s.pal==='string'?s.pal:OLD_PALS[+s.pal],i=palIdx(n);palSel=i>=0?i:DEFAULT_PAL}if(custom)$('#cc').value=custom;
+try{const s=JSON.parse(localStorage.getItem('pillarThaw')||'null');if(s){bgIdx=s.bgIdx||0;custom=s.custom||null;glow=false;{const n=typeof s.pal==='string'?s.pal:OLD_PALS[+s.pal],i=palIdx(n);palSel=i>=0?i:DEFAULT_PAL}if(custom)$('#cc').value=custom;
  if(s.on)for(const q in s.on)if(q in on)on[q]=!!s.on[q];muted=!!s.muted;ps1=!!s.ps1;$('#ps1').setAttribute('aria-pressed',ps1);$('#grad').setAttribute('aria-pressed',glow);markBg()}}catch(_){}
 setMute(muted);renderEl();renderPals();
 
@@ -1190,7 +1191,7 @@ var RAD=(()=>{
  @media(prefers-reduced-motion:reduce){.rpop{animation-duration:.01s}}
  </style>`);
  document.body.insertAdjacentHTML('beforeend',`<div id="rhud"><span id="rlv" hidden></span><b id="rsc">0</b><span id="rcb">×1</span><i id="rcm"><u></u></i></div><div id="rfront"></div><div id="rflash"></div>`);
- const stageEl=q$('#stage');stageEl.insertAdjacentHTML('afterend','<div class="rmood" id="rmC"></div><div class="rmood" id="rmW"></div><div class="rmood" id="rmS"></div>');
+ const stageEl=q$('#stage');stageEl.insertAdjacentHTML('afterbegin','<div class="rmood" id="rmC"></div><div class="rmood" id="rmW"></div><div class="rmood" id="rmS"></div>');
  const hudSc=q$('#rsc'),hudCb=q$('#rcb'),hudLv=q$('#rlv'),hudCm=q$('#rcm u'),frontEl=q$('#rfront');
 
  /* ---------------- state ---------------- */
