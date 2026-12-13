@@ -106,15 +106,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #cog,#galb{border-radius:12px}
 #elb,#gen{width:44px;flex:none;padding:0;display:grid;place-items:center}#gen svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#elb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #galb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#galb[aria-expanded=true]{background:var(--ink);color:var(--bgc,#163a40)}
+#dn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:0 10px}#dn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #cog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <div class="dock" id="dock" role="dialog" aria-label="Settings" hidden>
-  <form class="seed" id="seedf"><input id="seedv" type="number" inputmode="numeric" min="0" max="999999999" step="1" aria-label="Level number, press Enter to go" enterkeyhint="go"><button id="elb" class="ico" type="button" aria-expanded="false" aria-controls="elp" aria-label="Elements" title="Elements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button><button class="ico" id="gen" type="button" aria-label="New level" title="New level (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2.2 0 3.5 1 4.8 3l2.4 4c1.3 2 2.6 3 4.8 3H21M3 17h3.5c1.4 0 2.4-.4 3.3-1.2M14.2 8.2c.9-.8 1.9-1.2 3.3-1.2H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button></form>
+  <form class="seed" id="seedf"><input id="seedv" type="number" inputmode="numeric" min="0" max="999999999" step="1" aria-label="Level number, press Enter to go" enterkeyhint="go"><button id="elb" class="ico" type="button" aria-expanded="false" aria-controls="elp" aria-label="Elements" title="Elements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button><button class="ico" id="gen" type="button" aria-label="New level" title="New level (D)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2.2 0 3.5 1 4.8 3l2.4 4c1.3 2 2.6 3 4.8 3H21M3 17h3.5c1.4 0 2.4-.4 3.3-1.2M14.2 8.2c.9-.8 1.9-1.2 3.3-1.2H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button></form>
   <div class="sect first">Theme</div>
   <div class="grp" id="pals" role="radiogroup" aria-label="Theme"></div>
   <div class="sect">Background</div>
   <div class="grp" id="bgs"></div>
   <div class="sect"></div>
+  <button class="tog" id="dn" type="button" aria-pressed="false" aria-label="Switch to night" title="Switch to night (D)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
   <button class="tog" id="ps1" type="button" aria-pressed="false" title="Pixelated retro look (P)">Retro</button>
   <button class="tog" id="grad" type="button" aria-pressed="false" hidden>Glow</button>
   <button class="tog" id="snd" type="button" aria-pressed="true">Sound on</button>
@@ -225,13 +227,14 @@ const PALS=[
  {n:'Violet hour',roof:'#a24fc4',rock:'#d4e6a5',rock2:'#b3cc88',tower:'#9fb4ec',tower2:'#c3b7ee',accent:'#e86a9a',accent2:'#f09a6a',water:'#6fc7d9',rim:'#eef6dc',base:'#7d86d4',sand:'#e3edc4',dome:'#c45ac0',win:'#3b2f78',halo:'#ff9a5c',bg:['#463f86','#252050']},
  {n:'Lotus pond',roof:'#f0a6b4',rock:'#e2d3b3',rock2:'#cdbb94',tower:'#ecdfc4',tower2:'#dccaa6',accent:'#e8879e',accent2:'#9ccc5a',water:'#45b5aa',rim:'#f7f0e1',base:'#d6c29c',sand:'#efe5cf',dome:'#f0a6b4',win:'#8a7458',halo:'#ffd9cc',bg:['#6dd5c8','#3aa69b']}
 ];
-const BGS=[{n:'Match level',c:null},{n:'Midnight',c:'#0f1320'},{n:'Navy',c:'#1c2f6b'},{n:'Teal',c:'#1f6f6b'},{n:'Sand',c:'#e9dcc0'},{n:'Paper',c:'#f5f3ee'},{n:'Black',c:'#000000'}];
-const EL=[['rock','Rock spire'],['crystals','Loose rocks'],['tower','Main tower'],['side','Side towers'],['outer','Outer towers'],['buttress','Buttress'],['windows','Windows and doors'],['crenel','Battlements'],['dome','Domes'],['spire','Spires'],['lookout','Lookouts'],['flags','Flags'],['stairs','Stairs'],['arches','Arches'],['gate','Gates'],['bridge','Bridges'],['falls','Waterfalls'],['trees','Pine trees'],['cars','Cars on the ring road'],['fish','Fish in the pool'],['moon','Crescent moon'],['stars','Stars']];
+const BGS=[{n:'Match level',c:null},{n:'Midnight',c:'#0f1320'},{n:'Navy',c:'#1c2f6b'},{n:'Teal',c:'#1f6f6b'},{n:'Sand',c:'#e9dcc0'},{n:'Paper',c:'#f5f3ee'},{n:'Black',c:'#000000'},{n:'Blue skies',c:'#6cb4ea'}];
+const BLUE_BG=BGS.length-1;
+const EL=[['rock','Rock spire'],['crystals','Loose rocks'],['tower','Main tower'],['side','Side towers'],['outer','Outer towers'],['buttress','Buttress'],['windows','Windows and doors'],['crenel','Battlements'],['dome','Domes'],['spire','Spires'],['lookout','Lookouts'],['flags','Flags'],['stairs','Stairs'],['arches','Arches'],['gate','Gates'],['bridge','Bridges'],['falls','Waterfalls'],['trees','Pine trees'],['cars','Cars on the ring road'],['fish','Fish in the pool'],['moon','Sun and moon'],['weather','Weather'],['stars','Stars']];
 const on=Object.fromEntries(EL.map(e=>[e[0],true]));
 const $=s=>document.querySelector(s), stage=$('#stage'), PI=Math.PI;
 // saved settings and gallery entries used to store a theme by its place in this older list
 const OLD_PALS=['Orchard','Cream brick','Holly','Sage and terracotta','Meadow','Ember forest','Lagoon','Atoll','Dusk','Ember','Frost','Moss','Sakura','Desert','Midnight gold','Violet hour','Lotus pond','Mono'];
-const palIdx=n=>PALS.findIndex(p=>p.n===n), DEFAULT_PAL=palIdx('Lotus pond');
+const palIdx=n=>PALS.findIndex(p=>p.n===n), DEFAULT_PAL=palIdx('Violet hour');
 let palSel=DEFAULT_PAL;
 
 /* ---------- renderer ---------- */
@@ -742,7 +745,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(ps1?Ma
 addEventListener('resize',resize);
 
 /* ---------- background ---------- */
-let bgIdx=0,custom=null,glow=false;
+let bgIdx=BLUE_BG,custom=null,glow=false;
 const shade=(hex,f)=>{const c=new THREE.Color(hex);if(f<0)c.multiplyScalar(1+f);else c.lerp(new THREE.Color(1,1,1),f);return '#'+c.getHexString()};
 const lum=hex=>{const c=new THREE.Color(hex);return .2126*c.r+.7152*c.g+.0722*c.b};
 function applyBg(){
@@ -754,31 +757,116 @@ function applyBg(){
  drawSky(lum(mid)>.45);
 }
 let skyLight=false;
-/* Fixed moon layout (tuned by eye). Position and size are fractions of the screen; rotation is
-   the way the crescent points, in degrees; thickness is the cut-out circle's offset as a fraction of the radius. */
-const MOON={location:{x:.365,y:.31},rotation:-30,size:.17,shape:{thickness:.24,inner:.99},
-  look:{opacity:1,glow:.006,glowOpacity:.9,customColor:true,color:'#fffdf8'},
-  halo:{color:'#ff9a52',opacity:.95,blur:.16,shift:.32}};  // soft warm glow outside the crescent; a palette can set its own halo colour
+/* Day and night. The sun (a full disc with a white glow) starts high on the left and sets slowly; the sky warms,
+   then darkens, and a crescent moon rises on the right. Then the moon sets and the sun comes back up.
+   Positions and sizes are fractions of the screen. DAY.cycle is one whole day in seconds.
+   The sky tint, the night stars and the light text at night apply on the Blue skies background. */
+const DAY={cycle:300,start:0};
+const SUN={location:{x:.33,y:.3},size:.17,color:'#fffdf8',halo:{color:'#ffffff',opacity:.9,blur:.16},glow:{color:'#ffffff',opacity:.55,blur:.38}};
+const MOON={location:{x:.7,y:.24},rotation:-30,size:.11,shape:{thickness:.24,inner:.99},color:'#fffdf8',halo:{color:'#d9e6ff',opacity:.7,blur:.14}};
+let dayT=0,skyEls=null,dayGoal=null,isNight=false,dimNow=-1;
+const DN_ICON={sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'};
+/* the day/night button also switches to the Blue skies background, where the day and night sky colours show,
+   and runs the clock forward quickly to noon or midnight, so the sun sets or rises on the way */
+function toggleDayNight(){if(!isBlueSky()){bgIdx=BLUE_BG;custom=null;markBg();applyBg();save()}const p=(dayT/DAY.cycle+DAY.start)%1,goal=isNight?0:.5;let d=(goal-p+1)%1;if(d<.001)d=1;dayGoal=dayT+d*DAY.cycle}
+const isBlueSky=()=>!custom&&bgIdx===BLUE_BG;
 function drawSky(light){skyLight=light;
- const sky=$('#sky');if(!P||(!on.moon&&!on.stars)){sky.innerHTML='';return}
- const r2=mulberry(seed*7919+11),W=innerWidth,H=innerHeight,sc=light?P.win:'#ffffff';const mc=MOON.look.customColor?MOON.look.color:light?P.accent:'#fff4e2';
- let h=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><filter id="mg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${Math.round(Math.min(W,H)*MOON.look.glow)}"/></filter>`;
- h+=`<filter id="mh2" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="${(Math.min(W,H)*MOON.size*.38).toFixed(1)}"/></filter>`;
- h+=`<filter id="mh" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${(Math.min(W,H)*MOON.size*MOON.halo.blur).toFixed(1)}"/></filter>`;
- let R0=Math.min(W,H)*(.27+r2()*.1);const side=r2()<.5?-1:1;let cx=W/2+side*Math.min(W*.24,R0*1.1+r2()*W*.06);let cy=Math.max(R0*.9,H*(.24+r2()*.08));let t=-Math.PI/2+(r2()<.5?-1:1)*(.12+r2()*.22),off=R0*(.28+r2()*.18);
- const mx=Math.min(Math.max(cx,R0+24),W-R0-24),my=Math.max(cy,R0+90);cx=W>2.4*R0+48?mx:W/2;cy=my;
- // the random draws above stay so the stars keep the same layout per seed; the moon itself uses MOON
- R0=Math.min(W,H)*MOON.size;cx=W*MOON.location.x;cy=H*MOON.location.y;t=MOON.rotation*Math.PI/180;off=R0*MOON.shape.thickness;
- const inner=MOON.shape.inner,mo=MOON.look.opacity,go=MOON.look.glowOpacity;
- const dx=Math.cos(t)*off,dy=Math.sin(t)*off;
- h+=`<mask id="mm"><rect width="${W}" height="${H}" fill="#000"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="#fff"/><circle cx="${cx+dx}" cy="${cy+dy}" r="${R0*inner}" fill="#000"/></mask></defs>`;
- if(on.stars){for(let i=0;i<60;i++){const x=r2()*W,y=r2()*H*.8,z=r2()*1.6+.5,o=(.25+r2()*.65).toFixed(2);
-   h+=r2()<.2?`<path d="M${x} ${y-z*2.4}L${x+z*.7} ${y}L${x} ${y+z*2.4}L${x-z*.7} ${y}Z" fill="${sc}" opacity="${o}"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(z*.6).toFixed(2)}" fill="${sc}" opacity="${o}"/>`}}
- if(on.moon)h+=`<g filter="url(#mh)" opacity="${(MOON.halo.opacity*mo).toFixed(2)}"><g transform="translate(${(-dx*MOON.halo.shift).toFixed(1)} ${(-dy*MOON.halo.shift).toFixed(1)})"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${MOON.halo.color}" mask="url(#mm)"/></g></g><g filter="url(#mh2)" opacity="${(.8*mo).toFixed(2)}"><g transform="translate(${(-dx*.6).toFixed(1)} ${(-dy*.6).toFixed(1)})"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="#ff7a3a" mask="url(#mm)"/></g></g><g mask="url(#mm)" opacity="${mo}"><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}" filter="url(#mg)" opacity="${go}"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${mc}"/></g>`;
+ const sky=$('#sky');skyEls=null;const blue=isBlueSky();
+ if(!P||(!on.moon&&!on.stars&&!blue)){sky.innerHTML='';return}
+ const r2=mulberry(seed*7919+11),W=innerWidth,H=innerHeight,m=Math.min(W,H),sc=light&&!blue?P.win:'#ffffff';
+ for(let i=0;i<7;i++)r2(); // keeps each level's star layout as it was
+ const Rs=m*SUN.size,Rm=m*MOON.size,t=MOON.rotation*PI/180,off=Rm*MOON.shape.thickness,dx=Math.cos(t)*off,dy=Math.sin(t)*off;
+ let h=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>`+
+  `<linearGradient id="gN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1230"/><stop offset="1" stop-color="#2a3170"/></linearGradient>`+
+  `<linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a78c0" stop-opacity=".25"/><stop offset=".6" stop-color="#f2a3a6" stop-opacity=".6"/><stop offset="1" stop-color="#ffc48a" stop-opacity=".95"/></linearGradient>`+
+  `<linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8794"/><stop offset="1" stop-color="#a9b2bd"/></linearGradient>`+
+  `<filter id="sh" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="${(Rs*SUN.halo.blur).toFixed(1)}"/></filter>`+
+  `<filter id="sh2" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="${(Rs*SUN.glow.blur).toFixed(1)}"/></filter>`+
+  `<filter id="mh" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="${(Rm*MOON.halo.blur).toFixed(1)}"/></filter>`+
+  `<mask id="mm"><rect x="${-3*Rm}" y="${-3*Rm}" width="${6*Rm}" height="${6*Rm}" fill="#000"/><circle r="${Rm}" fill="#fff"/><circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="${Rm*MOON.shape.inner}" fill="#000"/></mask></defs>`;
+ if(blue)h+=`<rect id="skD" width="${W}" height="${H}" fill="url(#gD)" opacity="0"/><rect id="skN" width="${W}" height="${H}" fill="url(#gN)" opacity="0"/><rect id="skW" width="${W}" height="${H}" fill="url(#gW)" opacity="0"/>`;
+ if(on.stars){h+='<g id="stG">';for(let i=0;i<60;i++){const x=r2()*W,y=r2()*H*.8,z=r2()*1.6+.5,o=(.25+r2()*.65).toFixed(2);
+   h+=r2()<.2?`<path d="M${x} ${y-z*2.4}L${x+z*.7} ${y}L${x} ${y+z*2.4}L${x-z*.7} ${y}Z" fill="${sc}" opacity="${o}"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(z*.6).toFixed(2)}" fill="${sc}" opacity="${o}"/>`}h+='</g>'}
+ if(on.moon){
+  h+=`<g id="sunG"><circle r="${Rs}" fill="${SUN.glow.color}" opacity="${SUN.glow.opacity}" filter="url(#sh2)"/><circle r="${Rs}" fill="${SUN.halo.color}" opacity="${SUN.halo.opacity}" filter="url(#sh)"/><circle r="${Rs}" fill="${SUN.color}"/></g>`;
+  h+=`<g id="moonG"><g filter="url(#mh)" opacity="${MOON.halo.opacity}"><g transform="translate(${(-dx*.32).toFixed(1)} ${(-dy*.32).toFixed(1)})"><circle r="${Rm}" fill="${MOON.halo.color}" mask="url(#mm)"/></g></g><circle r="${Rm}" fill="${MOON.color}" mask="url(#mm)"/></g>`}
  sky.innerHTML=h+'</svg>';
+ const q=s=>sky.querySelector(s);
+ skyEls={W,H,blue,Rs,Rm,sun:q('#sunG'),moon:q('#moonG'),stars:q('#stG'),night:q('#skN'),dusk:q('#skD'),grey:q('#skW'),last:{}};
+ skyTick(0);
 }
+function skyTick(dt){
+ if(dayGoal!==null){const step=Math.max(dt,(dayGoal-dayT)*Math.min(1,dt*1.6),dt*DAY.cycle/40);if(dayT+step>=dayGoal){dayT=dayGoal;dayGoal=null}else dayT+=step}else dayT+=dt;
+ const S=skyEls;if(!S)return;const{W,H}=S;
+ const p=(dayT/DAY.cycle+DAY.start)%1,e=Math.cos(2*PI*p);      // 1 is noon, -1 is midnight
+ const se=Math.sign(e)*Math.pow(Math.abs(e),.55);               // lingers high in the sky, moves faster near the horizon
+ const set=(el,k,v)=>{if(el&&S.last[k]!==v){S.last[k]=v;el.setAttribute(k.split(':')[0],v)}};
+ const sd=(1-se)/2,md=(1+se)/2,sx=W*SUN.location.x,sy=H*SUN.location.y,mx=W*MOON.location.x,my=H*MOON.location.y;
+ set(S.sun,'transform:s',`translate(${(sx-sd*W*.12).toFixed(1)} ${(sy+sd*(H+S.Rs*2.6-sy)).toFixed(1)})`);
+ set(S.moon,'transform:m',`translate(${(mx+md*W*.1).toFixed(1)} ${(my+md*(H+S.Rm*2.6-my)).toFixed(1)})`);
+ let n=Math.min(1,Math.max(0,(.15-e)/.5));n=n*n*(3-2*n);
+ const w=Math.max(0,1-Math.abs(e)/.45);
+ set(S.night,'opacity:n',(n*.94).toFixed(3));set(S.dusk,'opacity:d',(w*(1-n*.5)).toFixed(3));
+ const ws=wxShade();
+ set(S.grey,'opacity:g',(ws.grey*(1-n*.6)).toFixed(3));
+ set(S.sun,'opacity:so',(1-.75*Math.min(1,ws.grey*1.4)).toFixed(3));set(S.moon,'opacity:mo',(1-.75*Math.min(1,ws.grey*1.4)).toFixed(3));
+ set(S.stars,'opacity:st',S.blue?(n*(1-Math.min(1,ws.grey*1.6))).toFixed(3):'1');
+ if(S.blue){const ink=n>.5?'light':'dark';if(document.documentElement.dataset.ink!==ink)document.documentElement.dataset.ink=ink}
+ /* the island stays lit at night; only the weather darkens it, and a lightning flash lights it up */
+ const bri=S.blue?1-ws.dim:1,sat=S.blue?1-ws.grey*.3:1,dim=1-bri;if(Math.abs(dim-dimNow)>.004||(Math.abs(dim)<.004&&dimNow!==0)){dimNow=Math.abs(dim)<.004?0:dim;renderer.domElement.style.filter=dimNow?`brightness(${bri.toFixed(3)}) saturate(${Math.max(.4,sat).toFixed(3)})`:''}
+ const night=n>.5;if(night!==isNight){isNight=night;const b=$('#dn');if(b){b.setAttribute('aria-pressed',night);b.innerHTML=night?DN_ICON.moon:DN_ICON.sun;const l=night?'Switch to day':'Switch to night';b.setAttribute('aria-label',l);b.title=l+' (D)'}}
+}
+$('#dn').onclick=toggleDayNight;
+/* ---------- weather ----------
+   Clear skies most of the time; now and then rain, a storm, snowfall or fog rolls in, stays a while and clears.
+   Times are in seconds. The grey sky and the darker island apply on the Blue skies background. */
+const WX={clear:[40,90],spell:[25,55],fade:6,max:420,
+  kinds:{rain:{grey:.45,dim:.12,w:3},storm:{grey:.65,dim:.24,w:1.5},snow:{grey:.25,dim:.05,w:3},fog:{grey:.2,dim:.06,w:2}}};
+const wxCv=document.createElement('canvas');wxCv.id='wx';wxCv.style.cssText='pointer-events:none;z-index:1';
+document.body.insertBefore(wxCv,renderer.domElement.nextSibling);
+const wxC=wxCv.getContext('2d');
+let wx={kind:null,amt:0,target:0,t:20+Math.random()*25,flash:0,boltT:5,drops:[],drawn:false};
+const rr=(a,b)=>a+Math.random()*(b-a);
+function wxPick(){const K=WX.kinds,ks=Object.keys(K);let r=Math.random()*ks.reduce((s,k)=>s+K[k].w,0);for(const k of ks)if((r-=K[k].w)<0)return k;return ks[0]}
+function wxDrop(d,top){const W=innerWidth,H=innerHeight,snow=wx.kind==='snow';
+ d.x=rr(-.1*W,1.1*W);d.y=top?rr(-60,-10):rr(-60,H);d.z=rr(.5,1);
+ d.v=snow?rr(35,80)*d.z:rr(700,1000)*d.z;d.l=rr(12,22)*d.z;d.r=rr(1,2.8)*d.z;d.ph=rr(0,6.3);return d}
+function weatherTick(dt){
+ const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+ if(!on.weather)wx.target=0;
+ else if((wx.t-=dt)<=0){
+  if(wx.target>0){wx.target=0;wx.t=rr(...WX.clear)}
+  else{if(wx.amt>0){wx.t=1}else{wx.kind=wxPick();wx.target=1;wx.t=rr(...WX.spell);wx.drops=[];wx.boltT=rr(3,7)}}}
+ wx.amt+=Math.sign(wx.target-wx.amt)*Math.min(Math.abs(wx.target-wx.amt),dt/WX.fade);
+ const a=wx.amt,k=wx.kind;
+ if(k==='storm'&&a>.5&&(wx.boltT-=dt)<=0){wx.flash=1;wx.boltT=rr(4,10)}
+ wx.flash=Math.max(0,wx.flash-dt*2.2);
+ if(a<=0&&wx.flash<=0){if(wx.drawn){wxC.clearRect(0,0,wxCv.width,wxCv.height);wx.drawn=false}return}
+ if(wxCv.width!==Math.round(W*dpr)||wxCv.height!==Math.round(H*dpr)){wxCv.width=Math.round(W*dpr);wxCv.height=Math.round(H*dpr)}
+ wxC.setTransform(dpr,0,0,dpr,0,0);wxC.clearRect(0,0,W,H);wx.drawn=true;
+ const wind=k==='storm'?.32:k==='rain'?.14:0;
+ if(k==='fog'){
+  const t=performance.now()/1000;
+  wxC.fillStyle=`rgba(236,241,247,${(.22*a).toFixed(3)})`;wxC.fillRect(0,0,W,H);
+  for(let i=0;i<4;i++){const cx=((t*(10+i*5)+i*W*.37)%(W*1.6))-W*.3,cy=H*(.5+i*.12),rx=W*.55,ry=H*.16;
+   const g=wxC.createRadialGradient(cx,cy,0,cx,cy,rx);g.addColorStop(0,`rgba(240,244,250,${(.62*a).toFixed(3)})`);g.addColorStop(1,'rgba(240,244,250,0)');
+   wxC.save();wxC.translate(cx,cy);wxC.scale(1,ry/rx);wxC.translate(-cx,-cy);wxC.fillStyle=g;wxC.fillRect(cx-rx,cy-rx,rx*2,rx*2);wxC.restore()}
+ }else if(k){
+  const n=Math.round(WX.max*a*(k==='storm'?1:k==='snow'?.6:.7));
+  while(wx.drops.length<n)wx.drops.push(wxDrop({},false));
+  if(k==='snow'){wxC.fillStyle='rgba(255,255,255,.9)';wxC.beginPath();
+   for(let i=0;i<n;i++){const d=wx.drops[i];d.y+=d.v*dt;d.ph+=dt*1.3;d.x+=Math.sin(d.ph)*12*dt;if(d.y>H+10)wxDrop(d,true);wxC.moveTo(d.x+d.r,d.y);wxC.arc(d.x,d.y,d.r,0,6.283)}
+   wxC.fill()}
+  else{wxC.strokeStyle=`rgba(205,218,236,${(.55*Math.min(1,a*1.5)).toFixed(3)})`;wxC.lineWidth=1.2;wxC.lineCap='round';wxC.beginPath();
+   for(let i=0;i<n;i++){const d=wx.drops[i];d.y+=d.v*dt;d.x+=d.v*wind*dt;if(d.y>H+30)wxDrop(d,true);wxC.moveTo(d.x,d.y);wxC.lineTo(d.x-d.l*wind,d.y-d.l)}
+   wxC.stroke()}
+ }
+ if(wx.flash>0){const f=wx.flash>.7?1:wx.flash/.7;wxC.fillStyle=`rgba(235,240,255,${(.55*f).toFixed(3)})`;wxC.fillRect(0,0,W,H)}
+}
+/* how grey the sky is and how much the island darkens, for the sky code */
+function wxShade(){const K=WX.kinds[wx.kind];return K?{grey:K.grey*wx.amt,dim:K.dim*wx.amt+wx.flash*-.25}:{grey:0,dim:0}}
 const bgs=$('#bgs');
-BGS.forEach((b,i)=>bgs.insertAdjacentHTML('beforeend',`<button class="sw" type="button" data-i="${i}" aria-pressed="${i===0}" title="${b.n}" aria-label="${b.n} background"><i style="background:${b.c||'conic-gradient(#2a5862,#a5e0d8,#e6b496,#4f4e99,#2a5862)'}"></i></button>`));
+BGS.forEach((b,i)=>bgs.insertAdjacentHTML('beforeend',`<button class="sw" type="button" data-i="${i}" aria-pressed="${i===bgIdx}" title="${b.n}" aria-label="${b.n} background"><i style="background:${b.c||'conic-gradient(#2a5862,#a5e0d8,#e6b496,#4f4e99,#2a5862)'}"></i></button>`));
 bgs.insertAdjacentHTML('beforeend',`<label class="pick" title="Custom colour"><span></span><input type="color" id="cc" value="#2b2440" aria-label="Custom background colour"></label>`);
 const markBg=()=>bgs.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',!custom&&+s.dataset.i===bgIdx));
 bgs.addEventListener('click',e=>{const s=e.target.closest('.sw');if(!s)return;bgIdx=+s.dataset.i;custom=null;markBg();applyBg();save()});
@@ -978,14 +1066,14 @@ function rebuildKeep(){const keep={snow:Float32Array.from(snow),st:stones.map(o=
 palsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;palSel=+b.dataset.i;renderPals();rebuildKeep();save()});
 $('#seedf').addEventListener('submit',e=>{e.preventDefault();const raw=$('#seedv').value,v=Math.floor(Math.abs(+raw));if(raw!==''&&Number.isFinite(v)){newLevel(Math.min(v,999999999));$('#seedv').blur()}else flash('Type a whole number for the seed')});
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;const q=e.key.toLowerCase();
- if(e.code==='Space'||q==='n'){e.preventDefault();newLevel()}if(q==='r')build(seed);if(q==='p')$('#ps1').click();if(q==='m')$('#snd').click();
+ if(e.code==='Space'||q==='n'){e.preventDefault();newLevel()}if(q==='r')build(seed);if(q==='p')$('#ps1').click();if(q==='m')$('#snd').click();if(q==='d')toggleDayNight();
  if(q==='q'||e.key==='ArrowLeft')azT+=PI/4;if(q==='e'||e.key==='ArrowRight')azT-=PI/4;
  if(q==='b'){bgIdx=(bgIdx+1)%BGS.length;custom=null;markBg();applyBg();save()}});
 
 /* elements panel */
 const elg=$('#elg'),elp=$('#elp'),elb=$('#elb');
 function renderEl(){elg.innerHTML=EL.map(([q,l])=>`<label><input type="checkbox" data-k="${q}" ${on[q]?'checked':''}>${l}</label>`).join('')}
-elg.addEventListener('change',e=>{const q=e.target.dataset.k;if(!q)return;on[q]=e.target.checked;save();if(q==='moon'||q==='stars')drawSky(skyLight);else build(seed)});
+elg.addEventListener('change',e=>{const q=e.target.dataset.k;if(!q)return;on[q]=e.target.checked;save();if(q==='moon'||q==='stars')drawSky(skyLight);else if(q==='weather'){}else build(seed)});
 const setAll=v=>{EL.forEach(e=>on[e[0]]=v);renderEl();save();build(seed)};
 $('#elall').onclick=()=>setAll(true);$('#elnone').onclick=()=>setAll(false);
 const dockEl=$('#dock'),cog=$('#cog');
@@ -1042,8 +1130,8 @@ galb.onclick=e=>{e.stopPropagation();openGal(galEl.hidden)};$('#galclose').oncli
 let clearArm=0;$('#galclear').onclick=()=>{const b=$('#galclear');if(Date.now()-clearArm<3000){try{localStorage.removeItem(GKEY)}catch(_){}renderGal();b.textContent='Clear';clearArm=0}else{clearArm=Date.now();b.textContent='Tap again to clear';setTimeout(()=>{b.textContent='Clear'},3000)}};
 $('#gg').addEventListener('click',e=>{const b=e.target.closest('.gc');if(!b)return;const it=b.dataset.i==='demo'?DEMO:loadGal()[+b.dataset.i];if(!it)return;
  {const i=palIdx(it.name);if(i>=0){palSel=i;renderPals();save()}}openGal(false);newLevel(Number(it.seed)|0);visitThawed()});
-function save(){try{localStorage.setItem('pillarThaw',JSON.stringify({bgIdx,custom,glow,pal:PALS[palSel]?.n,on,muted,ps1}))}catch(_){}}
-try{const s=JSON.parse(localStorage.getItem('pillarThaw')||'null');if(s){bgIdx=s.bgIdx||0;custom=s.custom||null;glow=false;{const n=typeof s.pal==='string'?s.pal:OLD_PALS[+s.pal],i=palIdx(n);palSel=i>=0?i:DEFAULT_PAL}if(custom)$('#cc').value=custom;
+function save(){try{localStorage.setItem('pillarThaw',JSON.stringify({v:2,bgIdx,custom,glow,pal:PALS[palSel]?.n,on,muted,ps1}))}catch(_){}}
+try{const s=JSON.parse(localStorage.getItem('pillarThaw')||'null');if(s){bgIdx=s.v>=2?(s.bgIdx??BLUE_BG):(s.bgIdx||BLUE_BG);custom=s.custom||null;glow=false;{const n=typeof s.pal==='string'?s.pal:OLD_PALS[+s.pal],i=palIdx(n);palSel=i>=0?i:DEFAULT_PAL}if(custom)$('#cc').value=custom;
  if(s.on)for(const q in s.on)if(q in on)on[q]=!!s.on[q];muted=!!s.muted;ps1=!!s.ps1;$('#ps1').setAttribute('aria-pressed',ps1);$('#grad').setAttribute('aria-pressed',glow);markBg()}}catch(_){}
 setMute(muted);renderEl();renderPals();
 
@@ -1062,6 +1150,7 @@ let last=performance.now(),acc=0;
 function frame(t){
  requestAnimationFrame(frame);
  const dt=Math.min(.05,(t-last)/1000);last=t;
+ weatherTick(dt);skyTick(dt);
  if(Math.abs(azT-az)>.0005){az+=(azT-az)*Math.min(1,dt*7);placeCam()}
  let hit=null;if(ptr.in&&!fin)hit=hitAt(ptr.x,ptr.y);
  if(hit){const{x,z}=hit.point,found=stones.filter(o=>o.found).length,Rw=1.5*(1+.15*found)*(powerCount>=2?1.35:1),rate=.3*heat*(powerCount>=1?1.4:1),got=melt(x,z,Rw,rate,dt);
