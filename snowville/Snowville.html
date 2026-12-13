@@ -160,6 +160,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <div class="elh"><b>Elements</b><span><button class="chip" id="eldone" type="button">Done</button> <button class="chip" id="elall" type="button">All</button> <button class="chip" id="elnone" type="button">None</button></span></div>
   <div class="elg" id="elg"></div>
 </div>
+<style>
+#thawExtras{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:3}
+#warmBurst{width:72px;height:72px;min-height:72px;border-radius:50%;padding:0;position:relative;display:grid;place-content:center;justify-items:center;gap:2px;color:var(--ink);background:var(--btn);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);overflow:hidden;isolation:isolate;box-shadow:none}
+#warmBurst svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round}#warmBurst span{font-size:11px;font-variant-numeric:tabular-nums}#warmBurst:disabled{cursor:default}#warmBurst:not(:disabled){box-shadow:0 0 12px #ffb34755;cursor:pointer;color:var(--sun)}#warmBurst .chargeRing{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);transform:rotate(-90deg);stroke-width:2.5;pointer-events:none}#burstArc{stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .25s}
+</style>
+<div id="thawExtras"><button id="warmBurst" type="button" disabled aria-label="Sunburst, 0% charged"><svg class="chargeRing" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="burstGold"><stop stop-color="#ffd36b"/><stop offset="1" stop-color="#ffb347"/></linearGradient></defs><circle cx="32" cy="32" r="29" style="stroke:var(--line)"/><circle id="burstArc" cx="32" cy="32" r="29" pathLength="100" style="stroke:url(#burstGold)"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg><span id="burstPct">0%</span></button></div>
 <div id="dot"></div>
 <div id="flash" role="status"></div>
 <div class="hint" id="hint">Point at the snow to melt it · tap cars, trees and water · drag the sky to turn</div>
@@ -191,6 +197,21 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <div id="visit" hidden><span id="vtxt">Visiting an unfrozen level</span><button id="vplay" type="button">Re-Freeze</button></div>
 <div id="win" role="status" hidden><img id="wimg" alt="" hidden><div class="txt"><h2>Done!</h2><p id="wmsg">Revisit levels from gallery</p></div><div class="row"><button id="again" type="button">Re-Freeze</button><button id="next" type="button">Next level</button></div></div>
 
+<style>
+/* Shared frosted notification surface; preserve each shade's layout and animation. */
+#flash,#win,#visit,#thawGoals {
+ background:rgba(18,24,30,.52);
+ -webkit-backdrop-filter:blur(20px) saturate(1.25);
+ backdrop-filter:blur(20px) saturate(1.25);
+ border-color:rgba(255,255,255,.24);
+ box-shadow:0 -8px 30px rgba(0,0,0,.16);
+}
+#thawGoals{border:1px solid rgba(255,255,255,.24)}
+#flash .ft small,#flash .fc,#win p{color:rgba(255,255,255,.86)}
+@supports not ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))){
+ #flash,#win,#visit,#thawGoals{background:rgba(18,24,30,.84)}
+}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -368,7 +389,18 @@ function roof(cx,cz,w,y,col,type){
   if(!mute){const g=new THREE.BoxGeometry(.6,.34,.04,10,2,1).translate(.3,0,0);own.push(g);const m=mesh(g,P.rim,cx+.02,h+1.07,cz,1,1,1,0,false);
    grow(cx+.32,cz,.32,h+.9,h+1.24);flags.push({g,m,base:Float32Array.from(g.attributes.position.array),x:cx,z:cz,ph:Math.random()*6,amp:0})}})
 }
-function tower(cx,cz,w,y0,y1,col,type,hm){box(cx,y0,cz,w,y1-y0,w,col);windows(cx,cz,w,y0,y1,hm);roof(cx,cz,w,y1,col,type)}
+function tower(cx,cz,w,y0,y1,col,type,hm){box(cx,y0,cz,w,y1-y0,w,col);windows(cx,cz,w,y0,y1,hm);roof(cx,cz,w,y1,col,type);
+ if(mute)return;
+ // Independent random stream: architectural ornaments do not shift the level layout.
+ const q=mulberry((cx*73856093 ^ cz*19349663 ^ y1*83492791 ^ modelSeed)|0), style=Math.floor(q()*5);
+ const h=y1-y0, trim=P.accent2;
+ for(const f of [.28,.68,.94])box(cx,y0+h*f,cz,w+.12,.13,w+.12,P.tower2);
+ if(style===0){for(const dx of [-1,1])for(const dz of [-1,1])box(cx+dx*(w/2-.09),y0+h*.18,cz+dz*(w/2-.09),.19,h*.72,.19,trim);}
+ if(style===1){for(const f of [.35,.72]){box(cx,y0+h*f,cz,w+.44,.18,w+.44,P.roof);for(const dx of [-1,1])for(const dz of [-1,1])box(cx+dx*w*.49,y0+h*f-.34,cz+dz*w*.49,.19,.34,.19,P.tower2);}}
+ if(style===2){for(const dx of [-1,1])for(const dz of [-1,1]){box(cx+dx*w*.47,y1-.6,cz+dz*w*.47,.25,.6,.25,trim);}}
+ if(style===3){for(const side of [-1,1]){box(cx+side*(w/2+.03),y0+h*.82,cz,.08,.62,w*.56,trim);box(cx,y0+h*.82,cz+side*(w/2+.03),w*.56,.62,.08,trim);}}
+ if(style===4){for(const f of [.23,.48,.73]){box(cx,y0+h*f,cz,w+.22,.09,w+.22,P.roof);}}
+}
 
 const WATER_SPEED=.45;   // how fast the water in falls and channels runs (1 = the original speed)
 /* waterfalls: a falling sheet with scrolling streaks. They stay still while frozen and start to flow
@@ -516,9 +548,13 @@ function car(c,kind){const g=new THREE.Group(),gl='#1b2730';let L=2.1,W=.95;
  if(kind==='hatch'){L=1.75;part(g,bx(L,.42,W),c,0,.42,0);part(g,taper(bx(1.05,.42,.86),.8),gl,-.25,.84,0);part(g,bx(.84,.06,.68),c,-.25,1.06,0)}
  if(kind==='suv'){L=2.25;W=1;part(g,bx(L,.56,W),c,0,.5,0);part(g,taper(bx(1.6,.46,.92),.9),gl,-.25,1.01,0);part(g,bx(1.44,.06,.84),c,-.25,1.25,0)}
  if(kind==='pickup'){L=2.5;part(g,bx(.85,.42,W),c,.82,.46,0);part(g,bx(.75,.9,W),c,.02,.64,0);part(g,bx(.77,.3,.97),gl,.02,.88,0);part(g,bx(1.15,.26,W),c,-.92,.32,0);part(g,bx(1.15,.3,.06),c,-.92,.62,.45);part(g,bx(1.15,.3,.06),c,-.92,.62,-.45)}
+ if(kind==='bus'){L=3.1;W=1.08;part(g,bx(L,.9,W),c,0,.69,0);part(g,bx(L,.15,W),'#f4e8d0',0,1.21,0);for(const side of [-1,1])for(let i=0;i<5;i++)part(g,bx(.43,.35,.035),gl,-1.15+i*.54,.96,side*W/2);part(g,bx(.04,.4,.86),gl,L/2,.95,0);}
+ if(kind==='delivery'){L=2.5;W=1.05;part(g,bx(L,.35,W),c,0,.43,0);part(g,bx(1.45,1.05,W),'#f4e8d0',-.45,.95,0);part(g,bx(.8,.78,W),c,.72,.77,0);part(g,bx(.04,.33,.8),gl,1.14,.99,0);for(const side of [-1,1])part(g,bx(.85,.16,.035),c,-.45,1,side*W/2);}
  if(kind==='van'){L=2.9;W=1.15;part(g,bx(L,.7,W),c,0,.6,0);part(g,bx(L,.55,W),'#efe6cf',0,1.22,0);part(g,bx(L*.9,.32,W+.02),gl,-.05,1.2,0)}
  const wx=L*.32;for(const sx of[-1,1])for(const sz of[-1,1])part(g,G.wheel,'#141414',sx*wx,.21,sz*W/2);
  for(const sz of[-1,1]){part(g,bx(.04,.1,.16),'#fff2c4',L/2,.5,sz*W*.32,{e:'#a08850'});part(g,bx(.04,.1,.16),'#a8231d',-L/2,.5,sz*W*.32)}
+ for(const sx of [-1,1])part(g,bx(.12,.13,W*.92),'#b9bdc2',sx*(L/2+.04),.33,0);
+ for(const sx of [-1,1])for(const sz of [-1,1]){const hub=part(g,G.wheel,'#b9bdc2',sx*wx,.21,sz*(W/2+.1));hub.scale.set(.48,.48,.18);}
  g.userData.kind='car';g.userData.len=L;return g}
 
 /* ---------- level ---------- */
@@ -533,8 +569,9 @@ function koi(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const [c1,
  const fin=new THREE.BoxGeometry(.12,.02,.34);own.push(fin);part(b,fin,c2,.02,-.01,0);
  g.userData.kind='fish';g.userData.noShell=true;g.traverse(o=>{o.userData.noShell=true;o.castShadow=false});return{g,b,tail:t}}
 const CAR_COLS=['#c9cbcf','#8b2f2f','#3b5b8c','#3f6b45','#e0b33a','#d0703c','#2f8f7a','#efe6cf'];
+let modelSeed=0;
 function build(seed){
- rnd=mulberry(seed);
+ modelSeed=seed; rnd=mulberry(seed);
  while(level.children.length)level.remove(level.children[0]);
  (own||[]).forEach(g=>g.dispose());own=[];boxes=[];foot=[];Rh=0;ymin=0;ymax=0;cars=[];trees=[];stones=[];anims=[];fish=[];
  chims=[];flags=[];walks=[];birds=[];perches=[];winGlow=null;fin=null;sT=-1;flock=null;sAge.fill(-1);hemi.intensity=sun.intensity=.62;
@@ -588,6 +625,7 @@ function build(seed){
  const wg=new THREE.CylinderGeometry(poolR,poolR,.4,seg);own.push(wg);water=mesh(wg,P.water,0,-.08,0,1,1,1,0,false);water.userData.noShell=true;water.userData.water=true;
  const sg=new THREE.CircleGeometry(poolR,seg*4).rotateX(-PI/2);own.push(sg);const sheet=new THREE.Mesh(sg,sheetMat);sheet.position.y=.16;sheet.userData.noShell=true;sheet.raycast=()=>{};level.add(sheet);
  grow(0,0,B+.1,-2.4,.6);
+ {const q=mulberry(seed^0x7a11),n=seg;for(let i=0;i<n;i++){const a=(i+.5)*PI*2/n,rad=B*Math.cos(PI/n)+.04;const x=Math.sin(a)*rad,z=Math.cos(a)*rad;const m=mesh(G.box,P.accent2,x,-.85,z,.42,.44,.10,a,false);m.userData.noShell=true;if(q()<.55){const m2=mesh(G.box,P.tower2,x,-2.05,z,.72,.18,.12,a,false);m2.userData.noShell=true;}}}
  const gA=chance(.65),bA=chance(.45),aA=chance(.6);
  /* waterfalls, from their own random stream so every seed keeps the rest of its level */
  falls=[];fallCells=new Set();
@@ -643,11 +681,11 @@ function build(seed){
  for(let q=cells.length-1;q>0;q--){const j=Math.floor(rnd()*(q+1));[cells[q],cells[j]]=[cells[j],cells[q]]}
  const nT=RI(4,9),used=new Set();
  cells.slice(0,nT).forEach(c=>{const s=R(.3,.48),ry=R(0,6.28);used.add(k(c.i,c.j));
-  sec(on.trees&&!inOuter(c.i,c.j)&&!fallCells.has(k(c.i,c.j)),()=>{const t=pine();t.position.set(c.i,c.h,c.j);t.rotation.y=ry;t.scale.setScalar(s);level.add(t);trees.push({g:t,woke:false});grow(c.i,c.j,1,c.h,c.h+2.6*s)})});
+  sec(on.trees&&!inOuter(c.i,c.j)&&!fallCells.has(k(c.i,c.j)),()=>{const t=pine();const variant=mulberry((modelSeed^c.i*73856093^c.j*19349663)|0)();t.position.set(c.i,c.h,c.j);t.rotation.y=ry;t.scale.set(s*(variant<.33?.72:variant>.66?1.15:1),s*(variant<.33?1.25:variant>.66?.85:1),s*(variant<.33?.72:variant>.66?1.15:1));level.add(t);trees.push({g:t,woke:false});grow(c.i,c.j,1,c.h,c.h+2.6*s)})});
 
  /* cars parked around the ring road; they drive off once unfrozen */
  const nC=RI(2,4),th0=R(0,6.28);
- for(let q=0;q<nC;q++){const th=th0+q*(PI*2/nC)+R(-.3,.3),c=pick(CAR_COLS),kd=pick(['sedan','hatch','suv','pickup','van']),sp=R(.35,.6);
+ for(let q=0;q<nC;q++){const th=th0+q*(PI*2/nC)+R(-.3,.3),c=pick(CAR_COLS),kd=pick(['sedan','hatch','suv','pickup','van','bus','delivery']),sp=R(.35,.6);
   sec(on.cars,()=>{const g=car(c,kd);g.scale.setScalar(.5);level.add(g);cars.push({g,th,R:roadR,sp,v:0,moving:false});placeCar(cars[cars.length-1])})}
 
  /* koi in the pool, between the rock and the road; own random stream so the rest of the level is unchanged */
@@ -681,7 +719,7 @@ function build(seed){
 
  resetSnow(B+.4,mulberry(seed^0x5eed));
  hemi.groundColor.set(P.base);sun.target.position.set(0,(ymin+ymax)/2,0);
- won=false;heat=1;powerCount=0;dawnAge=-1;startT=performance.now();$('#win').hidden=true;$('#visit').hidden=true;stonesUI();fitCam();applyBg();
+ won=false;heat=1;powerCount=0;dawnAge=-1;extraReset(seed);startT=performance.now();$('#win').hidden=true;$('#visit').hidden=true;stonesUI();fitCam();applyBg();
 }
 function placeCar(c){c.g.position.set(Math.sin(c.th)*c.R,.42,Math.cos(c.th)*c.R);c.g.rotation.y=c.th}
 
@@ -750,7 +788,7 @@ function audioInit(){
  if(AC){if(AC.state==='suspended')AC.resume();return}
  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
  master=AC.createGain();master.gain.value=muted?0:.7;master.connect(AC.destination);
- fxBus=AC.createGain();fxBus.gain.value=.45;const dl=AC.createDelay(1);dl.delayTime.value=.27;const fb=AC.createGain();fb.gain.value=.36;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;
+ fxBus=AC.createGain();fxBus.gain.value=.50;const dl=AC.createDelay(1);dl.delayTime.value=.27;const fb=AC.createGain();fb.gain.value=.40;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;
  fxBus.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(master);
  const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;
  /* water bed: two filtered noise layers that swell as the pool thaws */
@@ -766,16 +804,31 @@ function tone(fr,t0,dur,vol,type='sine',f2,att=.012,bus=true){if(!AC||muted)retu
 function noise(t0,dur,type,f,q,vol,f2){if(!AC||muted)return;const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime+t0;
  s.buffer=noiseBuf;s.playbackRate.value=.8+Math.random()*.4;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl).connect(g).connect(master);s.start(t);s.stop(t+dur+.05)}
-/* slow melody over C, Am, F, G that only moves while snow is melting */
-const MEL=[392,440,523.25,587.33,659.25,783.99,880,1046.5],CH=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
-const BEAT=.82,pc=f=>((Math.log2(f)%1)+1)%1;let beat=0,nextBeat=0,mi=3;
-function melodyTick(){if(!AC||muted)return;const now=AC.currentTime;if(nextBeat<now-.4)nextBeat=now+.05;if(now<nextBeat-.03)return;
- const t0=Math.max(0,nextBeat-now),pos=beat%4,ch=CH[Math.floor(beat/4)%4];
- if(pos===0){tone(ch[0]/2,t0,3.4,.026,'sine',0,.35);tone(ch[2]/2,t0+.05,3.2,.014,'sine',0,.45)}
- if(pos===0||Math.random()<.55){mi=Math.max(0,Math.min(MEL.length-1,mi+[-2,-1,-1,0,1,1,2][Math.random()*7|0]));
-  if(pos===0){const tones=ch.map(pc);let best=mi,bd=9;MEL.forEach((f,i)=>{if(tones.some(q=>Math.abs(q-pc(f))<.01)&&Math.abs(i-mi)<bd){bd=Math.abs(i-mi);best=i}});mi=best}
-  tone(MEL[mi],t0,1.9,.038,'sine',0,.05);tone(MEL[mi]*2,t0,.7,.005,'sine',0,.03)}
- beat++;nextBeat+=BEAT}
+/* Pentatonic thaw ensemble: felt piano, celesta and bowed glass. */
+const thawPhrases=[
+ [[48,55,60],[72,null,74,76,null,79,76,null]],
+ [[45,52,60],[69,null,72,76,null,74,72,null]],
+ [[53,60,65],[76,null,79,81,null,79,76,null]],
+ [[55,62,67],[74,null,72,69,null,72,74,null]]
+];
+let thawStep=0,thawNext=0,thawLast=-100,thawEnergy=0;
+const thawHz=n=>440*Math.pow(2,(n-69)/12);
+function thawPiano(n,d,v){const f=thawHz(n);tone(f,d,3.1,v,'sine',0,.024);tone(f*2.001,d,1.1,v*.20,'sine',0,.012);tone(f*3.004,d,.42,v*.055,'sine',0,.008)}
+function thawCelesta(n,d,v){const f=thawHz(n);tone(f,d,1.8,v,'sine',0,.009);tone(f*2.01,d,.8,v*.27,'sine',0,.005);tone(f*3.98,d,.32,v*.10,'sine',0,.004);tone(f*5.43,d,.19,v*.035,'sine',0,.004)}
+function thawGlass(n,d,v){const f=thawHz(n);tone(f,d,3.8,v*.65,'sine',0,.42);tone(f*1.0018,d,3.6,v*.35,'sine',0,.48);tone(f*2,d,2.4,v*.10,'sine',0,.35)}
+function melodyTick(amount,dt){
+ if(!AC||muted||AC.state!=='running'||dt<=0)return;
+ const now=AC.currentTime;
+ if(now-thawLast>2.5){thawNext=now;thawEnergy=0}
+ thawLast=now;thawEnergy+=amount;
+ if(now<thawNext||thawEnergy<.08)return;
+ const pos=thawStep%8, phrase=thawPhrases[Math.floor(thawStep/8)%thawPhrases.length];
+ const strength=Math.min(1,thawEnergy/4),v=.019+strength*.012;
+ if(pos===0){thawPiano(phrase[0][0],0,.024);thawPiano(phrase[0][1],.14,.014);thawGlass(phrase[0][2]+12,.08,.014)}
+ if(pos===4){thawPiano(phrase[0][2],0,.014);thawGlass(phrase[0][1]+12,.12,.011)}
+ const note=phrase[1][pos];if(note!==null){thawCelesta(note,.025,v);if(strength>.7&&pos===2)thawCelesta(note+12,.17,.006)}
+ thawStep++;thawEnergy=0;thawNext=now+(pos%2===0?.76:.58);
+}
 const bell=(f,t0,v)=>{tone(f,t0,2.2,v,'sine',0,.004);tone(f*2.76,t0,1.1,v*.35,'sine',0,.003);tone(f*5.4,t0,.5,v*.15,'sine',0,.002)};
 const chime=n=>n.forEach((f,i)=>tone(f,i*.11,1.1,.06,'sine',0,.015));
 function pianoCue(note,delay=0,vol=.035){if(!AC||muted)return;const f=440*Math.pow(2,(note-69)/12);pianoTone(f,delay,vol)}
@@ -900,13 +953,13 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(3,Math.max(.6,z
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* revisit a gallery level already unfrozen: no snow, cars driving, stones glowing */
-function visitThawed(){snow.fill(0);pushTex();dirty=false;won=true;sT=99;springAt(99);for(const b of birds){b.g.visible=false;b.state=2}
+function visitThawed(){$('#thawExtras').hidden=true;snow.fill(0);pushTex();dirty=false;won=true;sT=99;springAt(99);for(const b of birds){b.g.visible=false;b.state=2}
  for(const tr of trees)tr.woke=true;for(const c of cars){c.moving=true;c.v=c.sp}
  for(const o of stones){o.shown=true;o.m.material=mat('#ffd36a','#ff9a1f')}
  $('#pct').textContent='100%';$('#fill').style.width='100%';$('#hint').style.opacity=0;
  $('#vtxt').textContent=`Visiting level ${seed}, unfrozen`;$('#visit').hidden=false}
 $('#vplay').onclick=()=>build(seed);
-function newLevel(s){seed=s??Math.floor(Math.random()*1e6);$('#seedv').value=seed;try{history.replaceState(null,'','#s'+seed)}catch(_){}build(seed)}
+function newLevel(s){thawStep=0;thawNext=0;thawLast=-100;thawEnergy=0;seed=s??Math.floor(Math.random()*1e6);$('#seedv').value=seed;try{history.replaceState(null,'','#s'+seed)}catch(_){}build(seed)}
 $('#gen').onclick=()=>newLevel();$('#next').onclick=()=>newLevel();
 $('#again').onclick=()=>build(seed);
 const palsEl=$('#pals');
@@ -954,7 +1007,7 @@ const fmtWhen=t=>{try{return new Date(t).toLocaleString([],{dateStyle:'medium',t
    the camera stays put, and the photo and the win card come once the flock has gone */
 const easeBack=u=>{u=Math.min(1,Math.max(0,u));return 1+2.70158*Math.pow(u-1,3)+1.70158*Math.pow(u-1,2)};
 const FIN_LEN=9;
-function startFinale(){fin={t:0,az0:az,birds:false,bells:false};sT=0;flashT=0;$('#flash').classList.remove('on');ring.visible=false;$('#hint').style.opacity=0;
+function startFinale(){$('#thawExtras').hidden=true;fin={t:0,az0:az,birds:false,bells:false};sT=0;flashT=0;$('#flash').classList.remove('on');ring.visible=false;$('#hint').style.opacity=0;
  for(const tr of trees)for(const b of tr.g.userData.blooms||[])b.userData.d=.3+Math.random()*1.6}
 function springAt(T){
  if(winGlow){const c=new THREE.Color(),m=winGlow.m;winGlow.d.forEach((d,i)=>{const k=Math.min(1,Math.max(0,(T-.8-d)/.5));
@@ -967,7 +1020,7 @@ function thawed(){
  const list=loadGal();list.unshift({seed,pal:pi,name:P.n,t:Date.now(),secs:Math.round(secs),img,px:ps1});
  const ok=storeGal(list.slice(0,30));
  $('#wimg').src=img;$('#wimg').hidden=false;$('#wimg').classList.toggle('px',ps1);
- $('#wmsg').textContent=ok?'Revisit levels from gallery':`Level ${seed} unfrozen in ${fmtDur(secs)}.`;$('#win').hidden=false;
+ $('#wmsg').textContent='Revisit levels from gallery';$('#win').hidden=false;
 }
 function renderGal(){const list=loadGal(),gg=$('#gg');$('#galclear').hidden=!list.length;
  const demo=`<button class="gc" type="button" data-i="demo" aria-label="Visit the example level"><img src="${DEMO.img}" alt="Example of an unfrozen level"><div>${esc(fmtWhen(DEMO.t))}</div></button>`;
@@ -983,6 +1036,16 @@ try{const s=JSON.parse(localStorage.getItem('pillarThaw')||'null');if(s){bgIdx=s
  if(s.on)for(const q in s.on)if(q in on)on[q]=!!s.on[q];muted=!!s.muted;ps1=!!s.ps1;$('#ps1').setAttribute('aria-pressed',ps1);$('#grad').setAttribute('aria-pressed',glow);markBg()}}catch(_){}
 setMute(muted);renderEl();renderPals();
 
+/* ---------- rechargeable sunburst ---------- */
+let extraEnergy=0,extraPoint=null,extraWave=null,discoveryQueue=[];
+function extraReset(){discoveryQueue=[];flashT=0;$('#flash').classList.remove('on');extraEnergy=0;extraPoint=null;extraWave=null;$('#thawExtras').hidden=false;extraUI()}
+function extraUI(){const b=$('#warmBurst'),pct=Math.floor(extraEnergy*100);b.disabled=extraEnergy<1||!extraPoint||!!extraWave||won;$('#burstPct').textContent=extraEnergy>=1?'Ready':pct+'%';$('#burstArc').style.strokeDashoffset=100*(1-extraEnergy);b.setAttribute('aria-label',extraEnergy>=1?'Release Sunburst':'Sunburst, '+pct+'% charged')}
+function extraCharge(got,p){if(won||got<=.005)return;extraPoint=p.clone();extraEnergy=Math.min(1,extraEnergy+got/Math.max(1,snowTotal)*5)}
+function discoveryShade(){}
+$('#warmBurst').onclick=()=>{if(won||extraEnergy<1||!extraPoint||extraWave)return;audioInit();extraWave={p:extraPoint.clone(),age:0};extraEnergy=0;[60,67,72,76].forEach((n,i)=>pianoCue(n,i*.12,.045));extraUI()};
+function extraTick(dt,t){if(won||fin)return;
+ if(extraWave){const w=extraWave;w.age+=dt;const r=w.age*3.5;for(let i=0;i<16;i++){const a=i*PI/8,x=w.p.x+Math.cos(a)*r,z=w.p.z+Math.sin(a)*r;melt(x,z,1.3,.75,dt);if(Math.random()<.07)spawn(x,w.p.y+.2,z,.25,.6,.6)}if(w.age>1.4)extraWave=null;}
+ extraUI();}
 /* ---------- loop ---------- */
 let last=performance.now(),acc=0;
 function frame(t){
@@ -994,7 +1057,7 @@ function frame(t){
   if(powerCount>=3&&!won)melt(-x,-z,Rw*.65,rate*.55,dt);
   ring.visible=true;ring.position.set(x,hit.point.y+.06,z);ring.scale.setScalar(Rw*(1+.04*Math.sin(t/120)));
   if(got>.02&&Math.random()<.8)spawn(x,hit.point.y+.1,z,Rw*1.2,.9,1.4);
-  if(got/dt>3)melodyTick();
+  if(got>.0001)melodyTick(got,dt);extraCharge(got,hit.point);
  }else ring.visible=false;
  const over=hit&&(stones.some(o=>o.shown&&!o.found&&Math.hypot(o.x-hit.point.x,o.z-hit.point.z)<.9)||['car','tree'].includes(owner(hit.object)?.userData.kind)||hit.object.userData.water);
  cv.style.cursor=hit?(over?'pointer':'none'):'grab';dot.style.display=hit&&!over?'block':'none';dot.style.left=ptr.x+'px';dot.style.top=ptr.y+'px';
@@ -1023,8 +1086,8 @@ function frame(t){
  for(const r of ripples){if(!r.m.visible)continue;r.t+=dt;if(r.t<0)continue;const q=r.t/r.d;if(q>=1){r.m.visible=false;continue}r.m.scale.setScalar(.15+q*1.6);r.m.material.opacity=.75*(1-q)}
  for(const o of stones){if(o.shown&&!o.found){o.m.scale.setScalar(1+.18*Math.sin(t/160));o.m.rotation.y+=dt*.8;if(Math.random()<.06)spawn(o.x,o.y+.3,o.z,.4,.5,.6)}
   if(!o.found)continue;o.m.scale.setScalar(1.25);o.t+=dt;const q=Math.min(1,o.t);o.m.position.y=o.y+.5*q*(2-q)+Math.sin(t/500)*.06;o.m.rotation.y+=dt*2;if(Math.random()<.12)spawn(o.x,o.m.position.y,o.z,.3,.6,.8)}
- if(flashT>0&&(flashT-=dt)<=0)$('#flash').classList.remove('on');
- powerTick(dt);
+ if(flashT>0&&(flashT-=dt)<=0)$('#flash').classList.remove('on');discoveryShade();
+ powerTick(dt);extraTick(dt,t);
  /* the finale timeline */
  if(fin){fin.t+=dt;const T=fin.t;
   if(T<2){let any=false;for(let i=0;i<N*N;i++)if(snow[i]>0){snow[i]=Math.max(0,snow[i]-dt*.8);any=true}if(any)dirty=true}
