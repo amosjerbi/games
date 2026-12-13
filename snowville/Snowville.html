@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Snowville</title>
-<meta name="claude:search" content="A small 3D game where your pointer is the sun and you melt the snow off a randomly generated isometric pillar town of towers, walkways, waterfalls, pine trees, a koi pool and cars on a ring road. As it thaws, chimneys smoke, flags flap, cars drive and little figures walk the walkways; at the end windows light up and white birds fly off in a V. Find six buried sun stones to heat the sun. Levels have seeds, palettes, an element checklist and a gallery.">
+<meta name="claude:search" content="A small 3D game where your pointer is the sun and you melt the snow off a randomly generated isometric pillar town of towers, walkways, waterfalls, pine trees, a koi pool and cars on a ring road. As it thaws, chimneys smoke, flags flap, cars drive and little figures walk the walkways; at the end windows light up and white birds fly off in a V. Six buried sun stones each grant a power, like a second sun or a wave of warmth; collect all six and melt 95% to finish. Levels have seeds, palettes, an element checklist and a gallery.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;500;700&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -48,7 +48,7 @@ h1{margin:0;font-family:'Roboto Slab',Georgia,serif;font-weight:400;font-size:cl
 <header>
   <div>
     <h1>Snowville</h1>
-    <div class="meter"><div class="mrow"><div class="bar"><i id="fill"></i></div><span id="pct">0%</span></div><div class="gems" id="stones"></div></div>
+    <div class="meter"><div class="mrow"><div class="bar"><i id="fill"></i></div><span id="pct">0%</span></div><div class="gems" id="stones"></div><div id="powerLabel" style="font-size:11px;color:var(--soft);max-width:240px" aria-live="polite"></div></div>
   </div>
   <div class="right">
     <button class="chip ico" id="galb" type="button" aria-label="Gallery of unfrozen levels" aria-expanded="false" aria-controls="gal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 16l-5.2-5.2a1.2 1.2 0 0 0-1.7 0L5 20"/></svg></button>
@@ -681,7 +681,7 @@ function build(seed){
 
  resetSnow(B+.4,mulberry(seed^0x5eed));
  hemi.groundColor.set(P.base);sun.target.position.set(0,(ymin+ymax)/2,0);
- won=false;heat=1;startT=performance.now();$('#win').hidden=true;$('#visit').hidden=true;stonesUI();fitCam();applyBg();
+ won=false;heat=1;needT=0;powerCount=0;dawnAge=-1;startT=performance.now();$('#win').hidden=true;$('#visit').hidden=true;stonesUI();fitCam();applyBg();
 }
 function placeCar(c){c.g.position.set(Math.sin(c.th)*c.R,.42,Math.cos(c.th)*c.R);c.g.rotation.y=c.th}
 
@@ -778,6 +778,8 @@ function melodyTick(){if(!AC||muted)return;const now=AC.currentTime;if(nextBeat<
  beat++;nextBeat+=BEAT}
 const bell=(f,t0,v)=>{tone(f,t0,2.2,v,'sine',0,.004);tone(f*2.76,t0,1.1,v*.35,'sine',0,.003);tone(f*5.4,t0,.5,v*.15,'sine',0,.002)};
 const chime=n=>n.forEach((f,i)=>tone(f,i*.11,1.1,.06,'sine',0,.015));
+function pianoCue(note,delay=0,vol=.035){if(!AC||muted)return;const f=440*Math.pow(2,(note-69)/12);pianoTone(f,delay,vol)}
+function pianoTone(f,t,v){tone(f,t,2.5,v,'sine',0,.009);tone(f*2.002,t,1.1,v*.22,'sine',0,.006);tone(f*3.006,t,.55,v*.09,'sine',0,.004);tone(f*4.01,t,.25,v*.035,'sine',0,.003)}
 const SFX={
  stone(){[1046.5,1318.5,1568,2093].forEach((f,i)=>bell(f,i*.08,.07));bell(2637,.42,.05)},
  tree(){noise(0,.5,'bandpass',2800,.8,.12);noise(.08,.4,'bandpass',4200,1,.06)},
@@ -836,18 +838,37 @@ const POOL_SVG='<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" hei
  '<path d="M8 18L26 27L44 18M26 27V45" stroke="#fff" stroke-width=".8" opacity=".6" fill="none"/>'+
  '<path d="M13 18l5 2.5M22 12.5l4 2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>'+
  '<g transform="translate(43,9)" stroke="#fff" stroke-width="1.2" stroke-linecap="round"><path d="M0-5V5M-4.3-2.5L4.3 2.5M-4.3 2.5L4.3-2.5" fill="none"/><path d="M-1.3-4.6L0-3.3L1.3-4.6M-1.3 4.6L0 3.3L1.3 4.6" fill="none" stroke-width=".9"/></g></svg>';
+/* the same stone drawn in a power's own colour, for the collected message */
+function stoneSvg(c){const h=c.replace('#',''),L=f=>shade(c,f);
+ return `<svg viewBox="0 0 52 52" aria-hidden="true"><defs><radialGradient id="sg${h}"><stop offset="0" stop-color="${c}" stop-opacity=".6"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>`+
+  `<rect width="52" height="52" fill="${L(-.82)}"/><circle cx="26" cy="26" r="24" fill="url(#sg${h})"/>`+
+  `<polygon points="26,7 41,26 26,45 11,26" fill="${c}"/><polygon points="26,7 26,26 11,26" fill="${L(.55)}"/><polygon points="26,7 41,26 26,26" fill="${L(.25)}"/>`+
+  `<polygon points="11,26 26,26 26,45" fill="${L(-.2)}"/><polygon points="26,26 41,26 26,45" fill="${L(-.38)}"/>`+
+  `<path d="M26 2v3M26 47v3M5 26h3M44 26h3M11 11l2 2M39 39l2 2M41 11l-2 2M11 41l2-2" stroke="${L(.3)}" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></svg>`}
 function flashRich(title,sub,count,icon=STONE_SVG){const f=$('#flash');
  f.innerHTML=`<span class="fi">${icon}</span><span class="ft"><strong>${title}</strong><small>${sub}</small></span>`+(count?`<span class="fc">${count}</span>`:'');
  f.classList.add('rich','on');flashT=3.2}
 const flashStone=(n,total,heatPct)=>flashRich('Sun stone collected',`Heat ${heatPct}% · the sun grows bigger`,`<b>${n} of ${total}</b>collected`);
-function stonesUI(){const f=stones.filter(o=>o.found).length;$('#stones').innerHTML=stones.map((_,i)=>`<i class="${i<f?'f':''}"></i>`).join('')+`<span>sun heat ${Math.round(heat*100)}%</span>`;$('#stones').setAttribute('aria-label',`Sun stones ${f} of ${stones.length}`)}
+const POWERS=[
+ {name:'Ember',color:'#ff9b55',desc:'Melting speed +40%'},
+ {name:'Halo',color:'#ffe083',desc:'Sun radius +35%'},
+ {name:'Echo',color:'#c7a4ff',desc:'A second sun melts the opposite side'},
+ {name:'Spring',color:'#82e2b0',desc:'Trees radiate warmth'},
+ {name:'Tide',color:'#80dfff',desc:'Waterways radiate warmth'},
+ {name:'Dawn',color:'#ff9fc8',desc:'A wave of warmth crosses the island'}];
+let powerCount=0,dawnAge=-1,dawnX=0,dawnZ=0;
+function powerTick(dt){if(won||fin)return;
+ if(powerCount>=4)for(const tr of trees){const p=tr.g.position;melt(p.x,p.z,1.5,.12,dt)}
+ if(powerCount>=5)for(const f of falls)melt(f.x,f.z,1.25,.10,dt);
+ if(dawnAge>=0){dawnAge+=dt;const radius=dawnAge*3.5;for(let i=0;i<24;i++){const a=i*PI/12;melt(dawnX+Math.cos(a)*radius,dawnZ+Math.sin(a)*radius,2.1,.65,dt)}if(radius>36)dawnAge=-1;}}
+function stonesUI(){const f=stones.filter(o=>o.found).length;$('#stones').innerHTML=stones.map((_,i)=>`<i class="${i<f?'f':''}" title="${POWERS[i]?.name||'Sun stone'}: ${POWERS[i]?.desc||''}" style="${i<f&&i<powerCount?'--sun:'+POWERS[i].color:''}"></i>`).join('')+`<span>sun heat ${Math.round(heat*100)}%</span>`;$('#stones').setAttribute('aria-label',`Sun stones ${f} of ${stones.length}`);$('#powerLabel').textContent=powerCount?POWERS.slice(0,powerCount).map(p=>p.name).join(' · '):''}
 function poke(o){let a=anims.find(q=>q.o===o);if(!a){a={o,rx:o.rotation.x,rz:o.rotation.z,y:o.position.y};anims.push(a)}a.t=0}
 function jumpFish(f){f.jump=0;f.jh=R(1.3,2.1);const p=f.g.position;ripple(p.x,.13,p.z);for(let i=0;i<12;i++)spawn(p.x,.2,p.z,.35,1.6,.6);SFX.splash()}
 function tap(cx,cy,touch){
  const h=hitAt(cx,cy);if(!h)return false;
  const st=stones.find(o=>o.shown&&!o.found&&Math.hypot(o.x-h.point.x,o.z-h.point.z)<(touch?1.5:.9));
- if(st){st.found=true;heat*=1.1;stonesUI();SFX.stone();for(let i=0;i<30;i++)spawn(st.x,st.y+.3,st.z,.6,1.8,1.2);
-  const f=stones.filter(q=>q.found).length;flashStone(f,stones.length,Math.round(heat*100));return true}
+ if(st){st.found=true;heat*=1.1;powerCount=Math.min(6,powerCount+1);const power=POWERS[powerCount-1];st.m.material=mat(power.color,power.color);if(powerCount===6){dawnAge=0;dawnX=st.x;dawnZ=st.z;}stonesUI();SFX.stone();for(let i=0;i<30;i++)spawn(st.x,st.y+.3,st.z,.6,1.8,1.2);
+  const f=stones.filter(q=>q.found).length;flashRich(power.name+' stone',power.desc,`<b>${f} of ${stones.length}</b>collected`,stoneSvg(power.color));pianoCue([60,64,67,72,76,84][powerCount-1],.2,.05);return true}
  const o=owner(h.object);
  if(o&&o.userData.kind==='car'){poke(o);SFX.honk();melt(o.position.x,o.position.z,.9,2.5,.25);for(let i=0;i<14;i++)spawn(o.position.x,o.position.y+.5,o.position.z,.8,.8,1);return true}
  if(o&&o.userData.kind==='tree'){poke(o);SFX.tree();if(snowS(o.position.x,o.position.z)<.4)SFX.bird();const top=o.position.y+2*o.scale.x;for(let i=0;i<24;i++)spawn(o.position.x,top,o.position.z,1.2*o.scale.x,-.6,1);melt(o.position.x,o.position.z,1,2.5,.25);return true}
@@ -933,7 +954,7 @@ const fmtWhen=t=>{try{return new Date(t).toLocaleString([],{dateStyle:'medium',t
    the camera stays put, and the photo and the win card come once the flock has gone */
 const easeBack=u=>{u=Math.min(1,Math.max(0,u));return 1+2.70158*Math.pow(u-1,3)+1.70158*Math.pow(u-1,2)};
 const FIN_LEN=9;
-function startFinale(){fin={t:0,az0:az,birds:false,bells:false};sT=0;ring.visible=false;$('#hint').style.opacity=0;
+function startFinale(){fin={t:0,az0:az,birds:false,bells:false};sT=0;flashT=0;$('#flash').classList.remove('on');ring.visible=false;$('#hint').style.opacity=0;
  for(const tr of trees)for(const b of tr.g.userData.blooms||[])b.userData.d=.3+Math.random()*1.6}
 function springAt(T){
  if(winGlow){const c=new THREE.Color(),m=winGlow.m;winGlow.d.forEach((d,i)=>{const k=Math.min(1,Math.max(0,(T-.8-d)/.5));
@@ -963,13 +984,14 @@ try{const s=JSON.parse(localStorage.getItem('pillarThaw')||'null');if(s){bgIdx=s
 setMute(muted);renderEl();renderPals();
 
 /* ---------- loop ---------- */
-let last=performance.now(),acc=0;
+let last=performance.now(),acc=0,needT=0;
 function frame(t){
  requestAnimationFrame(frame);
  const dt=Math.min(.05,(t-last)/1000);last=t;
  if(Math.abs(azT-az)>.0005){az+=(azT-az)*Math.min(1,dt*7);placeCam()}
  let hit=null;if(ptr.in&&!fin)hit=hitAt(ptr.x,ptr.y);
- if(hit){const{x,z}=hit.point,found=stones.filter(o=>o.found).length,Rw=1.5*(1+.15*found),got=melt(x,z,Rw,.3*heat,dt);
+ if(hit){const{x,z}=hit.point,found=stones.filter(o=>o.found).length,Rw=1.5*(1+.15*found)*(powerCount>=2?1.35:1),rate=.3*heat*(powerCount>=1?1.4:1),got=melt(x,z,Rw,rate,dt);
+  if(powerCount>=3&&!won)melt(-x,-z,Rw*.65,rate*.55,dt);
   ring.visible=true;ring.position.set(x,hit.point.y+.06,z);ring.scale.setScalar(Rw*(1+.04*Math.sin(t/120)));
   if(got>.02&&Math.random()<.8)spawn(x,hit.point.y+.1,z,Rw*1.2,.9,1.4);
   if(got/dt>3)melodyTick();
@@ -1002,6 +1024,7 @@ function frame(t){
  for(const o of stones){if(o.shown&&!o.found){o.m.scale.setScalar(1+.18*Math.sin(t/160));o.m.rotation.y+=dt*.8;if(Math.random()<.06)spawn(o.x,o.y+.3,o.z,.4,.5,.6)}
   if(!o.found)continue;o.m.scale.setScalar(1.25);o.t+=dt;const q=Math.min(1,o.t);o.m.position.y=o.y+.5*q*(2-q)+Math.sin(t/500)*.06;o.m.rotation.y+=dt*2;if(Math.random()<.12)spawn(o.x,o.m.position.y,o.z,.3,.6,.8)}
  if(flashT>0&&(flashT-=dt)<=0)$('#flash').classList.remove('on');
+ powerTick(dt);
  /* the finale timeline */
  if(fin){fin.t+=dt;const T=fin.t;
   if(T<2){let any=false;for(let i=0;i<N*N;i++)if(snow[i]>0){snow[i]=Math.max(0,snow[i]-dt*.8);any=true}if(any)dirty=true}
@@ -1051,7 +1074,11 @@ function frame(t){
   let s=0;for(let i=0;i<N*N;i++)s+=snow[i];const pcn=Math.min(100,Math.round((1-s/snowTotal)*100));
   $('#pct').textContent=pcn+'%';$('#fill').style.width=pcn+'%';
   if(waterG){let pw=0,n=0;for(let a=0;a<6.28;a+=.5)for(const d of [.4,.7,.9]){pw+=snowS(Math.sin(a)*poolR*d,Math.cos(a)*poolR*d);n++}waterG.gain.setTargetAtTime(muted?0:.06*Math.max(0,1-pw/n/.6),AC.currentTime,.4)}
-  if(pcn>=92&&!won){won=true;chime([523,659,784,1047,1319]);startFinale()}}
+  /* the level is done only once every sun stone is collected and at least 95% of the snow is gone */
+  const got=stones.filter(o=>o.found).length,allStones=got>=stones.length;
+  if(pcn>=95&&allStones&&!won){won=true;chime([523,659,784,1047,1319]);startFinale()}
+  else if(!won&&pcn>=95&&!allStones&&(needT-=.25)<=0&&flashT<=0){needT=9;
+   flashRich(`${stones.length-got} sun stone${stones.length-got>1?'s':''} still to find`,stones.some(o=>!o.shown)?'Melt the last snow to uncover them, then tap them':'Tap the glowing stones to collect them',`<b>${got} of ${stones.length}</b>collected`)}}
  renderer.render(scene,camera);
 }
 resize();
