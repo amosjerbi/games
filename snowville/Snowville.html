@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Snowville</title>
-<meta name="claude:search" content="A small 3D game where your pointer is the sun and you melt the snow off a randomly generated isometric pillar town of towers, walkways, waterfalls, pine trees, a koi pool and cars on a ring road. As it thaws, chimneys smoke, flags flap, cars drive and little figures walk the walkways; at the end windows light up and white birds fly off in a V. Six buried sun stones each grant a power, like a second sun or a wave of warmth; collect all six and melt 95% to finish. Levels have seeds, palettes, an element checklist and a gallery.">
+<meta name="claude:search" content="A small 3D game where your pointer is the sun and you melt the snow off a randomly generated isometric pillar town of towers, walkways, waterfalls, pine trees, a koi pool and cars on a ring road. As it thaws, chimneys smoke, flags flap, cars drive and little figures walk the walkways; at the end windows light up and white birds fly off in a V. Six buried sun stones each grant a power, like a second sun or a wave of warmth; they are optional, and melting 95% finishes a level. Levels have seeds, palettes, an element checklist and a gallery.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;500;700&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -681,7 +681,7 @@ function build(seed){
 
  resetSnow(B+.4,mulberry(seed^0x5eed));
  hemi.groundColor.set(P.base);sun.target.position.set(0,(ymin+ymax)/2,0);
- won=false;heat=1;needT=0;powerCount=0;dawnAge=-1;startT=performance.now();$('#win').hidden=true;$('#visit').hidden=true;stonesUI();fitCam();applyBg();
+ won=false;heat=1;powerCount=0;dawnAge=-1;startT=performance.now();$('#win').hidden=true;$('#visit').hidden=true;stonesUI();fitCam();applyBg();
 }
 function placeCar(c){c.g.position.set(Math.sin(c.th)*c.R,.42,Math.cos(c.th)*c.R);c.g.rotation.y=c.th}
 
@@ -984,7 +984,7 @@ try{const s=JSON.parse(localStorage.getItem('pillarThaw')||'null');if(s){bgIdx=s
 setMute(muted);renderEl();renderPals();
 
 /* ---------- loop ---------- */
-let last=performance.now(),acc=0,needT=0;
+let last=performance.now(),acc=0;
 function frame(t){
  requestAnimationFrame(frame);
  const dt=Math.min(.05,(t-last)/1000);last=t;
@@ -1074,11 +1074,8 @@ function frame(t){
   let s=0;for(let i=0;i<N*N;i++)s+=snow[i];const pcn=Math.min(100,Math.round((1-s/snowTotal)*100));
   $('#pct').textContent=pcn+'%';$('#fill').style.width=pcn+'%';
   if(waterG){let pw=0,n=0;for(let a=0;a<6.28;a+=.5)for(const d of [.4,.7,.9]){pw+=snowS(Math.sin(a)*poolR*d,Math.cos(a)*poolR*d);n++}waterG.gain.setTargetAtTime(muted?0:.06*Math.max(0,1-pw/n/.6),AC.currentTime,.4)}
-  /* the level is done only once every sun stone is collected and at least 95% of the snow is gone */
-  const got=stones.filter(o=>o.found).length,allStones=got>=stones.length;
-  if(pcn>=95&&allStones&&!won){won=true;chime([523,659,784,1047,1319]);startFinale()}
-  else if(!won&&pcn>=95&&!allStones&&(needT-=.25)<=0&&flashT<=0){needT=9;
-   flashRich(`${stones.length-got} sun stone${stones.length-got>1?'s':''} still to find`,stones.some(o=>!o.shown)?'Melt the last snow to uncover them, then tap them':'Tap the glowing stones to collect them',`<b>${got} of ${stones.length}</b>collected`)}}
+  /* the level is done once at least 95% of the snow is gone; sun stones are optional helpers */
+  if(pcn>=95&&!won){won=true;chime([523,659,784,1047,1319]);startFinale()}}
  renderer.render(scene,camera);
 }
 resize();
