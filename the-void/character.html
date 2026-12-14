@@ -77,7 +77,7 @@
   <div id="help"><button id="guide" aria-expanded="false" aria-controls="notes" aria-label="Instructions" title="Instructions"><span>?</span></button>
     <div id="notes" hidden>
       <p>Follow the compass to the key, then take the stairs down. On boss levels, defeat the guardian to get the key.</p>
-      <dl class="pcKeys"><dt>WASD / ↑↓←→</dt><dd>Move</dd><dt>Space</dt><dd>Strike (hold to charge)</dd><dt>C</dt><dd>Fire crossbow</dd><dt>Ctrl</dt><dd>Hold to block</dd><dt>Shift</dt><dd>Dash</dd><dt>F</dt><dd>Cast lightning</dd><dt>M</dt><dd>Toggle sound</dd></dl>
+      <dl class="pcKeys"><dt>WASD / ↑↓←→</dt><dd>Move</dd><dt>Space</dt><dd>Strike (hold to charge)</dd><dt>Alt</dt><dd>Fire crossbow</dd><dt>Ctrl</dt><dd>Hold to block</dd><dt>Shift</dt><dd>Dash</dd><dt>F</dt><dd>Cast lightning</dd><dt>M</dt><dd>Toggle sound</dd></dl>
       <dl class="mobileKeys"><dt>Left thumb</dt><dd>Move</dd><dt>Sword</dt><dd>Strike (hold to charge)</dd><dt>Bow</dt><dd>Fire crossbow</dd><dt>Diamond</dt><dd>Toggle electric weapons</dd><dt>Shield</dt><dd>Hold to block</dd><dt>Chevrons</dt><dd>Dash</dd><dt>Bolt</dt><dd>Cast lightning</dd></dl>
       <p>Face the attacker and raise your shield just before impact to parry. A stronger weapon or blade relic unlocks electricity. Green packs restore up to 3 HP.</p>
       <small>Autopilot takes over when you stop playing. Move to regain control.</small>
@@ -3558,6 +3558,13 @@ function* buildDeck(seed, deckNo, theme) {
   yield;
   if (d.keyPos) d.pickups.push(new Pickup(d, 'key', d.keyPos.x, d.keyPos.z));
   for (const rl of d.relics) d.pickups.push(new Pickup(d, 'relic', rl.x, rl.z));
+  // one Stormheart waits in a quiet room of every level
+  {
+    // try quiet rooms in random order, then any room, until one has a free spot
+    const quiet = L.rooms.filter(r => !r.tags.start && !r.tags.lift && !r.tags.arena); rng.shuffle(quiet);
+    let s = null; for (const room of quiet.concat(L.rooms)) { s = D.spots(room, 1, { inner: true })[0] || D.spots(room, 1)[0]; if (s) break; }
+    if (s) d.pickups.push(new Pickup(d, 'heart', s.x, s.z));
+  }
   {
     const pool = Object.keys(WEAPONS).filter(id => WEAPONS[id].minD <= d.depth), rooms = L.rooms.filter(r => !r.tags.start && !r.tags.lift && !r.tags.arena && r.cells.length > 12);
     const n = d.depth === 1 ? 2 : 1 + (rng.chance(.55) ? 1 : 0);
@@ -3889,7 +3896,7 @@ const HERO_TUNE = { on: false, stance: null, speed: -1, props: null };
 class Hero {
   constructor() {
     this.x = 0; this.z = 0; this.y = 0; this.yaw = 0; this.vx = 0; this.vz = 0; this.kx = 0; this.kz = 0; this.r = .38; this.mass = 3;
-    this.maxHp = 8; this.hp = 8; this.mana = 3; this.manaMax = 3; this.castDone = false; this.weapon = 'sword'; this.credits = 0; this.hasKey = false; this.bladeLv = 0; this.shieldLv = 0; this.kills = 0; this.charge = 0; this.chargedAtk = 0; this.holdT = 0;
+    this.maxHp = 8; this.hp = 8; this.mana = 3; this.manaMax = 3; this.powered = false; this.powerT = 0; this.awake = 0; this.castDone = false; this.weapon = 'sword'; this.credits = 0; this.hasKey = false; this.bladeLv = 0; this.shieldLv = 0; this.kills = 0; this.charge = 0; this.chargedAtk = 0; this.holdT = 0;
     this.state = 'free'; this.st = 0; this.atk = 0; this.struck = false; this.queued = false; this.comboT = 0; this.dashCd = 0; this.parryCd = 0; this.parryTime = 0; this.iT = 0; this.chill = 0; this.dead = false;
     this.ph = 0; this.move = 0; this.run = 0; this.flashV = 0; this.aim = 0; this.dashX = 0; this.dashZ = 1; this.lastStep = 0; this.speedNow = 0;
     this.rig = rigInstance(heroTemplate(), true); const b = this.rig.b; this.root = this.rig.root; scene.add(this.root);
@@ -3956,6 +3963,14 @@ class Hero {
   get reach() { return (1.85 + this.bladeLv * .13) * this.wpn.reach; }
   setWeapon(id) { this.weapon = id; this.applyUpgrades(); }
   atkT(a) { const s = this.wpn.speed; if (this.chargedAtk) return [.07 / s, .26 / s, .34 / s]; return [(a === 2 ? .13 : .07) / s, (a === 2 ? .14 : .1) / s, (a === 2 ? .3 : .17) / s]; }
+  // The Stormheart: 30 seconds of glowing hair, white eyes, and more of everything.
+  awaken(x, z) {
+    this.powered = true; this.powerT = 30; this.unlockStorm();
+    this.hp = this.maxHp; this.mana = this.manaMax;
+    HUD.toast('THE STORM WAKES IN YOU', 3.6);
+    SFX.play('relic', x, z, 1); SFX.play('zap', x, z, .8, .6); FX.slowmo(.7, .25); game.flash = .7; FX.shake(.4);
+    FX.burst(x, 1.4, z, 70, 6, 6, 8, 7, 1.2, .16); Lights.flash(x, 1.6, z, .9, .95, 1, 80, .9, 16);
+  }
   unlockStorm() {
     if (this.stormUnlocked) return;
     this.stormUnlocked = this.electric = true;
@@ -3993,6 +4008,25 @@ class Hero {
     this.shieldGem.material.color.copy(lantern.color).multiplyScalar(5);
   }
   // Scale each part of the rig; children are counter-scaled so a longer torso or arm does not stretch the head, sword or shield.
+  awakeLook(dt, t) {   // glowing hair and white eyes once the Stormheart is taken
+    this.awake = damp(this.awake, this.powered ? 1 : 0, 2.5, dt);
+    const a = this.awake, hm = this.rig.mats.copperHair;
+    if (!this._eyes) {
+      const black = this.rig.mats.black || MATS.black.m;
+      this._eyes = this.rig.b.head.children.filter(m => m.material === black); this._eyeM = [black, glowMat(6, 6.6, 7.5)];
+      this._cloakE = this.cloakMat.emissive.clone();
+    }
+    for (const m of this._eyes) { const on = a > .3; m.material = this._eyeM[on ? 1 : 0]; m.scale.set(1, on ? 1.5 : 1, 1); }
+    if (a < .01) { this.cloakMat.emissive.copy(this._cloakE); return; }
+    const fl = this.powerT > 0 && this.powerT < 5 ? .5 + .5 * Math.abs(Math.sin(t * (6 + (5 - this.powerT) * 2))) : 1;   // flickers in the last 5 seconds
+    const p = a * fl * (.85 + .15 * Math.sin(t * 3.1)), r = 1.25 * p, g = .26 * p, bl = .04 * p;
+    if (hm) hm.emissive.setRGB(hm.emissive.r + r, hm.emissive.g + g, hm.emissive.b + bl);
+    this.cloakMat.emissive.setRGB(this._cloakE.r + r, this._cloakE.g + g, this._cloakE.b + bl);
+    if (this.root.visible && R() < dt * 14 * a) {
+      const e = this.rig.b.head.matrixWorld.elements;
+      FX.add.spawn(e[12] + RS(.2), e[13] + R(-.1, .2), e[14] + RS(.2), RS(.3), R(.4, 1.1), RS(.3), R(.4, .8), .05, 6, 3.2, 1.6, 0, .3);
+    }
+  }
   applyProps(p) {
     const b = this.rig.b;
     if (!this._bp) { this._bp = {}; for (const n of ['armL', 'armR', 'legL', 'legR']) this._bp[n] = b[n].position.x; }
@@ -4084,19 +4118,20 @@ class Hero {
   }
   startCast(aim) {
     if (this.mana < 1) { if (!this.manaMsgT || game.t > this.manaMsgT) { HUD.toast('NO MANA'); this.manaMsgT = game.t + 1.5; } return false; }
-    this.mana -= 1; this.state = 'cast'; this.st = 0; this.castDone = false; if (aim !== null && aim !== undefined) this.yaw = aim;
+    this.mana -= 1; this.state = 'cast'; this.st = 0; this.castDone = false; this.castPow = 0; this.chanT = 0; if (aim !== null && aim !== undefined) this.yaw = aim;
     SFX.play('zap', this.x, this.z, .4, 1.6); return true;
   }
-  castBolt() {       // chain lightning from the outstretched hand
+  castBolt(p = 0) {  // chain lightning from the outstretched hand; p = extra gauge spent channelling
     const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), x = this.x + fx * .55 - fz * .15, z = this.z + fz * .55 + fx * .15, y = 1.25;
-    chainLightning(x, y, z, this.yaw, 3.5 + this.bladeLv * .8, 3);
-    FX.burst(x, y, z, 12, 3.5, 5.5, 9, 3, .35, .08); Lights.flash(x, y, z, .55, .75, 1, 20, .18, 7);
+    chainLightning(x, y, z, this.yaw, (3.5 + this.bladeLv * .8) * (1 + .9 * p) * (this.powered ? 1.5 : 1), 3 + Math.round(2 * p));
+    FX.burst(x, y, z, 12 + Math.round(14 * p), 3.5, 5.5, 9, 3 + 2 * p, .35, .08); Lights.flash(x, y, z, .55, .75, 1, 20 + 20 * p, .18 + .1 * p, 7 + 3 * p);
+    if (p > .3) { FX.shake(.12 * p); SFX.play('zap', this.x, this.z, .5 + .2 * p, .7); }
   }
   startDeflect(aim) { this.state = 'deflect'; this.st = 0; if (aim !== null && aim !== undefined) this.yaw = aim; }
   strike() {
     const d = deck, heavy = this.atk === 2, cp = this.chargedAtk || 0, W = this.wpn, bc = this.electric ? STORM_COLOR : BLADE_LV[this.bladeLv].c;
     const reach = this.reach * (heavy ? 1.12 : 1) * (1 + .45 * cp), half = cp ? PI : Math.min(PI, (heavy ? 1.9 : 1.15) * W.arc);
-    const dmg = (heavy ? 2 : 1) * (1 + this.bladeLv * .4) * W.dmg * (this.electric ? 1.3 : 1) * (cp ? 1 + 2 * cp : 1), kb = (heavy ? 8.5 : 4.2) * W.kb * (cp ? 1.4 + .9 * cp : 1);
+    const dmg = (heavy ? 2 : 1) * (1 + this.bladeLv * .4) * W.dmg * (this.electric ? 1.3 : 1) * (this.powered ? 1.5 : 1) * (cp ? 1 + 2 * cp : 1), kb = (heavy ? 8.5 : 4.2) * W.kb * (cp ? 1.4 + .9 * cp : 1);
     if (cp) this.chargeImpact(reach, cp, bc);
     let hits = 0;
     const tryHit = (m) => {
@@ -4157,6 +4192,7 @@ class Hero {
   hurt(dmg, sx, sz, opts) {
     if (opts && opts.attacker && this.shieldHit(sx, sz, opts.attacker)) return false;
     if (this.dead || this.iT > 0 || this.state === 'ride' || game.state !== 'play') return false;
+    if (this.powered) dmg *= .6;
     this.hp -= dmg; Touch.buzz(45); this.iT = 1.1; this.flashV = 1; game.hurt = 1; FX.shake(.35); FX.hitStop(.07);
     const dx = this.x - sx, dz = this.z - sz, l = Math.hypot(dx, dz) || 1; this.kx = dx / l * 7; this.kz = dz / l * 7;
     FX.spark(this.x, 1.1, this.z, 12, 6, 1.2, .6, 5, .4, .1); SFX.play('hurt', this.x, this.z, .9);
@@ -4178,7 +4214,8 @@ class Hero {
       }
     }
     this.holdT = I.attackHeld ? (this.holdT || 0) + dt : 0;
-    this.st += dt; this.iT -= dt; this.dashCd -= dt; this.comboT -= dt; this.chill -= dt; this.mana = Math.min(this.manaMax, this.mana + dt * .3); this.flashV = Math.max(0, this.flashV - dt * 5);
+    if (this.powerT > 0 && (this.powerT -= dt) <= 0) { this.powerT = 0; this.powered = false; HUD.toast('THE STORM FADES', 2.4); SFX.play('zap', this.x, this.z, .5, .5); }
+    this.st += dt; this.iT -= dt; this.dashCd -= dt; this.comboT -= dt; this.chill -= dt; this.mana = Math.min(this.manaMax, this.mana + dt * (this.powered ? .6 : .3)); this.flashV = Math.max(0, this.flashV - dt * 5);
     const slow = this.chill > 0 ? .6 : 1; let tvx = 0, tvz = 0, acc = 14; const ml = Math.hypot(I.mx, I.mz);
     this.parryCd = Math.max(0, this.parryCd - dt);
     this.parryTime = Math.max(0, this.parryTime - dt);
@@ -4194,7 +4231,7 @@ class Hero {
       if (ml > .05) this.yaw = angDamp(this.yaw, Math.atan2(I.mx, I.mz), 18, dt);
       tvx = I.mx * 1.9 * slow; tvz = I.mz * 1.9 * slow; acc = 24;
     } else if (this.state === 'free') {
-      if (ml > .05) { const sp = 4.7 * slow * Math.min(1, ml); tvx = I.mx / ml * sp; tvz = I.mz / ml * sp; this.yaw = angDamp(this.yaw, I.face !== null && I.face !== undefined ? I.face : Math.atan2(I.mx, I.mz), 14, dt); }
+      if (ml > .05) { const sp = 4.7 * (this.powered ? 1.12 : 1) * slow * Math.min(1, ml); tvx = I.mx / ml * sp; tvz = I.mz / ml * sp; this.yaw = angDamp(this.yaw, I.face !== null && I.face !== undefined ? I.face : Math.atan2(I.mx, I.mz), 14, dt); }
       else if (I.face !== null && I.face !== undefined) this.yaw = angDamp(this.yaw, I.face, 12, dt);
       if (I.attackHeld && this.holdT > .3 && !I.dash) this.startCharge();
       else if (I.dash && this.dashCd <= 0) this.startDash(I.mx, I.mz); else if (I.deflect) this.startDeflect(I.face); else if (I.cast) this.startCast(I.castAim !== undefined && I.castAim !== null ? I.castAim : I.face); else if (I.attack) this.startAttack(I.aim);
@@ -4232,9 +4269,19 @@ class Hero {
       if (this.st > .04 && this.st < .24) { if (this.deflectBolts(this.reach * .95, 1.9)) { FX.hitStop(.05); FX.shake(.12); } }
       if (this.st >= .3) { this.state = 'free'; this.st = 0; }
     } else if (this.state === 'cast') {
-      if (!this.castDone && this.st >= .12) { this.castDone = true; this.castBolt(); }
-      if (this.st < .12 && R() < .8) { const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); FX.add.spawn(this.x + fx * .55 + RS(.15), 1.2 + RS(.15), this.z + fz * .55 + RS(.15), RS(.6), R(.2, .8), RS(.6), .2, .05, 3.5, 5.5, 9, 0, .5); if (R() < .5) { const hx = this.x + fx * .55, hz = this.z + fz * .55; Arcs.bolt(hx, 1.25, hz, hx + RS(.35), 1.25 + RS(.35), hz + RS(.35), 3, 5, 9, .12, 3); } }
-      if (this.st >= .3) { this.state = 'free'; this.st = 0; }
+      // Holding F channels the spell: the gauge drains and the bolt grows until F is released or the gauge runs dry.
+      if (!this.castDone && this.st >= .12) {
+        if (I.castHeld && this.mana > .01) {
+          const d = Math.min(this.mana, dt * 1.2); this.mana -= d; this.castPow += d;
+          this.mana = Math.max(0, this.mana - dt * .3);                       // no regen while channelling
+          if (ml > .05) this.yaw = angDamp(this.yaw, Math.atan2(I.mx, I.mz), 8, dt);
+          this.chanT -= dt; if (this.chanT <= 0) { this.chanT = .16; SFX.play('zap', this.x, this.z, .15 + .1 * this.castPow, 1.4 + .5 * this.castPow); }
+          { const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); if (R() < .6) FX.glow(this.x + fx * .6, 1.25, this.z + fz * .6, .35 + .7 * this.castPow, 3.5, 5.5, 9, .07); }
+          if (R() < .25 * this.castPow) { const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); Lights.flash(this.x + fx * .55, 1.25, this.z + fz * .55, .55, .75, 1, 4 + 6 * this.castPow, .08, 4); }
+        } else { this.castDone = true; this.castBolt(this.castPow); this.st = .12; }
+      }
+      for (let n = 0; n < 1 + Math.floor(this.castPow * 2); n++) if (!this.castDone && R() < .8) { const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); FX.add.spawn(this.x + fx * .55 + RS(.15), 1.2 + RS(.15), this.z + fz * .55 + RS(.15), RS(.6), R(.2, .8), RS(.6), .2, .05, 3.5, 5.5, 9, 0, .5); if (R() < .5) { const hx = this.x + fx * .55, hz = this.z + fz * .55; Arcs.bolt(hx, 1.25, hz, hx + RS(.35), 1.25 + RS(.35), hz + RS(.35), 3, 5, 9, .12, 3); } }
+      if (this.castDone && this.st >= .3) { this.state = 'free'; this.st = 0; }
     } else if (this.state === 'flinch') { if (this.st >= .26) { this.state = 'free'; this.st = 0; } }
     else if (this.state === 'rise') { if (this.st >= 1) { this.state = 'free'; this.st = 0; } }
     this.vx = damp(this.vx, tvx, acc, dt); this.vz = damp(this.vz, tvz, acc, dt); this.kx = damp(this.kx, 0, 7, dt); this.kz = damp(this.kz, 0, 7, dt);
@@ -4362,7 +4409,7 @@ class Hero {
       aLx = -.45; fLx = -.65; lLx = -.48; lRx = .43; sRx = .42; k = 44;
       this.crossbow.rotation.set(-torX - aRx - fRx + recoil * -.18, -torY, 0);
     }
-    else if (S === 'cast') { aLx = -1.55; aLz = -.15; fLx = -.1; torY = -.35; torX = .15; aRx = -.1; k = 55; }
+    else if (S === 'cast') { const q = this.castDone ? 0 : this.castPow; aLx = -1.55 + Math.sin(t * 47) * .03 * q; aLz = -.15; fLx = -.1; torY = -.35; torX = .15 - .05 * q; aRx = -.1; k = 55; }
     else if (S === 'guard') {
       torY = .28; torX = .12; aLx = -1.32; aLz = .1; fLx = -.62;
       aRx = -.45; aRz = -.35; hipY -= .08; k = 40;
@@ -4397,6 +4444,7 @@ class Hero {
     this.root.position.set(this.x, this.y, this.z); this.root.rotation.y = this.yaw + (this.spinY || 0); this.root.visible = !(this.iT > 0 && this.flashV > 0 && this.state !== 'dash' && !this.dead && Math.sin(t * 50) > .55);
     this.root.updateMatrixWorld(true);
     rigFlash(this.rig, this.flashV, 1, .25, .2);
+    this.awakeLook(dt, t);
     const ranged = S === 'shoot';
     this.crossbow.visible = ranged;
     b.blade.visible = !ranged && S !== 'rest'; b.shield.visible = S !== 'rest';
@@ -5547,6 +5595,10 @@ class Pickup {
         k.box('iron', 0, 0, 0, .56, .42, .26).box('steel', 0, .235, 0, .22, .06, .1);
         for (const z of [-.14, .14]) k.box('gGreen', 0, 0, z, .28, .08, .025).box('gGreen', 0, 0, z, .08, .28, .025);
       })
+      : kind === 'heart' ? cachedPart('pkHeart', k => {      // the Stormheart: a white-hot crystal in brass rings
+        k.geo(G.oct, 'gWhite', 0, 0, 0, .15, .27, .15).geo(G.oct, 'gCold', 0, 0, 0, .21, .12, .21)
+         .ring('brass', 0, 0, 0, .3, true, HPI, 0, 0, .022).ring('brass', 0, 0, 0, .36, false, .5, 0, 0, .012);
+      })
       : kind === 'key' ? cachedPart('pkKey', k => { k.ring('brass', 0, .22, 0, .14, true, 0, 0, 0, .035).box('brass', 0, -.1, 0, .05, .5, .04).box('brass', .08, -.28, 0, .14, .05, .04).box('brass', .06, -.16, 0, .1, .05, .04).geo(G.oct, 'gAccent', 0, .22, 0, .07, .1, .07); })
         : this.sub === 'blade' ? cachedPart('pkBlade', k => { k.geo(G.oct, 'gCold', 0, 0, 0, .06, .5, .02).box('brass', 0, -.32, 0, .26, .04, .05).cyl('steel', 0, -.5, 0, .025, .18, 6).ring('brass', 0, 0, 0, .34, false, 0, 0, 0, .012); })
           : cachedPart('pkLant', k => { k.sph('gHot', 0, 0, 0, .12).ring('brass', 0, 0, 0, .2, true, HPI, 0, 0, .025).ring('brass', 0, 0, 0, .2, true, 0, 0, 0, .025).ring('brass', 0, 0, 0, .3, false, .6, 0, 0, .012); });
@@ -5555,11 +5607,11 @@ class Pickup {
   update(dt) {
     const h = hero, d = deck; this.t += dt;
     if (this.pop) { this.vy -= 18 * dt; this.y += this.vy * dt; if (this.y < .7) { this.y = .7; this.vy = this.vy < -2 ? -this.vy * .35 : 0; if (this.vy === 0) this.pop = false; } }
-    const base = this.kind === 'relic' ? 1.45 : this.kind === 'key' ? 1.2 : this.kind === 'weapon' ? 1.05 : .7; if (!this.pop) this.y = damp(this.y, base + Math.sin(this.t * 2.2) * .1, 6, dt);
+    const base = this.kind === 'relic' || this.kind === 'heart' ? 1.45 : this.kind === 'key' ? 1.2 : this.kind === 'weapon' ? 1.05 : .7; if (!this.pop) this.y = damp(this.y, base + Math.sin(this.t * 2.2) * .1, 6, dt);
     this.obj.position.set(this.x, this.y, this.z); this.obj.rotation.y = (this.kind === 'med' ? PI / 4 + .25 * Math.sin(this.t * 2) : this.t * 2.2);
-    if (R() < dt * 6) { const c = this.kind === 'med' ? [.6, 5, 1.2] : this.kind === 'relic' || this.kind === 'weapon' ? [3, 4, 7] : [d.theme.accent[0] * 5, d.theme.accent[1] * 5, d.theme.accent[2] * 5]; FX.add.spawn(this.x + RS(.25), this.y + RS(.2), this.z + RS(.25), 0, R(.2, .7), 0, R(.5, 1), .06, c[0], c[1], c[2], 0, .3); }
+    if (R() < dt * 6) { const c = this.kind === 'med' ? [.6, 5, 1.2] : this.kind === 'heart' ? [6, 6, 8] : this.kind === 'relic' || this.kind === 'weapon' ? [3, 4, 7] : [d.theme.accent[0] * 5, d.theme.accent[1] * 5, d.theme.accent[2] * 5]; FX.add.spawn(this.x + RS(.25), this.y + RS(.2), this.z + RS(.25), 0, R(.2, .7), 0, R(.5, 1), .06, c[0], c[1], c[2], 0, .3); }
     if (h.dead || h.state === 'ride' || this.t < .35) return;
-    const rr = this.kind === 'relic' ? 1.6 : 1.25;
+    const rr = this.kind === 'relic' || this.kind === 'heart' ? 1.6 : 1.25;
     if (!this.armed) { if (dist2(h.x, h.z, this.x, this.z) > (rr + .5) * (rr + .5)) this.armed = true; return; }      // a dropped weapon waits until the hero steps away
     if (dist2(h.x, h.z, this.x, this.z) < rr * rr) {
       if (this.kind === 'weapon') {
@@ -5573,6 +5625,7 @@ class Pickup {
         h.heal(gain); SFX.play('heal', this.x, this.z, .8); HUD.toast('HEALTH PACK +' + gain + ' HP');
       }
       else if (this.kind === 'key') { h.hasKey = true; SFX.play('key', this.x, this.z, 1); HUD.toast(d.theme.nordic ? 'RUNE KEY ACQUIRED' : 'COMMAND KEY ACQUIRED'); FX.burst(this.x, 1.2, this.z, 30, 6, 5, 2, 5, .9); Lights.flash(this.x, 1.4, this.z, 1, .9, .5, 30, .5, 10); }
+      else if (this.kind === 'heart') h.awaken(this.x, this.z);
       else {
         if (this.sub === 'blade' && h.bladeLv < BLADE_LV.length - 1) { h.bladeLv++; h.unlockStorm(); HUD.toast('BLADE REFORGED: ' + BLADE_LV[h.bladeLv].name, 3.2); }
         else if (h.shieldLv < SHIELD_LV.length - 1) { h.shieldLv++; HUD.toast('SHIELD UPGRADED  ' + SHIELD_LV[h.shieldLv].name, 3.2); }
@@ -5787,12 +5840,12 @@ function updateWorld(dt) {
 const Input = {
   keys: Object.create(null), tap: Object.create(null), I: { mx: 0, mz: 0, attack: false, dash: false, deflect: false, cast: false, face: null, aim: null, castAim: null }, dashHeld: false, magHeld: false, guardHeld: false, any: false,
   init() {
-    const map = { 'KeyC': 'shoot', 'c': 'shoot', 'ControlLeft': 'guard', 'ControlRight': 'guard', 'Control': 'guard', 'KeyW': 'u', 'ArrowUp': 'u', 'KeyS': 'd', 'ArrowDown': 'd', 'KeyA': 'l', 'ArrowLeft': 'l', 'KeyD': 'r', 'ArrowRight': 'r', 'Space': 'atk', 'ShiftLeft': 'dash', 'ShiftRight': 'dash', 'KeyE': 'guard', 'KeyF': 'mag', 'KeyR': 'mag', 'KeyX': 'mag',
+    const map = { 'AltLeft': 'shoot', 'AltRight': 'shoot', 'Alt': 'shoot', 'ControlLeft': 'guard', 'ControlRight': 'guard', 'Control': 'guard', 'KeyW': 'u', 'ArrowUp': 'u', 'KeyS': 'd', 'ArrowDown': 'd', 'KeyA': 'l', 'ArrowLeft': 'l', 'KeyD': 'r', 'ArrowRight': 'r', 'Space': 'atk', 'ShiftLeft': 'dash', 'ShiftRight': 'dash', 'KeyE': 'guard', 'KeyF': 'mag', 'KeyR': 'mag', 'KeyX': 'mag',
       'w': 'u', 's': 'd', 'a': 'l', 'd': 'r', ' ': 'atk', 'Shift': 'dash', 'e': 'guard', 'f': 'mag', 'r': 'mag', 'x': 'mag' };
     // physical key first (layout independent), then the typed character for keyboards that report no code
-    const look = e => e.metaKey || e.altKey ? null : map[e.code] || map[e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    const look = e => e.metaKey ? null : map[e.code] || map[e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key];
     window.addEventListener('keydown', e => { const k = look(e); if (k) { this.keys[k] = true; this.tap[k] = true; e.preventDefault(); } else if (e.code === 'KeyM' || e.key === 'm' || e.key === 'M') AudioSys.toggleMute(); if (!e.repeat && (k || e.code === 'Enter')) AudioSys.enable(); });
-    window.addEventListener('keyup', e => { const k = map[e.code] || map[e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (k) this.keys[k] = false; });
+    window.addEventListener('keyup', e => { const k = map[e.code] || map[e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (k) { this.keys[k] = false; if (k === 'shoot') e.preventDefault(); } });
     window.addEventListener('blur', () => { for (const k in this.keys) this.keys[k] = false; });
   },
   // returns true when the player is at the controls this frame
@@ -5814,7 +5867,7 @@ const Input = {
     const active = I.shoot || storm || th || sx !== 0 || sy !== 0 || atk || dash || mag || I.guard; this.any = active;
     // screen axes -> world: up-screen is (-x,-z), right-screen is (+x,-z)
     const l = Math.hypot(sx, sy) || 1, nx = sx / Math.max(1, l), ny = sy / Math.max(1, l);
-    I.mx = (nx - ny) * Math.SQRT1_2; I.mz = (-nx - ny) * Math.SQRT1_2; I.attack = atk && !this.atkHeld; I.attackHeld = atk; this.atkHeld = atk; I.dash = dash && !this.dashHeld; this.dashHeld = dash; I.deflect = false; I.face = null; I.aim = null; I.cast = mag && !this.magHeld; this.magHeld = mag; I.castAim = null;
+    I.mx = (nx - ny) * Math.SQRT1_2; I.mz = (-nx - ny) * Math.SQRT1_2; I.attack = atk && !this.atkHeld; I.attackHeld = atk; this.atkHeld = atk; I.dash = dash && !this.dashHeld; this.dashHeld = dash; I.deflect = false; I.face = null; I.aim = null; I.cast = mag && !this.magHeld; I.castHeld = mag; this.magHeld = mag; I.castAim = null;
     if (I.cast && hero && deck) { const t = nearestFoe(hero.x, hero.z, 11, hero.yaw, 1.3); if (t) I.castAim = Math.atan2(t.x - hero.x, t.z - hero.z); }
     if (atk && hero && deck) {      // gentle aim assist toward the nearest foe in front
       let best = null, bd = 3.6; const h = hero, test = (m) => { if (!m.alive || m.untouchable) return; const dd = Math.hypot(m.x - h.x, m.z - h.z) - m.r; if (dd < bd && Math.abs(angDiff(h.yaw, Math.atan2(m.x - h.x, m.z - h.z))) < 1.9) { bd = dd; best = m; } };
@@ -5965,7 +6018,7 @@ const Brain = {
     }
   },
   update(dt) {
-    const I = this.I, h = hero, d = deck; I.mx = I.mz = 0; I.attack = I.dash = I.deflect = I.cast = false; I.face = null; I.aim = null; I.castAim = null; this.deckT += dt;
+    const I = this.I, h = hero, d = deck; I.mx = I.mz = 0; I.attack = I.dash = I.deflect = I.cast = I.castHeld = false; I.face = null; I.aim = null; I.castAim = null; this.deckT += dt;
     if (h.dead || h.state === 'ride' || h.state === 'rise' || game.state !== 'play') return I;
     this.scan();
     if (this.dodge(dt)) { this.unstick(dt); return I; }
@@ -6936,6 +6989,7 @@ const Touch = {
         drawTextShadow(g, hr.reload > 0 ? 'RELOADING' : 'CROSSBOW', L, T + 53, hr.reload > 0 ? dim : bone, 1);
         if (hr.stormUnlocked) drawTextShadow(g, hr.electric ? 'ELECTRIC ON' : 'ELECTRIC OFF', L, T + 62, hr.electric ? '#89d8ff' : dim, 1);
       }
+      if (hr.powerT > 0) drawTextShadow(g, 'STORMHEART ' + Math.ceil(hr.powerT), L, compact ? T + 34 : T + 71, hr.powerT < 5 && Math.sin(game.real * 14) > 0 ? dim : '#ffb070', 1);
       if (hr.hasKey) { const x = L + 2, y = T + 24; g.fillStyle = acc; g.fillRect(x, y, 4, 4); g.fillStyle = '#04050a'; g.fillRect(x + 1, y + 1, 2, 2); g.fillStyle = acc; g.fillRect(x + 4, y + 1, 6, 2); g.fillRect(x + 7, y + 3, 1, 2); g.fillRect(x + 9, y + 3, 1, 2); }
       if (!compact) { drawTextShadow(g, hr.wpn.name + ' ' + '*'.repeat(hr.wpn.pw), L, T + 35, dim, 1); drawTextShadow(g, SHIELD_LV[hr.shieldLv].name, L, T + 44, dim, 1); }
       if (d) {
@@ -19804,6 +19858,7 @@ ${SAVE_HELPER_HINT}`).then((copied) => {
       },
       motion: {
         pose: { type: 'select', options: ['idle', 'walk', 'run', 'block', 'rest', 'charging'] },
+        stormheart: false,
         walkSpeed: [2.2, 0, 6, .1], timeScale: [1, .05, 1, .05],
       },
       swordArm: {
@@ -19857,6 +19912,7 @@ ${SAVE_HELPER_HINT}`).then((copied) => {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       const pose = P.motion.pose;
       I.mx = I.mz = 0; I.face = null; I.guard = pose === 'block'; I.attackHeld = pose === 'charging'; I.attack = false; I.dash = false;
+      h.powered = !!P.motion.stormheart;
       HERO_TUNE.speed = pose === 'walk' ? Math.min(P.motion.walkSpeed, 2.6) : pose === 'run' ? Math.max(P.motion.walkSpeed, 4.6) : busy() ? -1 : 0;
       rock.visible = pose === 'rest'; stage.visible = P.view.stage;
       if (pose === 'rest' && h.state !== 'rest') { h.state = 'rest'; h.st = 0; }
