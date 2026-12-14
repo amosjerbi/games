@@ -228,7 +228,11 @@ const Touch = {
       }
       const manual = game.real < game.manualUntil && game.manualUntil > 2;
       if (touch) { if (!manual) drawTextShadow(g, compact ? 'TOUCH TO TAKE OVER' : 'AUTOPILOT - TOUCH TO TAKE OVER', w / 2, BB - 6, dim, 1, 1); }
-      else { drawTextShadow(g, manual ? (hr.state === 'charge' ? (hr.charge >= 1 ? 'FULLY CHARGED - RELEASE!' : 'CHARGING...') : hr.state === 'guard' ? (hr.parryTime > 0 ? 'PARRY' : 'BLOCKING') : 'E BLOCK / PARRY   C SHOOT   V ELECTRIC') : 'AUTOPILOT', L, BB - 14, manual ? (hr.state === 'charge' && hr.charge >= 1 ? '#bfe3ff' : amber) : dim, 1); drawTextShadow(g, manual ? (compact ? 'WASD SPACE E F SHIFT C V' : 'WASD MOVE  SPACE STRIKE / HOLD  F SPELL  SHIFT DASH') : 'WASD OR ARROWS TO TAKE OVER', L, BB - 4, dim, 1); }
+      else {
+        // no control hints; only live feedback while charging or blocking
+        const msg = hr.state === 'charge' ? (hr.charge >= 1 ? 'FULLY CHARGED - RELEASE!' : 'CHARGING...') : hr.state === 'guard' ? (hr.parryTime > 0 ? 'PARRY' : 'BLOCKING') : '';
+        if (msg) drawTextShadow(g, msg, L, BB - 4, hr.state === 'charge' && hr.charge >= 1 ? '#bfe3ff' : amber, 1);
+      }
       let ty = touch ? Math.round(h * .62) : BB - 54;
       for (let i = this.toasts.length - 1; i >= 0; i--) { const t = this.toasts[i]; t.t += raw; if (t.t > t.dur) { this.toasts.splice(i, 1); continue; } g.globalAlpha = sat(Math.min(t.t / .15, (t.dur - t.t) / .4)); const tw = textW(t.text) + 16; g.fillStyle = '#050407e0'; g.fillRect(Math.round((w - tw) / 2), ty - 4, tw, 15); drawTextShadow(g, t.text, w / 2, ty, i === this.toasts.length - 1 ? bone : dim, 1, 1); ty -= 16; }
       g.globalAlpha = 1;

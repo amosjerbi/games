@@ -16,7 +16,7 @@ const HUD = {
 const Cine = { mode: null, t: 0, dur: 1, ax: 0, az: 0, ah: 18, start(mode, x, z, h, dur) { this.mode = mode; this.t = 0; this.dur = dur; this.ax = x; this.az = z; this.ah = h; }, stop() { this.mode = null; } };
 function updateCamera(raw) {
   const h = hero; let tx = h.x + h.vx * .32, tz = h.z + h.vz * .32, th = VIEW.h, k = 5, focusHeight = .58;
-  if (TitleScene.on) { tx = TitleScene.cx; tz = TitleScene.cz; th = 7.4; focusHeight = .62; k = 40; }
+  if (TitleScene.on) { tx = TitleScene.cx; tz = TitleScene.cz; th = TitleScene.th || 7.4; focusHeight = TitleScene.fy || .62; k = 40; }
   else if (Epi.on) { const e = easeInOut(sat(Epi.t / 10)); tx = Epi.x - .2 + Math.sin(game.real * .08) * .35; tz = Epi.z - .9 + Math.cos(game.real * .06) * .25; th = lerp(10.6, 7.9, e); focusHeight = 1.78; k = 1.6; }
   else if (game.state === 'ride') { tx = h.x; tz = h.z; if (Flow.phase) { const sc = stairCam(); tx = sc[0]; tz = sc[1]; focusHeight = sc[2]; th = sc[3]; k = 3; } }
   else if (deck && deck.boss && deck.boss.alive && deck.boss.state !== 'dormant') { const b = deck.boss;
@@ -427,7 +427,7 @@ function startTitleScene() {
   return true;
 }
 function tickTitle(raw) {
-  game.real += raw; const dt = Math.min(1 / 30, raw); game.dt = dt; game.t += dt; uTime.value += dt;
+  game.real += raw; const dt = Math.min(1 / 30, raw) * (game.slowT > 0 ? game.slowK : 1); game.dt = dt; game.t += dt; uTime.value += dt;
   Arcs.begin(); hero.update(dt, _portalI); Arcs.end();
   updateCamera(raw); Lights.update(dt, CAM.x, CAM.z); FX.update(dt, CAM.x, CAM.z);
   FINU.uFade.value = 1; FINU.uHurt.value = 0; FINU.uFlash.value = 0; FINU.uDesat.value = 0;
@@ -544,6 +544,8 @@ function frame(now) {
 window.__vd = { game, Q, VIEW, Flow, Brain, Post, CAM, THEMES, Nav, Coins, Lights, FX, FINU, VOLU, DOFU, SKYP, AOU, RESU, BLU, hemi, moon, lantern, scene, get deck() { return deck; }, get hero() { return hero; }, get errors() { return [..._errSeen]; }, GX,
   fast(n) { let e = null; for (let i = 0; i < n; i++) { try { tick(1 / 60); } catch (x) { e = String(x && x.stack || x); _errSeen.add(e); break; } } return e; },
   descend() { startRide(); },
+  // the character studio page (character.html) drives the hero through these
+  studio: { HERO_TUNE, TitleScene, I: _portalI, partObj, buildPart, G, Lights },
   // test only: jump to the last depth, wake the final guardian, then fell it so the ending plays
   ending() { game.deckNo = FINAL_DEPTH - 1; startRide(); let step = 0;
     const iv = setInterval(() => { const d = deck, h = hero; if (!d || game.state !== 'play') return;

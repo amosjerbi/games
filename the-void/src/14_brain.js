@@ -4,10 +4,10 @@
 const Input = {
   keys: Object.create(null), tap: Object.create(null), I: { mx: 0, mz: 0, attack: false, dash: false, deflect: false, cast: false, face: null, aim: null, castAim: null }, dashHeld: false, magHeld: false, guardHeld: false, any: false,
   init() {
-    const map = { 'KeyC': 'shoot', 'KeyV': 'storm', 'c': 'shoot', 'v': 'storm', 'KeyW': 'u', 'ArrowUp': 'u', 'KeyS': 'd', 'ArrowDown': 'd', 'KeyA': 'l', 'ArrowLeft': 'l', 'KeyD': 'r', 'ArrowRight': 'r', 'Space': 'atk', 'ShiftLeft': 'dash', 'ShiftRight': 'dash', 'KeyE': 'guard', 'KeyF': 'mag', 'KeyR': 'mag', 'KeyX': 'mag',
+    const map = { 'KeyC': 'shoot', 'c': 'shoot', 'ControlLeft': 'guard', 'ControlRight': 'guard', 'Control': 'guard', 'KeyW': 'u', 'ArrowUp': 'u', 'KeyS': 'd', 'ArrowDown': 'd', 'KeyA': 'l', 'ArrowLeft': 'l', 'KeyD': 'r', 'ArrowRight': 'r', 'Space': 'atk', 'ShiftLeft': 'dash', 'ShiftRight': 'dash', 'KeyE': 'guard', 'KeyF': 'mag', 'KeyR': 'mag', 'KeyX': 'mag',
       'w': 'u', 's': 'd', 'a': 'l', 'd': 'r', ' ': 'atk', 'Shift': 'dash', 'e': 'guard', 'f': 'mag', 'r': 'mag', 'x': 'mag' };
     // physical key first (layout independent), then the typed character for keyboards that report no code
-    const look = e => e.ctrlKey || e.metaKey || e.altKey ? null : map[e.code] || map[e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    const look = e => e.metaKey || e.altKey ? null : map[e.code] || map[e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key];
     window.addEventListener('keydown', e => { const k = look(e); if (k) { this.keys[k] = true; this.tap[k] = true; e.preventDefault(); } else if (e.code === 'KeyM' || e.key === 'm' || e.key === 'M') AudioSys.toggleMute(); if (!e.repeat && (k || e.code === 'Enter')) AudioSys.enable(); });
     window.addEventListener('keyup', e => { const k = map[e.code] || map[e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (k) this.keys[k] = false; });
     window.addEventListener('blur', () => { for (const k in this.keys) this.keys[k] = false; });

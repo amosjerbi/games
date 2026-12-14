@@ -38,10 +38,9 @@ The game plays itself on **autopilot** until you take over. Pressing any movemen
 | WASD / arrow keys | Left thumb | Move |
 | Space | Sword | Strike (hold to charge) |
 | Shift | Chevrons | Dash |
-| E | Shield | Hold to block |
+| Ctrl | Shield | Hold to block |
 | C | Bow | Fire crossbow |
 | F | Bolt | Cast lightning |
-| V | Diamond | Toggle electric weapons |
 | M | | Toggle sound |
 
 Gamepads are supported too. On the victory screen, press Enter or tap to play again.

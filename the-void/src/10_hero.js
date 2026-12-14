@@ -108,11 +108,12 @@ function heroTemplate() {
       });
       add('leg'+s,'hips',.113*sx,-.06,0,k => leather(k).cyl('cloth',0,-.42,0,.067,.42,8,0,0,1.2));
       add('shin'+s,'leg'+s,0,-.42,0,k => {
-        leather(k).cyl('cloth',0,-.4,0,.056,.4,8,0,0,1.28)
-          .box('cloth',0,-.403,.039,.126,.09,.208).tint(1)
+        leather(k).cyl('cloth',0,-.4,0,.056,.4,8,0,0,1.28).tint(1)
           .cyl('steel',0,-.061,0,.076,.028,8);
         for (let i=0;i<3;i++) k.geo(G.oct,'gWhite',0,-.114-i*.094,.063,.014,.017,.012);
       });
+      // the boot is its own part, pivoted at the sole, so it can be resized without sinking into the floor
+      add('foot'+s,'shin'+s,0,-.448,0,k => leather(k).box('cloth',0,.045,.039,.126,.09,.208).tint(1));
     }
     add('shield','foreL',-.105,-.22,0,k => {
       k.tint(.34,.24,.17).cyl('wood',0,0,0,.378,.044,40,0,HPI,.996).tint(1);
@@ -135,6 +136,12 @@ function heroTemplate() {
 const CL_C = 7, CL_R = 8;
 const STORM_COLOR = [1.5, 5.5, 12];
 const DASH_DURATION = .17;
+// Live tuning for the character studio page (character.html). Off in the game.
+// stance: base values of the idle pose; speed >= 0 forces the walk/run cycle in place.
+// Her build: proportions applied to the rig every frame (tuned in character.html).
+const HERO_PROPS = { height: 1, head: .68, torsoL: 1.23, torsoW: 1.02, shoulders: .84, hipsW: .9, armL: .94, armW: .83, legL: 1.6, legW: 1, feet: .56, sword: 1, shield: 1 };
+// props: overrides HERO_PROPS while tuning.
+const HERO_TUNE = { on: false, stance: null, speed: -1, props: null };
 class Hero {
   constructor() {
     this.x = 0; this.z = 0; this.y = 0; this.yaw = 0; this.vx = 0; this.vz = 0; this.kx = 0; this.kz = 0; this.r = .38; this.mass = 3;
@@ -151,7 +158,7 @@ class Hero {
     this.prongs = partObj(buildPart(k => { k.box('brass', -.12, 0, .2, .03, .03, .2, 0, .5).box('brass', .12, 0, .2, .03, .03, .2, 0, -.5); })); this.prongs.visible = false;
     b.blade.add(this.bladeMesh, this.bladeSheath, this.prongs);
     this.wHeads = {}; for (const id in WEAPONS) { const o = partObj(buildPart(k => weaponHead(k, id))); o.visible = false; for (const m of o.children) m.castShadow = false; this.wHeads[id] = o; b.blade.add(o); }
-    this.electric = false; this.stormUnlocked = false; this.reload = 0;
+    this.electric = true; this.stormUnlocked = true; this.reload = 0;   // electric weapons are on from the start
     this.crossbow = partObj(buildPart(k => {
       k.box('wood', 0, 0, .19, .095, .105, .81)
        .box('brass', 0, 0, .48, .15, .14, .12)
@@ -240,6 +247,22 @@ class Hero {
       lantern.color.setRGB(ll.c[0], ll.c[1], ll.c[2]); lantern.distance = ll.r;
     }
     this.shieldGem.material.color.copy(lantern.color).multiplyScalar(5);
+  }
+  // Scale each part of the rig; children are counter-scaled so a longer torso or arm does not stretch the head, sword or shield.
+  applyProps(p) {
+    const b = this.rig.b;
+    if (!this._bp) { this._bp = {}; for (const n of ['armL', 'armR', 'legL', 'legR']) this._bp[n] = b[n].position.x; }
+    b.torso.scale.set(p.torsoW, p.torsoL, p.torsoW);
+    b.head.scale.set(p.head / p.torsoW, p.head / p.torsoL, p.head / p.torsoW);
+    for (const s of ['L', 'R']) {
+      const a = b['arm' + s]; a.scale.set(p.armW / p.torsoW, p.armL / p.torsoL, p.armW / p.torsoW); a.position.x = this._bp['arm' + s] * p.shoulders;
+      const l = b['leg' + s]; l.scale.set(p.legW, p.legL, p.legW); l.position.x = this._bp['leg' + s] * p.hipsW;
+      b['foot' + s].scale.set(p.feet / p.legW, p.feet / p.legL, p.feet / p.legW);
+    }
+    b.blade.scale.set(p.sword / p.armW, p.sword / p.armL, p.sword / p.armW);
+    b.shield.scale.set(p.shield / p.armW, p.shield / p.armL, p.shield / p.armW);
+    b.skirt.scale.set(p.hipsW, 1, p.hipsW);
+    this.root.scale.setScalar(p.height);
   }
   place(x, z, yaw = 0) { this.pitU = undefined; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; this.root.position.set(x, 0, z); this.root.rotation.y = yaw; this.root.updateMatrixWorld(true); this.resetCloak(); }
   pin(c, out) { const u = c / (CL_C - 1) * 2 - 1; return out.set(u * .13, .17 - Math.abs(u) * .045, -.086 - (1 - u * u) * .068).applyMatrix4(this.rig.b.head.matrixWorld); }
@@ -478,14 +501,16 @@ class Hero {
   }
   animate(dt) {
     const b = this.rig.b, t = uTime.value, st = this.st, S = this.state;
-    const sp = S === 'free' || S === 'guard' ? Math.min(this.speedNow, 6) : 0; this.move = damp(this.move, sat(sp / 3.2), 12, dt); this.run = damp(this.run, sat((sp - 2.6) / 1.6), 8, dt);
+    const sp = S === 'free' || S === 'guard' ? (HERO_TUNE.on && HERO_TUNE.speed >= 0 ? HERO_TUNE.speed : Math.min(this.speedNow, 6)) : 0; this.move = damp(this.move, sat(sp / 3.2), 12, dt); this.run = damp(this.run, sat((sp - 2.6) / 1.6), 8, dt);
     const m = this.move, run = this.run; this.ph += sp * dt * 2.35; const ph = this.ph, s1 = Math.sin(ph), c1 = Math.cos(ph);
     const stepN = Math.floor(ph / PI);
     if (stepN !== this.lastStep && m > .35) { this.lastStep = stepN; SFX.step(this.x, this.z); if (deck && deck.theme.water) { FX.spark(this.x, .2, this.z, 4, .5, .8, 1, 2, .4, .07, 9); } else if (R() < .5) FX.puff(this.x, .08, this.z, 1, .12, .7, .35, .5); }
     const A = (.5 + .35 * run) * m, Bk = (.9 + .5 * run) * m;
     let hipY = .92 - .04 * m + Math.abs(c1) * .06 * m, torX = .1 * m + .15 * run + Math.sin(t * 1.6) * .015, torY = 0, headX = -.08 * m, headY = (1 - m) * Math.sin(t * .6) * .25;
-    let aLx = -.35 + s1 * .2 * m, aLz = .18, fLx = -1.05, aRx = -.3 - s1 * .36 * m, aRy = 0, aRz = -.28, fRx = -.45 - Math.max(0, -s1) * .3 * m, blX = 1.41 - .3 * m, blY = .32;
-    let lLx = -s1 * A, sLx = Math.max(0, c1) * Bk, lRx = s1 * A, sRx = Math.max(0, -c1) * Bk, bank = 0, skirtLift = 0, shieldYaw = .59, k = 18;
+    const TS = HERO_TUNE.on && HERO_TUNE.stance;
+    let aLx = (TS ? TS.aLx : -.94) + s1 * .2 * m, aLz = TS ? TS.aLz : -.24, fLx = TS ? TS.fLx : -1.2, aRx = (TS ? TS.aRx : -.27) - s1 * .3 * m, aRy = 0, aRz = TS ? TS.aRz : .63, fRx = (TS ? TS.fRx : -1.5) - Math.max(0, -s1) * .2 * m, blX = (TS ? TS.blX : .4) - .3 * m, blY = TS ? TS.blY : .32;
+    if (TS) { hipY += TS.hipY - .92; torX += TS.torX; headX += TS.headX; headY += TS.headY; }   // sword hand held up by the chest, blade raised
+    let lLx = -s1 * A, sLx = Math.max(0, c1) * Bk, lRx = s1 * A, sRx = Math.max(0, -c1) * Bk, bank = 0, skirtLift = 0, shieldYaw = TS ? TS.shieldYaw : 1.01, k = 18;
     if (S === 'attack') {
       // Three beats: coil back past the start of the arc, whip through with the torso leading the arm,
       // then overshoot and settle. The trail's tail chases the blade so the swoosh streams off and thins out.
@@ -601,6 +626,17 @@ class Hero {
     else if (S === 'deflect') { aLx = -1.25; aLz = -.25; fLx = -.7; aRx = -1.5; aRy = .55; fRx = -1; blX = HPI + .95; blY = -.9; torY = .3; k = 55; }
     else if (S === 'flinch') { torX = -.4; headX = -.35; aRx = .5; aRz = -.8; aLx = -1.1; k = 45; hipY = .86; }
     else if (S === 'dead' || S === 'rise') { const p = S === 'dead' ? sat(st / .9) : 1 - sat(st / .9), e = p * p * (3 - 2 * p); hipY = lerp(.92, .34, e); torX = e * 1.25; headX = e * .5; aLx = lerp(-.35, -.6, e); aRx = lerp(-.3, .3, e); lLx = -1.3 * e; sLx = 2.2 * e; lRx = -.2 * e; sRx = 1.6 * e; k = 30; }
+    // Her proportions. Longer legs lift the hips in every standing pose; seated, the shins angle forward
+    // so the feet still reach the ground; falling, the extra height fades as she drops.
+    const PR = (HERO_TUNE.on && HERO_TUNE.props) || HERO_PROPS; this.applyProps(PR);
+    const legX = (PR.legL - 1) * .86;
+    if (S === 'rest') {
+      // knees up just enough that the shins drop straight to the ground (the original pose when legL = 1)
+      const L = .42 * PR.legL, th = Math.asin(clamp((L + .06 - hipY) / L, -1, 1)) + .05;
+      lLx -= th; lRx -= th; sLx += th; sRx += th;
+    }
+    else if (S === 'dead' || S === 'rise') hipY += legX * clamp((hipY - .34) / .58, 0, 1);
+    else hipY += legX;
     const f = 1 - Math.exp(-k * dt), L = (o, key, v) => { o.rotation[key] += (v - o.rotation[key]) * f; };
     b.hips.position.y += (hipY - b.hips.position.y) * f; L(b.torso, 'x', torX); L(b.torso, 'y', torY); L(b.head, 'x', headX); L(b.head, 'y', headY - torY * .6);
     // Counter the forearm bend so the painted quarters stay upright.
