@@ -29,10 +29,9 @@ This version adds, among other things:
 
 ### The ending
 
-| | |
-| --- | --- |
-| ![A portal opens in the arena window and an exclamation mark pops up over her](screenshots/surprise.jpg) | ![She walks up to the glowing round window](screenshots/window.jpg) |
-| ![White screen reading "You defeated the void"](screenshots/white.jpg) | ![The meadow with the small stats panel at the bottom right](screenshots/stats.jpg) |
+| | | |
+| --- | --- | --- |
+| ![A portal opens in the arena window and an exclamation mark pops up over her](screenshots/surprise.jpg) | ![She walks up to the glowing round window](screenshots/window.jpg) | ![The meadow with the small stats panel at the bottom right](screenshots/stats.jpg) |
 
 ## Playing
 
