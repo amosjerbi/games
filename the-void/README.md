@@ -1,6 +1,6 @@
 # The Void
 
-![The Void title screen: pixel-art logo with a round shield and a sword](screenshots/title.jpg)
+![The Void title screen: the knight sits on a rock by the campfire of the first level, under the logo](screenshots/title.jpg)
 
 An isometric action dungeon crawler that runs in the browser. You guide a red-haired knight down through twelve depths of a ruined void-ship. Each depth is a procedurally generated level with its own theme, monsters and a guardian boss. The final depth holds the last guardian, THE VOIDLIGHT. Defeat it to escape through a portal into a sunlit meadow and rest at last.
 
@@ -17,7 +17,7 @@ This version adds, among other things:
 - **A fixed 12-depth run** ending in a final boss, THE VOIDLIGHT, and an ending cutscene. A portal opens in a window of the arena and she walks through. A white screen reads "You defeated the void", then she rests by a campfire in a mountain meadow while a small stats panel shows the results of the run.
 - **Real stairwells between levels:** a walk-down stairwell with a flight of steps between depths. It can only be entered from the top.
 - **Combat feel:** a reworked sword swing with wind-up, follow-through and a crescent trail. There's also a **charged attack**: hold Strike to charge, then release for a 360° spin slash with bigger reach, damage and knockback.
-- **A pixel-art title screen** with a shield and sword, and a compass that stays centred at the top of the HUD.
+- **A live title screen:** the real first level, with her sitting on a rock by the campfire, sword and shield laid down, under the pixel-art logo. Press Enter and she stands up and play begins right there. The compass also stays centred at the top of the HUD.
 
 ## Screenshots
 

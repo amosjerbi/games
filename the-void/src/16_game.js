@@ -16,7 +16,8 @@ const HUD = {
 const Cine = { mode: null, t: 0, dur: 1, ax: 0, az: 0, ah: 18, start(mode, x, z, h, dur) { this.mode = mode; this.t = 0; this.dur = dur; this.ax = x; this.az = z; this.ah = h; }, stop() { this.mode = null; } };
 function updateCamera(raw) {
   const h = hero; let tx = h.x + h.vx * .32, tz = h.z + h.vz * .32, th = VIEW.h, k = 5, focusHeight = .58;
-  if (Epi.on) { const e = easeInOut(sat(Epi.t / 10)); tx = Epi.x - .2 + Math.sin(game.real * .08) * .35; tz = Epi.z - .9 + Math.cos(game.real * .06) * .25; th = lerp(10.6, 7.9, e); focusHeight = 1.78; k = 1.6; }
+  if (TitleScene.on) { tx = TitleScene.cx; tz = TitleScene.cz; th = 7.4; focusHeight = .62; k = 40; }
+  else if (Epi.on) { const e = easeInOut(sat(Epi.t / 10)); tx = Epi.x - .2 + Math.sin(game.real * .08) * .35; tz = Epi.z - .9 + Math.cos(game.real * .06) * .25; th = lerp(10.6, 7.9, e); focusHeight = 1.78; k = 1.6; }
   else if (game.state === 'ride') { tx = h.x; tz = h.z; if (Flow.phase) { const sc = stairCam(); tx = sc[0]; tz = sc[1]; focusHeight = sc[2]; th = sc[3]; k = 3; } }
   else if (deck && deck.boss && deck.boss.alive && deck.boss.state !== 'dormant') { const b = deck.boss;
     tx = lerp(tx, b.x, .42); tz = lerp(tz, b.z, .42);
@@ -403,47 +404,45 @@ function updatePlay(dt, raw) {
 // Title art is rendered once at pixel resolution. The game clock stays stopped here.
 const intro = document.getElementById('intro'), guide = document.getElementById('guide'), notes = document.getElementById('notes'), begin = document.getElementById('begin');
 // Title art: everything is painted at a low resolution and scaled up with hard pixels.
+// ------------------------------------------------------------------ title scene
+// The title shows the real first level: she sits on a rock by the camp's fire, sword and shield set down beside her.
+const TitleScene = { on: false, props: null, cx: 0, cz: 0 };
+function startTitleScene() {
+  const d = deck; if (!d || d.campX === undefined) return false;
+  const fx = d.campX, fz = d.campZ, hx = fx + 1.3, hz = fz - .6;
+  TitleScene.props = partObj(buildPart(k => {
+    k.at(hx, 0, hz, .7).tint(.72, .7, .66).geo(G.dod, 'stone', 0, .2, 0, .44, .32, .4).geo(G.ico, 'stone', .3, .06, .25, .18, .12, .16).tint(1);
+    k.at(fx + 2.35, 0, fz - 1.25, .4).tint(.34, .24, .17).cyl('wood', 0, .01, 0, .42, .05, 16).tint(1);
+    for (let i = 0; i < 4; i++) k.geo(shieldPanel(i * HPI - PI / 4), i % 2 ? 'ivoryPaint' : 'indigoPaint', 0, .02, 0, 1, 1, 1, 0, 0, -HPI);
+    k.ring('steel', 0, .065, 0, .4, true, HPI, 0, 0, .03).ring('brass', 0, .11, 0, .092, true, HPI, 0, 0, .015).sph('bronze', 0, .115, 0, .064, .05, .064);
+    k.at(fx + 2.03, 0, fz + .42, -.06).box('steel', .55, .035, 0, 1.05, .022, .075).box('gCyan', .55, .048, 0, .98, .006, .022)
+      .box('brass', 0, .045, 0, .05, .05, .32).tint(.12, .08, .06).box('cloth', -.16, .045, 0, .27, .05, .05).tint(1).sph('brass', -.31, .045, 0, .045);
+  }));
+  scene.add(TitleScene.props);
+  hero.place(hx, hz, Math.atan2(fx - hx, fz - hz)); hero.y = 0; hero.state = 'rest'; hero.st = 0;
+  // frame her and the fire low in the view so the logo sits above them
+  TitleScene.cx = (fx + hx) / 2 - .75; TitleScene.cz = (fz + hz) / 2 - .75; TitleScene.on = true;
+  CAM.x = TitleScene.cx; CAM.z = TitleScene.cz; CAM.h = 7.4 * VIEW.fit;
+  game.fade = game.fadeTo = 1;
+  return true;
+}
+function tickTitle(raw) {
+  game.real += raw; const dt = Math.min(1 / 30, raw); game.dt = dt; game.t += dt; uTime.value += dt;
+  Arcs.begin(); hero.update(dt, _portalI); Arcs.end();
+  updateCamera(raw); Lights.update(dt, CAM.x, CAM.z); FX.update(dt, CAM.x, CAM.z);
+  FINU.uFade.value = 1; FINU.uHurt.value = 0; FINU.uFlash.value = 0; FINU.uDesat.value = 0;
+}
+function endTitleScene() {
+  if (!TitleScene.on) return;
+  TitleScene.on = false; scene.remove(TitleScene.props); TitleScene.props = null;
+  hero.state = 'free'; hero.st = 0; game.manualUntil = game.real + 2;
+}
 const TITLE_H = 200;
-const _BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 function paintVista() {
-  const cv = document.getElementById('vista'), g = cv.getContext('2d'), s = TITLE_H / 440;
+  // Blank while loading; once the title is up, the logo over the live campfire scene.
+  const cv = document.getElementById('vista'), g = cv.getContext('2d');
   const H = cv.height = TITLE_H, W = cv.width = Math.round(H * window.innerWidth / window.innerHeight); g.imageSmoothingEnabled = false;
-  const sky = g.createImageData(W, H), R0 = Math.min(118 * s, W * .31), my = 176 * s;
-  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const u = (x - W / 2) / R0, v = (y - my) / R0, d = Math.hypot(u, v);
-    const noise = vnoise(x / (81 * s), y / (48 * s), 2) * .5 + vnoise(x / (31 * s), y / (22 * s), 3) * .3 + vnoise(x / (12 * s), y / (8 * s), 5) * .2;
-    const dust = hash2i(x, y, 9), rim = Math.abs(d - 1);
-    const glow = d < 1 ? .035 * d : (.18 + noise * noise * 1.8) * Math.exp(-rim * 1.9);
-    const mist = Math.exp(-Math.abs(y - 291 * s) / (46 * s)) * (.35 + noise) * Math.exp(-Math.abs(u) * .46);
-    // quantise the light into bands with an ordered dither so the sky reads as pixel art
-    let light = glow + mist + Math.exp(-rim * 31 * s * 2) * (.32 + noise);
-    light = Math.floor(light * 7 + _BAYER[(y & 3) * 4 + (x & 3)] / 16) / 7;
-    const star = d > 1 && dust > .996 ? 180 * hash2i(x, y, 4) : 0;
-    const edge = rim < .02 ? 90 : 0, grain = star;
-    sky.data[i++] = 2 + light * 48 + grain + edge;
-    sky.data[i++] = 6 + light * 112 + grain + edge;
-    sky.data[i++] = 14 + light * 139 + grain + edge;
-    sky.data[i++] = 255;
-  }
-  g.putImageData(sky, 0, 0);
-  const rng = new RNG(89);
-  for (let layer = 0; layer < 4; layer++) {
-    for (let x = 0; x < W; x++) {
-      const u = Math.abs(x * 2 / W - 1), ridge = (vnoise(x / (37 * s), layer, 7) * 38 + vnoise(x / (9 * s), layer, 8) * 14) * s + rng.range(0, 1.4);
-      const y = Math.round((290 + layer * 29) * s - ridge - u * u * (95 + 33 * layer) * s);
-      g.fillStyle = ['#173141', '#0f2334', '#091522', '#040b13'][layer]; g.fillRect(x, y, 1, H - y);
-      if (u > .4 && rng.chance(.03)) {
-        const tall = rng.int(5, 22), wide = rng.int(2, 5);
-        g.fillRect(x, y - tall, wide, tall + 5);
-        for (let j = 0; j < tall * .6; j++) g.fillRect(x + Math.round(j * wide / tall * .8), y - tall - j, Math.max(1, Math.round(wide * (1 - j / tall * 1.6))), 1);
-        if (layer > 0 && rng.chance(.45)) { g.fillStyle = '#cd8953'; g.fillRect(x + 1, y - tall + 2, 1, 2); }
-      }
-    }
-  }
-  for (let y = Math.round(300 * s); y < H; y++) { const t = sat((y - 300 * s) / ((H - 300 * s) * .68)); g.fillStyle = 'rgba(2,5,11,' + (Math.round(t * 5) / 5) + ')'; g.fillRect(0, y, W, 1); }
-  for (let i = 0; i < 60; i++) { g.fillStyle = i % 3 ? '#ffa34d88' : '#ffda96'; g.fillRect(rng.int(0, W), rng.int(Math.round(234 * s), H - 2), 1, 1); }
-  paintTitleArms(g, W, H);
-  paintTitleLogo(g, W, H);
+  g.clearRect(0, 0, W, H); if (game.state === 'title') paintTitleLogo(g, W, H);
 }
 // "THE VOID" in the game's pixel font: dark outline, drop shadow and stepped gold bands.
 function paintTitleLogo(g, W, H) {
@@ -468,46 +467,6 @@ function paintTitleLogo(g, W, H) {
     g.fillStyle = '#f9dea7'; g.fillRect(dx - 1, my - 1, 3, 3); g.fillRect(dx, my - 2, 1, 5); g.fillRect(dx - 2, my, 5, 1);
   }
 }
-// The heroine's arms in front: a glowing sword crossed behind her painted round shield.
-function paintTitleArms(g, W, H) {
-  const cx = Math.round(W / 2), cy = Math.round(H * .66), r = Math.round(Math.min(H * .135, W * .19));
-  const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
-  const dith = (x, y, v, n) => Math.max(0, Math.min(n - 1, Math.floor(v * n + _BAYER[(y & 3) * 4 + (x & 3)] / 16 - .5)));
-  // warm light pooled on the ground below
-  for (let y = cy + r - 6; y < cy + r + 10; y++) for (let x = cx - r * 2; x < cx + r * 2; x++) {
-    const e = 1 - Math.hypot((x - cx) / (r * 2), (y - cy - r - 2) / 9); if (e > 0 && dith(x, y, e * .9, 3) > 0) px(x, y, dith(x, y, e, 3) > 1 ? '#5a3a24' : '#2e2028');
-  }
-  // sword: pommel at lower left, tip at upper right
-  const ax = cx - r * 1.45, ay = cy + r * 1.25, bx = cx + r * 1.7, by = cy - r * 1.9, len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
-  const hilt = r * .62, guard = r * .78;
-  for (let t = -4; t <= len + 4; t += .5) for (let o = -6; o <= 6; o += .5) {
-    const x = Math.round(ax + ux * t + nx * o), y = Math.round(ay + uy * t + ny * o), ao = Math.abs(o);
-    if (t > hilt + 2 && t < len) {
-      const taper = t > len - 8 ? (len - t) / 8 : 1, half = 1.6 * taper + .2;
-      if (ao <= half) px(x, y, ao < .6 ? '#ffffff' : '#bfe3ff');
-      else if (ao <= half + 1.1) px(x, y, '#5fa8ee');
-      else if (ao <= half + 4 * taper && dith(x, y, 1 - (ao - half - 1.1) / (3 * taper + .01), 3) > 1) px(x, y, '#2b5f9e');
-    } else if (t >= hilt && t <= hilt + 2 && ao <= guard / 2) px(x, y, ao > guard / 2 - 1 ? '#7a4f24' : o < 0 ? '#f3d893' : '#c89548');
-    else if (t >= 4 && t < hilt && ao <= 1.3) px(x, y, (Math.floor(t / 2) % 2) ? '#3a2418' : '#5c3a24');
-    else if (t >= 0 && t < 4 && ao <= 2.2 - Math.abs(t - 2) * .5) px(x, y, t < 2 && o < 0 ? '#f3d893' : '#b07c3a');
-  }
-  // shield: dark outline, steel rim, painted quarters, bronze boss and brass rivets, lit from the top left
-  const IND = ['#10173f', '#1d2a6e', '#2f43a0', '#4a63c4'], IVO = ['#7d725c', '#b9ab8a', '#e2d6b8', '#f6eedb'], STL = ['#2e3742', '#5d6a7a', '#9aa7b6', '#e1e8ef'], BRZ = ['#4a2e16', '#8a5c2a', '#c88d48', '#f3c77e'];
-  for (let y = cy - r - 2; y <= cy + r + 2; y++) for (let x = cx - r - 2; x <= cx + r + 2; x++) {
-    const dx = x - cx + .5, dy = y - cy + .5, d = Math.hypot(dx, dy);
-    if (d > r + 1.2) continue;
-    if (d > r) { px(x, y, '#05070c'); continue; }
-    const lit = sat(.62 - (dx + dy * 1.3) / r * .32 - d / r * .12);
-    let pal;
-    if (d > r - 3) pal = STL;
-    else if (d < r * .26) { pal = BRZ; const l2 = sat(.7 - (dx + dy) / (r * .26) * .45); px(x, y, d > r * .26 - 1 ? '#2a1a0c' : pal[dith(x, y, l2, 4)]); continue; }
-    else if (d < r * .26 + 1.5) pal = STL;
-    else { const a = (Math.atan2(dy, dx) + PI / 4 + TAU) % TAU; pal = Math.floor(a / HPI) % 2 ? IVO : IND; if (Math.abs(((a + HPI / 2) % HPI) - HPI / 2) * d < .8) { px(x, y, '#2a2018'); continue; } }
-    px(x, y, pal[dith(x, y, lit, 4)]);
-  }
-  for (let i = 0; i < 8; i++) { const a = i * PI / 4 + PI / 8, x = Math.round(cx + Math.cos(a) * (r - 1.5)), y = Math.round(cy + Math.sin(a) * (r - 1.5)); px(x, y + 1, '#2a1a0c'); px(x, y, '#f3d893'); }
-  px(cx - Math.round(r * .1), cy - Math.round(r * .12), '#fff7e0');
-}
 function showGuide(open) {
   notes.hidden = !open;
   if (!open) guide.blur();
@@ -516,7 +475,7 @@ function showGuide(open) {
 guide.addEventListener('click', () => showGuide(notes.hidden));
 function beginPlay() {
   if (game.state !== 'title') return;
-  AudioSys.enable(); intro.remove(); game.state = 'play'; _last = performance.now();
+  AudioSys.enable(); intro.remove(); endTitleScene(); game.state = 'play'; _last = performance.now();
   Input.init(); Touch.init();
 }
 begin.addEventListener('click', beginPlay);
@@ -542,6 +501,8 @@ function* bootSeq() {
   Flow.built = yield* buildDeck(Date.now() >>> 0, game.deckNo, th);
   arriveDeck();
   game.state = 'title';
+  if (startTitleScene()) intro.style.background = 'transparent';
+  paintVista();
   begin.disabled = false; begin.textContent = 'Enter the Void';
 }
 let _boot = bootSeq(), _last = performance.now(), _errSeen = new Set(), _resize = true;
@@ -573,6 +534,7 @@ function frame(now) {
     if (game.state === 'title') {
       const pads = navigator.getGamepads ? navigator.getGamepads() : [];
       for (const pad of pads) if (pad && pad.buttons[9] && pad.buttons[9].pressed) { beginPlay(); break; }
+      if (TitleScene.on && game.state === 'title') { tickTitle(raw); Post.render(); }
       return;
     }
     Post.tickQuality(rawFull); tick(raw); Post.render(); HUD.draw(raw);

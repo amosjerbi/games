@@ -198,6 +198,7 @@ function forestCamp(k, d, r, room) {
       .ring('bronze',-.69,.39,2.28,.38,true,0,0,0,.031).sph('bronze',-.69,.39,2.29,.092);
   }
   const x = d.startX + 2.2, z = d.startZ - .65;
+  d.campX = x; d.campZ = z;   // the title screen seats her by this fire
   k.at(x, 0, z, 0);
   for (let i = 0; i < 11; i++) {
     const a = i * TAU / 11;
