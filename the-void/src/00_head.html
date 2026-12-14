@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#04050a">
+<title>The Void</title>
+<style>
+  html, body { margin: 0; position: fixed; inset: 0; background: #04050a; overflow: hidden; touch-action: none; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; image-rendering: crisp-edges; image-rendering: pixelated; }
+  #gl { z-index: 1; }
+  #hud { z-index: 2; pointer-events: none; }
+  #snd { position: fixed; right: 0; bottom: 0; width: 230px; height: 78px; z-index: 3; cursor: pointer; background: transparent; border: 0; padding: 0; outline: none; }
+  #safe { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  #touch { position: fixed; inset: 0; z-index: 4; pointer-events: none; display: none; transition: opacity .6s; --s: clamp(54px, 17vmin, 84px); }
+  #touch.on { display: block; }
+  #touch.idle { opacity: .28; }
+  #stick { position: absolute; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; border: 2px solid rgba(255,190,110,.4);
+    background: radial-gradient(circle, rgba(255,180,90,.06), rgba(8,10,18,.3)); opacity: 0; transition: opacity .12s; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%;
+    background: rgba(255,186,96,.3); border: 2px solid rgba(255,210,140,.75); }
+  .tb { position: absolute; pointer-events: auto; touch-action: none; border-radius: 50%; border: 2px solid rgba(255,190,110,.5); background: rgba(8,10,18,.38);
+    color: #ffc878; padding: 0; outline: none; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+  .tb svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  .tb.down { background: rgba(255,180,90,.34); transform: scale(.93); }
+  #bShoot, #bStorm { width:calc(var(--s)*.76); height:calc(var(--s)*.76); right:calc(var(--s)*2.15 + 42px + env(safe-area-inset-right,0px)); bottom:calc(22px + env(safe-area-inset-bottom,0px)); }
+  #bStorm { bottom:calc(var(--s)*.86 + 34px + env(safe-area-inset-bottom,0px)); color:#8bdcff; }
+  #bAtk { width: calc(var(--s) * 1.18); height: calc(var(--s) * 1.18); right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
+  #bDash { width: calc(var(--s) * .86); height: calc(var(--s) * .86); right: calc(var(--s) * 1.18 + 32px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  #bMag { width: calc(var(--s) * .72); height: calc(var(--s) * .72); right: calc(var(--s) * 1.25 + 34px + env(safe-area-inset-right, 0px)); bottom: calc(var(--s) * .86 + 34px + env(safe-area-inset-bottom, 0px)); }
+  #bGuard { width: calc(var(--s) * .72); height: calc(var(--s) * .72); right: calc(26px + env(safe-area-inset-right, 0px)); bottom: calc(var(--s) * 1.18 + 44px + env(safe-area-inset-bottom, 0px));
+    color: #a5deff; border-color: rgba(120,220,160,.5); }
+  #fatal { position: fixed; left: 0; right: 0; top: 40%; z-index: 9; display: none; text-align: center; font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace; color: #d9b36a; padding: 0 24px; }
+  #intro { position:fixed; inset:0; z-index:6; color:#efe4c8; background:#030811; font:16px Georgia,serif; }
+  #intro button { font:inherit; cursor:pointer; color:inherit; }
+  #intro button:focus-visible { outline:2px solid #9ae7f5; outline-offset:4px; }
+  #help { position:absolute; right:max(4vw,env(safe-area-inset-right)); top:max(4vh,env(safe-area-inset-top)); z-index:2; }
+  #guide { border:0; padding:6px; background:none; font:bold 13px ui-monospace,"Courier New",monospace !important; text-transform:uppercase; letter-spacing:.1em; display:flex; align-items:center; gap:10px; }
+  #guide span { display:grid; place-items:center; width:46px; height:46px; font-size:30px !important; line-height:1; border-radius:0; border:3px solid #bb9d6a; background:#0b1320; color:#ffda93; box-shadow:0 0 0 3px #05070c,4px 4px 0 3px #05070c; }
+  #guide:hover span { color:#fff; background:#16263a; }
+  #notes { position:absolute; top:100%; right:0; width:min(306px,90vw); box-sizing:border-box; background:#060e19fa; border:1px solid #816e4b; box-shadow:0 8px 40px #01040c; padding:16px 19px; font:14px/1.45 system-ui,sans-serif; max-height:calc(90vh - 46px); overflow:auto; touch-action:pan-y; }
+  #notes p { margin:0; }
+  #notes dl { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin:14px 0; padding:12px 0; border-block:1px solid #283642; }
+  #notes dt { color:#ffda93; }
+  #notes dd { margin:0; color:#cee5ed; }
+  #notes small { display:block; margin-top:10px; color:#9eb4bf; }
+  #notes .mobileKeys { display:none; }
+  #intro #begin { position:absolute; left:50%; bottom:max(9vh,env(safe-area-inset-bottom)); transform:translateX(-50%); background:#0b1320; color:#f9dea7; font:bold clamp(13px,2.3vh,19px) ui-monospace,"Courier New",monospace; text-transform:uppercase; letter-spacing:.22em; padding:.7em 1.8em; white-space:nowrap; border:3px solid #c79858; border-radius:0; box-shadow:0 0 0 3px #05070c,6px 6px 0 3px #05070c; text-shadow:2px 2px 0 #000; }
+  #begin:before,#begin:after { content:''; position:absolute; top:calc(50% - 3px); width:6px; height:6px; background:#f3d893; }
+  #begin:before { left:8px; } #begin:after { right:8px; }
+  #intro #begin:hover { color:#fff; background:#16263a; }
+  #intro #begin:disabled { color:#a8bbc5; }
+  @media(pointer:coarse) { #notes .mobileKeys { display:grid; } #notes .pcKeys { display:none; } }
+  @media(max-height:450px) { #intro #begin { bottom:5vh; padding:.55em 2em; } #help { top:6px; } }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<button id="snd" aria-label="click for sound" title="click for sound"></button>
+<div id="safe"></div>
+<div id="touch" aria-hidden="true">
+  <div id="stick"><div id="knob"></div></div>
+  <button id="bShoot" class="tb" aria-label="fire crossbow"><svg viewBox="0 0 24 24"><path d="M12 22V3 M8 7L12 3L16 7 M2 13Q12 3 22 13L12 18Z"/></svg></button>
+  <button id="bStorm" class="tb" aria-label="toggle electric weapons"><svg viewBox="0 0 24 24"><path d="M12 2L21 12L12 22L3 12Z M14 7L9 13H14L11 17"/></svg></button>
+  <button id="bAtk" class="tb" aria-label="strike"><svg viewBox="0 0 24 24"><path d="M4 20 L17 7 M14 4 l6 6 M6 16 l2 2 M17 7 l3 -3"/></svg></button>
+  <button id="bDash" class="tb" aria-label="dash"><svg viewBox="0 0 24 24"><path d="M5 6 l6 6 -6 6 M13 6 l6 6 -6 6"/></svg></button>
+  <button id="bMag" class="tb" aria-label="lightning"><svg viewBox="0 0 24 24"><path d="M14 2 L5 14 h6 l-2 8 L19 9 h-6 Z"/></svg></button>
+  <button id="bGuard" class="tb" aria-label="block and parry"><svg viewBox="0 0 24 24"><path d="M12 2 L21 6 V12 Q20 18 12 22 Q4 18 3 12 V6 Z"/></svg></button>
+</div>
+<section id="intro" aria-label="The Void">
+  <canvas id="vista" aria-hidden="true"></canvas>
+  <div id="help"><button id="guide" aria-expanded="false" aria-controls="notes" aria-label="Instructions" title="Instructions"><span>?</span></button>
+    <div id="notes" hidden>
+      <p>Follow the compass to the key, then take the stairs down. On boss levels, defeat the guardian to get the key.</p>
+      <dl class="pcKeys"><dt>WASD / ↑↓←→</dt><dd>Move</dd><dt>Space</dt><dd>Strike (hold to charge)</dd><dt>C</dt><dd>Fire crossbow</dd><dt>V</dt><dd>Toggle electric weapons</dd><dt>E</dt><dd>Hold to block</dd><dt>Shift</dt><dd>Dash</dd><dt>F</dt><dd>Cast lightning</dd><dt>M</dt><dd>Toggle sound</dd></dl>
+      <dl class="mobileKeys"><dt>Left thumb</dt><dd>Move</dd><dt>Sword</dt><dd>Strike (hold to charge)</dd><dt>Bow</dt><dd>Fire crossbow</dd><dt>Diamond</dt><dd>Toggle electric weapons</dd><dt>Shield</dt><dd>Hold to block</dd><dt>Chevrons</dt><dd>Dash</dd><dt>Bolt</dt><dd>Cast lightning</dd></dl>
+      <p>Face the attacker and raise your shield just before impact to parry. A stronger weapon or blade relic unlocks electricity. Green packs restore up to 3 HP.</p>
+      <small>Autopilot takes over when you stop playing. Move to regain control.</small>
+    </div>
+  </div>
+  <button id="begin" disabled>Loading</button>
+</section>
+<div id="fatal"></div>
+<script type="module">
