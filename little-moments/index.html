@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little Moments</title>
+<meta name="description" content="A calm 3D scene: a girl sits on a flowery hillside reading, resting, drawing or listening to music. Change the scenery, weather and time of day.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#78c4ec;color:#233e38;font:600 15px system-ui;overflow:hidden;user-select:none}canvas,#tone{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#tone{transition:background 1s;mix-blend-mode:multiply}
+header,nav,button,aside{display:flex;align-items:center}header{position:absolute;inset:4vh 3.4vw auto;justify-content:space-between}h1{margin:0;color:#fffdeb;font:bold clamp(30px,3.3vw,64px)/1 Georgia;letter-spacing:-.055em;text-shadow:0 3px 8px #27649f44}
+button,span{background:#fffdf0;color:inherit;border:0;border-radius:40px;box-shadow:0 4px 14px #163c4c29;font:inherit}button{cursor:pointer;justify-content:center;transition:.2s;gap:9px;height:46px;padding:0 19px}button:hover{transform:translateY(-2px);background:white}button:focus-visible{outline:3px solid #214d4a}nav,aside{gap:13px}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+aside{position:absolute;right:3.4vw;top:51%;transform:translateY(-50%);flex-direction:column;gap:18px}aside button,#sound{position:relative;width:62px;height:62px;padding:0}aside svg{width:29px;height:29px}aside button[aria-pressed=true],#sound[aria-pressed=true]{background:#ffda64;outline:3px solid #fffbea}span{position:absolute;right:calc(100% + 14px);padding:8px 15px;opacity:0;pointer-events:none;transition:.2s}button:hover span,button:focus-visible span,[aria-pressed=true] span{opacity:1}#sound{position:absolute;bottom:4vh;left:3.4vw;width:48px;height:48px}
+@media(max-width:760px){header{top:20px}nav{gap:6px}button{font-size:12px;padding:0 10px;gap:5px;height:37px}svg{width:17px}aside button,#sound{width:44px;height:44px}aside svg{width:22px}aside{gap:12px;top:40%}span{padding:6px 10px}h1{font-size:24px}}
+@media(max-width:510px){header{align-items:start;flex-direction:column;gap:14px}h1{font-size:32px}aside{top:33%}}
+#world{pointer-events:auto;touch-action:none;cursor:grab}
+#world.dragging{cursor:grabbing}
+#rotation{position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);background:#fffdf0;box-shadow:0 4px 14px #163c4c29;border-radius:40px;gap:0}
+#rotation button{width:48px;height:46px;padding:0;background:transparent;box-shadow:none;touch-action:manipulation}
+#rotation button:hover{background:#ffda64;transform:none}
+#rotation svg{width:21px}
+@media(max-width:510px){#rotation button{width:43px;height:43px}}
+@media(max-width:400px){header nav button{padding:0 8px;font-size:11px}header nav{gap:4px}header nav svg{width:15px}}
+@media(max-width:340px){header nav button svg{display:none}}
+#dress{position:absolute;right:3.4vw;bottom:4vh;width:48px;height:48px;padding:0}
+#dress[aria-expanded=true]{background:#ffda64}
+#closet{position:absolute;bottom:calc(4vh + 60px);right:3.4vw;background:#fffdf0;padding:14px;border-radius:20px;box-shadow:0 5px 20px #18353c30}
+#closet label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px}
+#closet label+label{margin-top:9px}
+#closet select{font:inherit;color:inherit;width:144px;background:#f1efdc;border:0;padding:10px;border-radius:12px;cursor:pointer}
+@media(max-width:650px){#closet{bottom:calc(4vh + 57px)}#dress{width:44px;height:44px}}
+@media(max-height:620px){#closet{right:auto;left:3.4vw}}
+#place{display:grid;grid-template-columns:max-content}
+#place .place-label{grid-area:1/1;position:static;display:flex;align-items:center;justify-content:center;gap:inherit;opacity:1;background:none;box-shadow:none;padding:0}
+#place .place-label[aria-hidden]{visibility:hidden}
+</style>
+<canvas id="sky"></canvas><canvas id="world"></canvas><div id="tone"></div><canvas id="fx"></canvas>
+<header><h1>Little Moments</h1><nav><button id="place" title="Change scenery"></button><button id="weather"></button><button id="time"></button></nav></header>
+<aside aria-label="Activities"></aside><button id="sound" aria-label="Toggle nature sounds" title="Nature sounds"></button>
+<nav id="rotation" aria-label="Rotate character">
+<button id="turnLeft" aria-label="Rotate left" title="Rotate left (←)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="resetAngle" aria-label="Reset character rotation" title="Reset rotation (Home)"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg></button>
+<button id="turnRight" aria-label="Rotate right" title="Rotate right (→)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+<button id="dress" aria-label="Change hairstyle and shirt" aria-expanded="false" aria-controls="closet" title="Hairstyle and shirt"><svg viewBox="0 0 24 24"><path d="M8 3Q12 9 16 3L22 6 20 12 17 11V21H7V11L4 12 2 6Z"/></svg></button>
+<section id="closet" hidden aria-label="Outfit">
+<label>Hair<select id="hairstyle"></select></label>
+<label>Shirt<select id="shirt"></select></label>
+</section>
+<script src="three.min.js"></script><script src="sunfield-models.js"></script><script src="meadow.js"></script></html>
