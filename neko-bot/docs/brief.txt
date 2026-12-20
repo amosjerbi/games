@@ -1,0 +1,85 @@
+Overview
+Night mode turns the overnight replay into a short, tense round. The player protects the room while half asleep, reads the cat’s intentions from thought bubbles, and is judged against bets placed at bedtime. The goal is the least damage possible.
+• Player fantasy: lying in bed, hearing the cat get up to something, and deciding whether it’s worth getting up.
+• Win condition: as few broken items as possible, plus winning the bets placed at bedtime.
+• Round length: 45–60 seconds of sped-up night, running from 11pm to 7am on an on-screen clock.
+Night loop
+Each night runs in five steps, then the next night begins with whatever survived.
+1.  Design. The player finishes restyling the room.
+2.  Place bets. At bedtime the player picks 2–3 at-risk items and bets they survive the night.
+3.  Go to bed. The lights go off. There is no undo from here.
+4.  Half-asleep night. The night plays sped up. The player listens, watches thought bubbles and spends wake-up tokens to intervene.
+5.  Morning. The damage is revealed, bets are settled and the end-of-night bar fills to show how well the player did.
+Half-asleep mode
+The player sees the room as if from bed with heavy eyes: blurry, dim and hard to read. Sound and thought bubbles carry most of the information, so the player has to listen and guess.
+The view
+• A heavy blur and dark vignette, with a slow sway like breathing.
+• Furniture shows as soft shapes. The cat is a moving silhouette.
+• Thought bubbles stay sharp. They are the one clear thing on screen.
+Sound cues
+Sound	What it means	Urgency
+Soft thump	The cat jumped onto something	Low
+Scratching	Clawing furniture, a rug or curtains	Medium
+Glass clink or wobble	Something fragile is about to fall	High
+Litter digging	The cat is using the box, all fine	None
+Sniffing near the rug	A litter accident is coming	High
+Thundering paws	Zoomies, a chain reaction is likely	High
+Play sounds with stereo position so the player can tell which side of the room they came from.
+Player actions
+• Peek (free, hold): opens the eyes and clears the blur while held. It drains a sleep meter, and a low sleep meter costs points at the end of the night.
+• Wake-up token (3 per night): the player gets up for a few seconds of clear view and one action: shoo the cat, catch a falling item, move an item to safety, or throw a toy to distract it.
+• Stay in bed: costs nothing, and lets the player trust the design.
+Cat thought bubbles
+Thought bubbles warn the player 2–4 seconds before the cat acts. That is enough time to decide whether to spend a token. They show what the cat wants, never exactly when it will act.
+Bubble set
+Bubble	Cat is thinking	What usually follows
+Vase or cup	That object looks pushable	Swiping it off a shelf or table
+Claws	Time to sharpen	Scratching the sofa, rug or curtains
+Curtain or high shelf	I want to be up there	Climbing, with things knocked over on the way
+Fish or bowl	I’m hungry	Raiding the kitchen, or yowling at the bed
+Wrinkled nose	The litter box isn’t right	An accident on the nearest rug
+Lightning	Zoomies	A fast run around the room and chain reactions
+Zzz	I’m settling down	A quiet stretch, a safe moment
+Escalation
+1.  Thinking: a small, faded bubble. The cat is only considering it.
+2.  Planning: the bubble grows and the cat turns toward the target.
+3.  Committed: the bubble shakes and adds “!!”. The action is seconds away, and only a wake-up token stops it.
+Rules
+• At most one fake-out per night: a bubble that ends in a nap. This keeps players guessing without making the bubbles feel useless.
+• Each bubble points at its target with a dotted line, so the player knows which item is in danger even through the blur.
+• Cat personalities change the mix. A kitten shows more zoomies, and an old cat shows more naps and food bubbles.
+Bets
+At bedtime the player picks 2–3 items and bets each one survives the night. A bet on a risky item pays more, so players are drawn to protect the very things the cat wants most.
+How betting works
+• Only items with a real chance of breaking can be picked. Each one shows its risk as odds.
+• Odds come from how fragile the item is, where it sits (edge of a shelf, near a perch) and how interested the cat is in it.
+• During the night, bet items carry a small marker so the player knows what to protect, even through the blur.
+• A bet is won if the item ends the night undamaged. It is lost if it breaks, gets scratched or gets soiled.
+Example bets
+Item	Why it’s at risk	Odds	Points if it survives
+Glass vase on a shelf edge	Fragile and pushable	Long shot	30
+Linen curtains	A climbing route to the shelf	Risky	20
+New wool rug	Next to the litter box	Risky	20
+Table lamp	Heavy base, rarely tips	Safe bet	10
+Point values are starting numbers to tune in playtests.
+End-of-night bar
+In the morning, a single bar from 0 to 100 fills step by step to show how the night went. Bets drive it most, damage pulls it down, and a good night’s sleep adds a little on top.
+How it fills
+1.  Bets settle one by one. Each item flips to won or lost with a sound, and won bets add their points.
+2.  Damage drains it. Every broken or ruined item that wasn’t bet on subtracts points by its value, shown as an itemized receipt.
+3.  Sleep bonus. Unused wake-up tokens and a full sleep meter add a few points.
+4.  Clean night. Zero damage gives a large bonus and a special stamp.
+Rating tiers
+Score	Rating	Morning moment
+90–100	Purr-fect night	The cat sleeps curled up in the best spot
+70–89	Good night	Minor mess, the cat looks pleased
+40–69	Rough night	Several losses, the cat is suspiciously innocent
+0–39	The cat wins	The cat sits proudly in the wreckage
+Under the bar, each line of the breakdown can be tapped to replay the clip of how it happened.
+Tuning and open questions
+The numbers in this brief are first guesses. Playtests should settle them before any art is final.
+Tune first
+• Bubble lead time (2–4 seconds): long enough to react, short enough to stay tense.
+• Number of wake-up tokens (3): enough to save the bet items, not enough to save everything.
+• How fast peeking drains the sleep meter.
+• Point values for bets, damage and the sleep bonus.

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neko vs Bot</title>
+<meta name="claude:search" content="Neko vs Bot is a cozy low-poly 3D cat game. Pick a cat on a moonlit rooftop, then spend one night smashing furniture across an apartment of five rooms (hallway, kitchen, living room, bedroom and bathroom) to run up the repair bill. A morning room tour adds up the damage, and Deco Home lets you redecorate each room. A cat-chaos and decorating game in a soft pastel style.">
+<link rel="stylesheet" href="styles/room.css">
+<link rel="stylesheet" href="styles/apartment.css">
+<link rel="stylesheet" href="styles/recap.css">
+<body data-mode="start">
+<main id="landing">
+ <div id="town"></div>
+ <div id="corner">
+  <button id="decorate" aria-label="Deco Home" title="Deco Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button>
+  <a id="github" href="https://github.com/amosjerbi/games/tree/main/neko-bot" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.82 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a>
+ </div>
+ <section id="picker">
+ <img id="wordmark" src="art/neko-vs-bot.svg" alt="Neko vs Bot">
+ <h1>Choose your cat</h1>
+ <div id="catCarousel" role="group" aria-label="Choose your cat">
+  <button id="prevCat" aria-label="Previous cat"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+  <div id="catStage" title="Drag to rotate"></div>
+  <button id="nextCat" aria-label="Next cat"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20"/></svg></button>
+ </div>
+ <div id="catName" aria-live="polite" aria-atomic="true"><strong id="english"></strong><span><b id="kanji" lang="ja"></b> · <span id="romaji"></span></span></div>
+ <div class="actions"><button class="gold" id="startRun">Start now</button></div>
+ </section>
+</main>
+<div id="editBar"><button id="toCats">‹ Cats</button><select id="spaces" aria-label="Room"></select><button id="planAgain" title="Generate a new layout for this room">Redesign</button><button id="fromEdit" class="gold">Start night</button></div>
+<section id="run">
+ <div id="meter"><button id="exitRun" aria-label="Pause night">Ⅱ</button><span id="where"></span><span id="hours"></span><b id="bill" title="Whole-house mess"></b><div id="ticker"></div></div>
+ <div id="botStatus" role="status"></div>
+ <div id="notice" role="status"></div>
+</section>
+<dialog id="chooseRoom"><h2>Through the door</h2><div id="routes"></div><button class="back">Stay here</button></dialog>
+<dialog id="paused"><h2>Night paused</h2><button class="gold back">Resume</button><button id="quit">End night</button></dialog>
+<section id="recap" hidden aria-label="Damage tour">
+ <div id="tourTop">
+  <div id="tourTitle">
+   <small id="tourStep"></small>
+   <h2 id="tourRoom" aria-live="polite"></h2>
+  </div>
+  <b id="tourCost"></b>
+ </div>
+ <div id="repairLabels"></div>
+ <button class="tourArrow" id="tourPrev" aria-label="Previous room"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+ <button class="tourArrow" id="tourNextArrow" aria-label="Next room"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20"/></svg></button>
+</section>
+<dialog id="receipt" aria-labelledby="receiptTitle">
+ <h2 id="receiptTitle">Morning repairs</h2>
+ <table aria-label="Repair costs by room">
+  <thead><tr><th scope="col">Room</th><th scope="col">Items</th><th scope="col">Cost</th></tr></thead>
+  <tbody id="breakdown"></tbody>
+ </table>
+ <h3 id="total"><span>Total</span> <span id="totalAmount"></span></h3>
+ <button class="gold" id="replay">Play again</button>
+</dialog>
+<canvas aria-label="A quiet low-poly bedroom with a plain quilt and a curtained window"></canvas>
+
+<aside id="library" hidden aria-label="Room inventory">
+<header><h2>Inventory</h2><button id="dismiss" aria-label="Close inventory">×</button></header>
+<p class="guide">Tap to place or edit. Drag to reposition.</p><div id="filters"><button>All</button><button>In room</button><button>Stored</button></div>
+<div id="catalog"></div>
+<footer><span id="count" role="status"></span><button id="empty">Put all away</button></footer>
+</aside>
+<nav aria-label="Room controls">
+<button id="inventory" title="Inventory" aria-label="Inventory" aria-expanded="false" aria-controls="library"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5h18v5H3zM5 10v10h14V10m-9 4h4"/></svg><span>Inventory</span></button>
+<span class="divider"></span>
+<div id="orbit">
+<button class="icon" id="left" aria-label="Rotate room left" title="Rotate room left" ><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="cameraMenu" aria-expanded="false" aria-controls="views" title="Camera view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><span id="viewName">Close-up</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<button class="icon" id="right" aria-label="Rotate room right" title="Rotate room right" ><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<span class="divider"></span>
+<button id="bedtime" class="cta" title="Bedtime bets" aria-label="Bedtime bets"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Bedtime</span></button>
+<div id="views" class="popup" hidden><button id="home">Front view</button><button id="closeView">Close-up</button><button id="workView">Desk</button></div>
+</nav>
+<button id="shuffle" title="Randomize" aria-label="Randomize"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>Randomize</span></button>
+<button id="tidy" hidden>Tidy up</button>
+<div id="stamp" role="status"></div>
+<div id="shade"><div id="frame"></div><span id="rec"><i></i>REC</span><span id="cam">NIGHT SHOT · <span id="camTime">00:00:00</span></span></div>
+<div id="pins"></div>
+<aside id="bets" hidden aria-label="Bedtime bets">
+<header><span class="moon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><div><h2>Bedtime bets</h2><p>Which 3 things will the cat ruin by morning?</p></div><button id="cancelBets" aria-label="Cancel bets" title="Cancel">×</button></header>
+<div id="slots"></div>
+<p id="betCount" role="status"></p>
+<div id="betList"></div>
+<footer><button id="sleep" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="sleepLabel">Pick 3 things</span></button></footer>
+</aside>
+<div id="nightHud" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="time">11:00 PM</span><div id="track"><div id="progress"></div></div><button id="fast">Fast-forward</button></div>
+<section id="report" hidden aria-label="Morning report">
+<header><span class="sun"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></span><div><small>7:00 AM · Morning report</small><h2>Good morning</h2></div></header>
+<div class="dial"><svg id="gauge" viewBox="0 0 230 125" aria-hidden="true"><defs><linearGradient id="arc" x1="0" x2="1"><stop offset="0" stop-color="#e2604c"/><stop offset=".5" stop-color="#ffbe55"/><stop offset="1" stop-color="#4fa36b"/></linearGradient></defs>
+<path d="M25 115a90 90 0 0 1 180 0" fill="none" stroke="#f0e2cf" stroke-width="18" stroke-linecap="round"/>
+<path id="fill" d="M25 115a90 90 0 0 1 180 0" fill="none" stroke="url(#arc)" stroke-width="18" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
+<path d="M63.0 24.9L67.0 31.9" stroke="#d9c3a8" stroke-width="2.5" stroke-linecap="round"/><path d="M167.0 24.9L163.0 31.9" stroke="#d9c3a8" stroke-width="2.5" stroke-linecap="round"/>
+<g id="needle"><path d="M115 115V42" stroke="#2f3561" stroke-width="5" stroke-linecap="round"/></g><circle cx="115" cy="115" r="10" fill="#2f3561"/><circle cx="115" cy="115" r="4" fill="#ffd98a"/></svg>
+<div id="score"><span id="scoreNum">0</span><small>/100</small></div></div>
+<h3 id="rating" role="status"></h3><p id="verdict"></p>
+<ul id="results"></ul>
+<div id="extraBox" hidden><h4>Also ruined</h4><div id="extra"></div></div>
+<footer><button id="wake">Tidy up</button><button id="again"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Bet again</button></footer>
+</section>
+<div id="dock">
+<div id="hint">Design your room, then hit <b>Bedtime</b> and bet on what the cat ruins · Drag to rotate or move</div>
+<div id="panel" hidden>
+<div id="extras"><div id="switches" hidden role="group" aria-label="Room power">
+<button id="lightButton" aria-label="Lamp power" title="Lamp power" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3h8l4 11H4zM12 14v7m-5 0h10m0-7v3"/></svg><span>Lamp</span></button>
+<button id="tvButton" aria-pressed="false" title="Toggle TV power">TV</button>
+</div>
+
+<div id="photoBar" hidden>
+<input type="file" id="quiltFile" accept="image/*" hidden>
+<button id="addPhoto">Add quilt photo</button>
+<select id="printMode" hidden aria-label="Photo layout"><option value="fill">Fill</option><option value="fit">Fit</option><option value="repeat">Repeat</option></select>
+<button id="turnPhoto" hidden>Rotate photo</button>
+<button id="removePhoto" hidden>Remove photo</button>
+<span id="photoMessage" role="status"></span>
+</div><div id="lighting" hidden><select id="mood" aria-label="Light atmosphere"></select><label>Brightness <input id="brightness" type="range" min="0" max="100" value="75"><output id="level" for="brightness"></output></label></div>
+<div id="catTools" hidden><button id="prank" title="Encourage a little mischief">Mischief</button><select id="trickList" title="Choose a prank" aria-label="Choose a prank"><option value="">Pick a prank…</option></select><span id="caught" hidden role="status">Caught!</span><button id="autoCat" aria-pressed="true" title="Toggle autonomous behavior">Roam</button><select id="expression" aria-label="Cat expression"></select><select id="pose" aria-label="Cat pose"></select><select id="perch" aria-label="Cat placement"></select></div>
+</div>
+<div id="tools">
+<select id="item" aria-label="Selected item"></select><div id="colors"></div>
+<button id="style">Style 1</button><select id="pattern" hidden aria-label="Floor pattern"></select>
+<button class="icon" id="rotate" aria-label="Rotate" title="Rotate" ><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button>
+<button class="icon" id="store" aria-label="Put away" title="Put away" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v5H3zM5 10v10h14V10m-9 4h4"/></svg></button>
+<button class="icon" id="close" aria-label="Close" title="Close" ><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div></div></div>
+<script src="vendor/three.min.js"></script>
+<script src="src/cat/cat-antics.js"></script>
+<script src="src/cat/cat-mischief.js"></script>
+<script src="src/cat/cat-litter.js"></script>
+<script src="src/cat/cat-night.js"></script>
+<script src="src/cat/cat-life.js"></script>
+<script src="src/furniture.js"></script>
+<script src="src/room.js"></script>
+<script src="src/layout.js"></script>
+<script src="src/rooftop.js"></script>
+<script src="src/spills.js"></script>
+<script src="src/wreckage.js"></script>
+<script src="src/recap.js"></script>
+<script src="src/vacuum.js"></script>
+<script src="src/apartment.js"></script>
+</body>
+</html>
