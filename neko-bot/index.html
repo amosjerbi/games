@@ -48,11 +48,12 @@
 </section>
 <dialog id="receipt" aria-labelledby="receiptTitle">
  <h2 id="receiptTitle">Morning repairs</h2>
+ <div id="selfies" hidden><div id="selfieTrack" aria-label="Morning selfies, swipe for more"></div><div id="selfieFlash"></div><div id="selfieDots" aria-hidden="true"></div></div>
  <table aria-label="Repair costs by room">
   <thead><tr><th scope="col">Room</th><th scope="col">Items</th><th scope="col">Cost</th></tr></thead>
   <tbody id="breakdown"></tbody>
  </table>
- <h3 id="total"><span>Total</span> <span id="totalAmount"></span></h3>
+ <h3 id="total"><span id="totalLabel">Total</span> <span id="totalAmount"></span></h3>
  <button class="gold" id="replay">Play again</button>
 </dialog>
 <canvas aria-label="A quiet low-poly bedroom with a plain quilt and a curtained window"></canvas>
@@ -138,6 +139,7 @@
 <script src="src/rooftop.js"></script>
 <script src="src/spills.js"></script>
 <script src="src/wreckage.js"></script>
+<script src="src/selfie.js"></script>
 <script src="src/recap.js"></script>
 <script src="src/vacuum.js"></script>
 <script src="src/apartment.js"></script>

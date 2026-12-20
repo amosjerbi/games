@@ -150,7 +150,7 @@
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
  let zoomTime=0
  function nightZoom(){
-  return reducedMotion.matches?1:.73+.27*T.MathUtils.smoothstep(zoomTime,0,.82)
+  return (reducedMotion.matches?1:.73+.27*T.MathUtils.smoothstep(zoomTime,0,.82))*(tallView()?tallZoom(.9):1)
  }
  // Keep the close-up steady in the center. Pan only near the controls and edges.
  const projected=new T.Vector3()
@@ -160,9 +160,10 @@
   const x=view?.enabled?view.offsetX:0,y=view?.enabled?view.offsetY:0
   projected.copy(items.Cat.group.position).project(camera)
   const px=(projected.x+1)*w/2+x,py=(1-projected.y)*h/2+y
-  const margin=w*.17
-  const dx=px-clamp(px,margin,w-margin)
-  const dy=Math.max(0,py-h+Math.max(92,h*.17))
+  const margin=w*.17,tall=tallView()
+  // On tall screens the room is cropped, so ease the view toward the cat in both directions.
+  const dx=tall?(px-w/2)*.75:px-clamp(px,margin,w-margin)
+  const dy=tall?(py-h*.52)*.65:Math.max(0,py-h+Math.max(92,h*.17))
   const follow=reducedMotion.matches?1:1-Math.exp(-dt*14)
   camera.zoom=nightZoom()
   camera.setViewOffset(w,h,x+(dx-x)*follow,y+(dy-y)*follow,w,h)

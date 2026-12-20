@@ -118,8 +118,72 @@ function createRecap({rooms,damage,prices,cash,load,setMode}){
   shown=sum
   $('tourCost').textContent=cash(sum)
  }
+ // Phone portrait only: no room tour. The results are a swipeable gallery of selfies, the cat
+ // pulling faces in front of each wrecked room, with the total and Play again over every photo.
+ const phonePortrait=()=>innerWidth/innerHeight<.8
+ const faces=['Silly','Winking','Grinning','Curious']
+ function buildGallery(){
+  const hit=records.filter(r=>r.cost).sort((a,b)=>b.cost-a.cost)
+  const photos=[]
+  if(phonePortrait()&&hit.length&&globalThis.takeSelfies){
+   // At least four photos, one or more per wrecked room, at most eight.
+   const per=Math.max(1,Math.ceil(4/hit.length))
+   const width=Math.round(Math.min(720,innerWidth*Math.min(2,devicePixelRatio||1)))
+   const height=Math.round(width*innerHeight/innerWidth)
+   setMode('tour')
+   let face=0
+   try{
+    for(const record of hit){
+     if(photos.length>=8)break
+     load(record.room)
+     const pick=Array.from({length:Math.min(per,8-photos.length)},()=>faces[face++%faces.length])
+     for(const photo of takeSelfies(record.lines.map(line=>line.key),{faces:pick,width,height}))photos.push({...photo,record})
+    }
+   }catch(error){console.error(error)}
+  }
+  const on=photos.length>0
+  receipt.classList.toggle('gallery',on)
+  document.body.classList.toggle('selfieResult',on)
+  $('selfies').hidden=!on
+  $('totalLabel').textContent=on?'Total wreckage':'Total'
+  $('selfieTrack').replaceChildren()
+  $('selfieDots').replaceChildren()
+  if(!on)return
+  photos.forEach((photo,i)=>{
+   const room=photo.record.room.toLowerCase()
+   const slide=document.createElement('figure')
+   slide.className='shot'
+   slide.setAttribute('aria-label','Selfie '+(i+1)+' of '+photos.length)
+   const img=new Image()
+   img.src=photo.url
+   img.alt='The cat pulls a '+photo.face.toLowerCase()+' face in front of the wrecked '+room
+   const tag=document.createElement('figcaption')
+   tag.innerHTML='<b></b><span></span>'
+   tag.firstChild.textContent='Me vs the '+room
+   tag.lastChild.textContent=photo.record.lines.length+' broken · '+cash(photo.record.cost)
+   slide.append(img,tag)
+   $('selfieTrack').append(slide)
+   const dot=document.createElement('i')
+   $('selfieDots').append(dot)
+  })
+  $('selfieTrack').scrollLeft=0
+  markDot()
+  if(!reduced.matches)$('selfieFlash').animate([{opacity:.95},{opacity:0}],{duration:520,easing:'ease-out'})
+ }
+ function markDot(){
+  const track=$('selfieTrack')
+  const at=Math.round(track.scrollLeft/Math.max(1,track.clientWidth))
+  ;[...$('selfieDots').children].forEach((dot,i)=>dot.classList.toggle('on',i===at))
+ }
+ $('selfieTrack').addEventListener('scroll',markDot,{passive:true})
+ receipt.addEventListener('close',()=>{
+  receipt.classList.remove('gallery')
+  document.body.classList.remove('selfieResult')
+  $('selfieTrack').replaceChildren()
+ })
  function tally(){
   phase='total';elapsed=0
+  buildGallery()
   panel.hidden=true
   setMode('result')
   $('breakdown').replaceChildren()
@@ -167,7 +231,9 @@ function createRecap({rooms,damage,prices,cash,load,setMode}){
   // Only outstanding damage gets a tour stop. Keep all rooms on the receipt.
   records.sort((a,b)=>!a.lines.length-!b.lines.length)
   tour=records.filter(record=>record.lines.length)
-  show(0)
+  // Phones in portrait go straight to the selfie gallery.
+  if(phonePortrait())tally()
+  else show(0)
  }
  $('tourNextArrow').onclick=()=>{if(phase==='wait')show(index+1)}
  $('tourPrev').onclick=()=>{if(index>0)show(index-1)}

@@ -566,7 +566,7 @@ const coats=[0x35334c,0xfffdf6,0xeab485,0xfff3c9,0xffb66e]
 const fur=0xfffdf8,pink=0xf99aa8,gray=0x999493
 // Bend colored strips around the same ellipsoid as the head.
 // The narrow lids, moving pupil boundaries and mouth are separate curves.
-const expressions=['Auto','Grinning','Winking','Curious','Sleepy']
+const expressions=['Auto','Grinning','Winking','Curious','Sleepy','Silly']
 let expression=0
 const faceMaterial=paint(0xffffff).clone()
 faceMaterial.onBeforeCompile=paint(0xffffff).onBeforeCompile
@@ -602,13 +602,14 @@ function expressionMesh(mode,black=false){
   if(closed){
    line(ink,3,11,t=>[side*(43+t*128),321-15*t+(mode===4?90:-105)*t*(1-t)])
   }else{
-   const wide=mode===3
+   const wide=mode===3||mode===5
    const x=t=>side*(42+135*t)
    const top=t=>330-30*t-(wide?240:141)*t*(1-t)
    const bottom=t=>330-30*t+(wide?116:-27)*t*(1-t)
    const eye=t=>[x(t),top(t),x(t),bottom(t)]
    strip(0xffffff,0,eye,32,7)
-   strip(dark,1,t=>eye(.274+t*(wide?.36:.27)),16,7)
+   // Silly: pupils pulled in toward the nose, so the cat goes cross-eyed.
+   strip(dark,1,t=>eye((mode===5?.04:.274)+t*(wide?.36:.27)),16,7)
    line(dark,2,10,t=>[x(t),top(t)])
    line(dark,2,6,t=>[x(t),bottom(t)])
   }
@@ -617,10 +618,15 @@ function expressionMesh(mode,black=false){
   }
  }
  strip(black?0xff9c9e:0x967278,1,t=>[(t-.5)*23,352,(t-.5)*23,364-24*Math.abs(t-.5)])
- if(mode===1||mode===2){
+ if(mode===1||mode===2||mode===5){
   const lip=t=>[(2*t-1)*29,378+120*t*(1-t)]
   strip(0xf18ba5,0,t=>[lip(t)[0],377-6*(1-Math.abs(2*t-1)),...lip(t)])
   line(0x763c4a,1,6,lip)
+ }
+ if(mode===5){
+  // Tongue hanging out of one side of the grin, with a darker center line.
+  strip(0xff7f9b,2,t=>{const x=8+(t-.5)*44,tip=468-26*(2*t-1)**2;return [x,400,x,tip]},16,6)
+  line(0xd9546f,3,4,t=>[8,404+50*t])
  }
  for(const side of [-1,1])line(ink,3,8,t=>[side*42*t,369+4*t+31*t*(1-t)])
  const g=new T.BufferGeometry()
@@ -782,13 +788,27 @@ box(0,-.47,.12,1.14,.5,.025,0x30766e)
 for(let i=0;i<3;i++)ball(-.38+i*.38,-.23,.12,.19,.31-i*.08,.019,0x30766e,12,false)
 const defaultYaw=-5
 let yaw=defaultYaw,closeView=true,deskView=false
+// Tall phone screens: during the night, look down more steeply and come in closer
+// so the room fills the height instead of a thin band across the middle.
+const tallView=()=>innerWidth/innerHeight<.8&&document.body.dataset.mode==='play'
+// How much closer than the fit-to-width view the tall layout goes. Narrower screens need more to fill the height.
+const tallZoom=k=>Math.max(1,k*innerHeight/innerWidth)
+// Cut away walls between the viewer and the room, including their fixtures.
+function cutWalls(){
+ const side=camera.position.x>-5.2,back=camera.position.z>-3.95
+ items.Walls.pieces.forEach((piece,i)=>{
+  piece.visible=i===4||([2,3,6,8,10,13].includes(i)?side:i===11?side||back:back)
+ })
+ return {side,back}
+}
 function orbit(degrees){
  yaw=((degrees+180)%360+360)%360-180
  const angle=yaw*Math.PI/180,ratio=innerWidth/innerHeight
  const blend=Math.min(1,Math.abs(yaw)/32)
- const zoom=closeView?Math.max(1,1.48/ratio):Math.max(1.32,2.1/ratio)*(1-blend)+Math.max(1.8,2.36/ratio)*blend
+ const tall=tallView()
+ const zoom=(closeView?Math.max(1,1.48/ratio):Math.max(1.32,2.1/ratio)*(1-blend)+Math.max(1.8,2.36/ratio)*blend)
  camera.fov=2*Math.atan(Math.tan(13.2*Math.PI/180)*zoom)*180/Math.PI
- camera.position.set(1.48,8.65,15).applyAxisAngle(new T.Vector3(0,1,0),angle)
+ camera.position.set(1.48,tall?13.5:8.65,tall?10:15).applyAxisAngle(new T.Vector3(0,1,0),angle)
  camera.lookAt(0,1.48,0)
  if(closeView){camera.clearViewOffset();camera.aspect=ratio;camera.updateProjectionMatrix()}
  else camera.setViewOffset(innerWidth,innerHeight,-.055*(1-blend)*Math.min(innerWidth,1.6*innerHeight),.055*blend*Math.min(innerHeight,innerWidth),innerWidth,innerHeight)
@@ -804,10 +824,7 @@ function orbit(degrees){
  document.body.classList.toggle('desk',deskView)
  $('workView').setAttribute('aria-pressed',deskView)
  // Cut away walls between the viewer and the room, including their fixtures.
- const side=camera.position.x>-5.2,back=camera.position.z>-3.95
- items.Walls.pieces.forEach((piece,i)=>{
-  piece.visible=i===4||([2,3,6,8,10,13].includes(i)?side:i===11?side||back:back)
- })
+ const {side,back}=cutWalls()
  for(const name of ['Window','Clock'])items[name].cutaway=!side
  for(const name of ['Shelf','Print','Door','Pendant'])items[name].cutaway=!back
  $('closeView').setAttribute('aria-pressed',closeView)
