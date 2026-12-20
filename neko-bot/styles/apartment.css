@@ -26,6 +26,9 @@ body[data-mode=play]{background:radial-gradient(#24462b,#020602 83%)}
 #meter,#notice{left:50%;transform:translateX(-50%);background:#292442f5;color:#fff6e6;border-radius:22px;box-shadow:0 4px 14px #12092445;width:max-content}
 #meter{top:14px;padding:10px 22px 13px 12px;overflow:hidden;font-size:17px;gap:24px}
 #meter button{padding:7px 13px}
+#mute{display:grid;place-items:center;margin-left:-16px}
+#mute svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mute svg path:first-child{fill:currentColor}
 #bill{color:#ffda89;font-size:21px}
 #ticker{position:absolute;left:0;bottom:0;height:4px;background:#ffcc68}
 #hours{font-variant-numeric:tabular-nums}
@@ -45,6 +48,7 @@ dialog button{display:block;margin:12px auto 0;width:100%;background:#eee4d8}
  #editBar :is(select,button){font-size:11px;padding:8px 5px;max-width:25vw}
  #editBar{gap:4px}
  #meter{font-size:13px;gap:10px;padding:9px 12px 12px}
+ #mute{margin-left:-4px}
  #bill{font-size:16px}
 }
 #shuffle[hidden]{display:none!important}

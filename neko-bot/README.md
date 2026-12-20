@@ -24,4 +24,5 @@ Use the chevrons or arrow keys to choose a cat on the rooftop. Drag the 3D previ
 - `src/furniture.js` builds the additional Three.js furniture.
 - `src/layout.js` runs a local beam search. It tests furniture footprints, reserves the central doorway aisle and scores likely arrangements by room function and proximity. It needs no external model or network.
 - `roomInsets` in `src/layout.js` makes a room narrower: the bathroom pulls each side wall in by 1.8. `setInset` in `src/room.js` moves the walls and floor, and the cat, debris and drag limits all follow the shared `inset` value.
+- `src/music.js` loops `music/sweet-surprise-v2.mp3` as background music. It starts on the first click or key press (browsers block sound before that) and pauses while the tab is hidden. The speaker button next to the pause button in the night bar mutes it, and the choice is saved in `localStorage`.
 - `src/apartment.js` manages room snapshots, travel, damage and scoring. `styles/apartment.css` styles the picker and game controls.
