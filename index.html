@@ -64,6 +64,9 @@ const grid = document.getElementById('grid');
 // Display order: repo folder names or EXTERNAL ids. Anything not listed goes after, A to Z.
 const ORDER = ['little-moments', 'the-void', 'snowville', 'fireplace-zelda', 'sunfield', 'wrap-n-roll', 'megason'];
 
+// Repo folders or EXTERNAL ids to leave off the page. The game itself stays reachable by URL.
+const HIDDEN = ['the-void'];
+
 // Short card subtitles. They win over a game's own description.
 const SHORT = {
   'little-moments': 'Spend a quiet moment on a flowery hillside.',
@@ -122,8 +125,8 @@ async function render() {
   let games = [], failed = null;
   try { games = await findGames(); } catch (e) { failed = e; }
   const items = [
-    ...EXTERNAL.map(x => ({ id: x.id, el: card(x.url, x.title, SHORT[x.id] || x.desc, x.thumb) })),
-    ...games.map(g => {
+    ...EXTERNAL.filter(x => !HIDDEN.includes(x.id)).map(x => ({ id: x.id, el: card(x.url, x.title, SHORT[x.id] || x.desc, x.thumb) })),
+    ...games.filter(g => !HIDDEN.includes(g.folder)).map(g => {
       const href = enc(`${g.folder}/${g.entry}`);
       const el = card(href, g.folder.replace(/[-_]/g, ' '), SHORT[g.folder] || '', g.thumb && enc(g.folder + '/' + g.thumb));
       readMeta(href).then(({ title, desc }) => {
