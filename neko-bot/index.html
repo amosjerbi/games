@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neko vs Bot</title>
-<meta name="claude:search" content="Neko vs Bot is a cozy low-poly 3D cat game. Pick a cat on a moonlit rooftop, then spend one night smashing furniture across an apartment of five rooms (hallway, kitchen, living room, bedroom and bathroom) to run up the repair bill. A morning room tour adds up the damage, and Deco Home lets you redecorate each room. A cat-chaos and decorating game in a soft pastel style.">
+<meta name="claude:search" content="Neko vs Bot is a cozy low-poly 3D cat game. Pick a cat on a moonlit rooftop, then spend one night smashing furniture across an apartment of five rooms (hallway, kitchen, living room, bedroom and bathroom) to run up the repair bill. Morning selfies of the cat in each wrecked room add up the damage, and Deco Home lets you redecorate each room. A cat-chaos and decorating game in a soft pastel style.">
 <link rel="stylesheet" href="styles/room.css">
 <link rel="stylesheet" href="styles/apartment.css">
 <link rel="stylesheet" href="styles/recap.css">
@@ -34,21 +34,9 @@
 </section>
 <dialog id="chooseRoom"><h2>Through the door</h2><div id="routes"></div><button class="back">Stay here</button></dialog>
 <dialog id="paused"><h2>Night paused</h2><button class="gold back">Resume</button><button id="quit">End night</button></dialog>
-<section id="recap" hidden aria-label="Damage tour">
- <div id="tourTop">
-  <div id="tourTitle">
-   <small id="tourStep"></small>
-   <h2 id="tourRoom" aria-live="polite"></h2>
-  </div>
-  <b id="tourCost"></b>
- </div>
- <div id="repairLabels"></div>
- <button class="tourArrow" id="tourPrev" aria-label="Previous room"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
- <button class="tourArrow" id="tourNextArrow" aria-label="Next room"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20"/></svg></button>
-</section>
 <dialog id="receipt" aria-labelledby="receiptTitle">
  <h2 id="receiptTitle">Morning repairs</h2>
- <div id="selfies" hidden><div id="selfieTrack" aria-label="Morning selfies, swipe for more"></div><div id="selfieFlash"></div><div id="selfieDots" aria-hidden="true"></div></div>
+ <div id="selfies" hidden><div id="selfieTrack" aria-label="Morning selfies, swipe for more"></div><div id="selfieFlash"></div><div id="selfieDots" aria-hidden="true"></div><button class="selfieArrow" id="selfiePrev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button><button class="selfieArrow" id="selfieNext" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20"/></svg></button></div>
  <table aria-label="Repair costs by room">
   <thead><tr><th scope="col">Room</th><th scope="col">Items</th><th scope="col">Cost</th></tr></thead>
   <tbody id="breakdown"></tbody>

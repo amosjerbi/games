@@ -1,4 +1,4 @@
-// Phone-only morning selfies: the cat poses in front of the wreckage of a room with a paw up
+// Morning selfies: the cat poses in front of the wreckage of a room with a paw up
 // (holding the phone) and pulls funny faces. Each shot is captured as a full-screen photo.
 // Everything it moves (cat, face, camera) is put back afterwards.
 ;(()=>{
@@ -57,6 +57,8 @@
   if(spots.length){target.set(0,0,0);for(const v of spots)target.add(v.setY(0));target.divideScalar(spots.length)}
   else target.z=floor.min.z+2
   const photos=[]
+  // Wide photos (desktop): hold the lens further out and tilt down, so the face sits above the total.
+  const wide=width>height
   try{
    camera.clearViewOffset()
    camera.zoom=1
@@ -70,7 +72,7 @@
    camera.fov=2*Math.atan(halfHeight/cropScale)*180/Math.PI
    camera.updateProjectionMatrix()
    for(const face of faces){
-    const shot=poses[face]||poses.Silly
+    const pose=poses[face]||poses.Silly,shot={...pose,reach:pose.reach*(wide?1.45:1)}
     cat.style=4
     expression=expressions.indexOf(face)
     look(cat)
@@ -112,12 +114,12 @@
     const body=new T.Box3()
     cat.pieces.forEach(o=>o.visible&&body.expandByObject(o))
     const top=body.isEmpty()?1.2:body.max.y
-    camera.position.set(lens.x,top+.35,lens.z)
+    camera.position.set(lens.x,top+(wide?.6:.35),lens.z)
     // Look slightly down past the cat: its face sits just below the middle of the photo, above the
     // total, with the wrecked room filling the frame around and above it.
     camera.up.copy(up)
     const aim=g.position.clone().addScaledVector(back,-2)
-    camera.lookAt(aim.x,top*.55,aim.z)
+    camera.lookAt(aim.x,top*(wide?.1:.55),aim.z)
     camera.rotateZ(shot.roll*Math.PI/180)
     camera.updateMatrixWorld()
     renderer.render(scene,camera)
