@@ -19,6 +19,7 @@ body:not([data-mode=start],[data-mode=result]) #landing,body:not([data-mode=play
 button.gold,#editBar .gold{background:#ffd36b;box-shadow:none}
 /* The intro's main call to action runs wide. */
 #picker #startRun{min-width:min(340px,80vw)}
+#picker .actions{margin-top:clamp(10px,2.6dvh,28px)}
 :is(.actions,#editBar,dialog) button:hover{filter:brightness(1.07);transform:translateY(-2px)}
 #editBar,#meter,#notice{position:fixed;z-index:4;display:flex;align-items:center;gap:8px}
 #editBar{bottom:15px;right:16px}
