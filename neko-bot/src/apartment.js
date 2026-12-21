@@ -259,6 +259,11 @@
   $('chooseRoom').showModal()
  }
  $('exitRun').onclick=()=>{releaseKeys();$('paused').showModal()}
+ // Tapping the top bar (or the room name in it) also opens the room list, not only the door.
+ $('meter').addEventListener('click',e=>{
+  if(mode()!=='play'||e.composedPath().some(el=>el.matches?.('button:not(#where)')))return
+  doors()
+ })
  const arrows=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])
  const held=new Set()
  function releaseKeys(){held.clear();life.stopSteering()}

@@ -28,7 +28,7 @@
 </main>
 <div id="editBar"><button id="toCats">‹ Cats</button><select id="spaces" aria-label="Room"></select><button id="planAgain" title="Generate a new layout for this room">Redesign</button><button id="fromEdit" class="gold">Start night</button></div>
 <section id="run">
- <div id="meter"><button id="exitRun" aria-label="Pause night">Ⅱ</button><button id="mute" aria-label="Mute music" aria-pressed="false" title="Mute music"></button><span id="where"></span><span id="hours"></span><b id="bill" title="Whole-house mess"></b><div id="ticker"></div></div>
+ <div id="meter"><button id="exitRun" aria-label="Pause night">Ⅱ</button><button id="mute" aria-label="Mute music" aria-pressed="false" title="Mute music"></button><button id="where" aria-haspopup="dialog" title="Change room"></button><span id="hours"></span><b id="bill" title="Whole-house mess"></b><div id="ticker"></div></div>
  <div id="botStatus" role="status"></div>
  <div id="notice" role="status"></div>
 </section>
@@ -68,7 +68,7 @@
 <button id="shuffle" title="Randomize" aria-label="Randomize"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>Randomize</span></button>
 <button id="tidy" hidden>Tidy up</button>
 <div id="stamp" role="status"></div>
-<div id="shade"><div id="frame"></div><span id="rec"><i></i>REC</span><span id="cam">NIGHT SHOT · <span id="camTime">00:00:00</span></span></div>
+<div id="shade"><div id="frame"></div><span id="rec"><i></i>REC</span><span id="cam"><span id="camMode">NIGHT SHOT</span> · <span id="camTime">00:00:00</span></span></div>
 <div id="pins"></div>
 <aside id="bets" hidden aria-label="Bedtime bets">
 <header><span class="moon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><div><h2>Bedtime bets</h2><p>Which 3 things will the cat ruin by morning?</p></div><button id="cancelBets" aria-label="Cancel bets" title="Cancel">×</button></header>

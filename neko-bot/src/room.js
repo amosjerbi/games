@@ -1101,6 +1101,13 @@ function render(){
  glow.scale.setScalar(1.25+intensity)
  glow.material.color.copy(u.lampTint.value)
  glow.material.opacity=intensity*.38
+ // A room with the lamp or TV on is filmed in color; only a dark room gets the green night camera.
+ const tvOn=lighting.tv&&inRoom(items.Television)
+ const lit=intensity>0||tvOn
+ if(document.body.classList.contains('lit')!==lit)document.body.classList.toggle('lit',lit)
+ const camMode=document.getElementById('camMode')
+ const label=intensity>0?'LAMP ON':tvOn?'TV ON':'NIGHT SHOT'
+ if(camMode&&camMode.textContent!==label)camMode.textContent=label
  $('lightButton').setAttribute('aria-pressed',on)
  $('lightButton').title=$('lightButton').disabled?'Place the lamp from Inventory':on?'Turn lamp off':'Turn lamp on'
  $('mood').value=mood
