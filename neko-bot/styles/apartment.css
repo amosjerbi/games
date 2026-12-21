@@ -16,7 +16,9 @@ body:not([data-mode=start],[data-mode=result]) #landing,body:not([data-mode=play
 .actions{display:flex;gap:18px}
 .actions button,dialog button,#editBar button,#editBar select,#meter button{background:#fff4db;color:#392947;border-radius:16px;font-size:15px;font-weight:800;padding:12px 18px}
 .actions button{font-size:clamp(16px,1.5vw,22px);min-width:205px;padding:16px 26px;border-radius:24px}
-button.gold,#editBar .gold{background:#ff9a3c;box-shadow:none}
+button.gold,#editBar .gold{background:#ffd36b;box-shadow:none}
+/* The intro's main call to action runs wide. */
+#picker #startRun{min-width:min(340px,80vw)}
 :is(.actions,#editBar,dialog) button:hover{filter:brightness(1.07);transform:translateY(-2px)}
 #editBar,#meter,#notice{position:fixed;z-index:4;display:flex;align-items:center;gap:8px}
 #editBar{bottom:15px;right:16px}
@@ -52,7 +54,7 @@ dialog button{display:block;margin:12px auto 0;width:100%;background:#eee4d8}
  .actions button{min-width:0;font-size:14px;padding:13px 14px}
  /* Phones: a big, thumb-sized Start button. */
  #picker .actions{width:100%;justify-content:center}
- #picker #startRun{width:min(78vw,330px);font-size:21px;letter-spacing:-.01em;padding:18px 24px;border-radius:32px}
+ #picker #startRun{width:calc(100vw - 40px);max-width:440px;font-size:21px;letter-spacing:-.01em;padding:18px 24px;border-radius:32px}
  #picker #startRun:active{transform:scale(.97)}
  #picker p{max-width:320px}
  #editBar :is(select,button){font-size:11px;padding:8px 5px;max-width:25vw}
