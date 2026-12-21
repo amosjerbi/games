@@ -140,36 +140,71 @@ function createRecap({rooms,damage,prices,cash,load,setMode}){
   $('snaps').replaceChildren()
   $('selfieTrack').replaceChildren()
  })
+ // The receipt counts up row by row: each wrecked room's cost ticks up from $0 while the
+ // total rolls along with it, then the row and the total bump as it lands. Intact rooms flick by.
+ const lead=450,wreckTime=760,intactTime=170,gap=110
  function tally(){
   phase='total';elapsed=0
   buildGallery()
   setMode('result')
   $('breakdown').replaceChildren()
+  let at=lead
   for(const record of records){
    const row=document.createElement('tr')
    const count=record.lines.length
    row.classList.toggle('intact',!count)
-   row.innerHTML='<th scope="row">'+record.room+'</th><td>'+count+'</td><td>'+cash(record.cost)+'</td>'
+   row.innerHTML='<th scope="row"></th><td>0</td><td><span>'+cash(0)+'</span></td>'
+   row.firstChild.textContent=record.room
    $('breakdown').append(row)
+   record.start=at
+   record.time=count?wreckTime:intactTime
+   record.landed=false
+   at+=record.time+(count?gap:0)
   }
   receipt.showModal()
-  if(reduced.matches)elapsed=3000
+  if(reduced.matches)elapsed=at
   updateTotal()
   if(phase)schedule()
  }
+ const bump=(el,scale,ms)=>!reduced.matches&&el.animate([{transform:'scale(1)'},{transform:'scale('+scale+')'},{transform:'scale(1)'}],{duration:ms,easing:'cubic-bezier(.3,1.6,.5,1)'})
+ // A "+$X" chip rises off the total each time a room's cost lands in it.
+ function addChip(value){
+  if(reduced.matches)return
+  const chip=document.createElement('span')
+  chip.className='plus'
+  chip.textContent='+'+cash(value)
+  chip.setAttribute('aria-hidden','true')
+  $('total').append(chip)
+  chip.animate([{opacity:0,transform:'translateY(12px) scale(.8)'},{opacity:1,transform:'translateY(-6px) scale(1)',offset:.25},{opacity:0,transform:'translateY(-30px) scale(.95)'}],{duration:1000,easing:'ease-out'}).onfinish=()=>chip.remove()
+ }
  function updateTotal(){
-  const position=elapsed/560
-  const focus=Math.floor(position)
-  let amount=0
+  let amount=0,done=true
   records.forEach((r,i)=>{
-   amount+=Math.round(r.cost*ease((position-i)*1.15))
    const row=$('breakdown').children[i]
-   row.classList.toggle('pending',i>focus)
-   row.classList.toggle('adding',i===focus)
+   const t=clamp01((elapsed-r.start)/r.time)
+   const value=Math.round(r.cost*ease(t))
+   amount+=value
+   row.classList.toggle('pending',elapsed<r.start)
+   row.classList.toggle('adding',t>0&&t<1)
+   row.children[1].textContent=Math.round(r.lines.length*ease(t*1.4))
+   row.children[2].firstChild.textContent=cash(value)
+   if(t<1)done=false
+   else if(!r.landed){
+    r.landed=true
+    if(r.cost){
+     bump(row.children[2].firstChild,1.25,300)
+     bump($('totalAmount'),1.12,300)
+     addChip(r.cost)
+    }
+   }
   })
   $('totalAmount').textContent=cash(amount)
-  if(focus>=records.length){
-   if(!reduced.matches)$('totalAmount').animate([{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:380})
+  $('total').classList.toggle('counting',!done)
+  if(done){
+   if(!reduced.matches){
+    $('totalAmount').animate([{transform:'scale(1)',textShadow:'0 0 0 #ffd36b00'},{transform:'scale(1.3) rotate(-3deg)',textShadow:'0 0 22px #ffd36bee',offset:.35},{transform:'scale(.96)',offset:.7},{transform:'scale(1)',textShadow:'0 0 0 #ffd36b00'}],{duration:700,easing:'ease-out'})
+    $('total').animate([{backgroundPosition:'-120% 0'},{backgroundPosition:'220% 0'}],{duration:900,delay:120,easing:'ease-in-out'})
+   }
    stop()
   }
  }

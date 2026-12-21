@@ -114,3 +114,12 @@ body[data-mode=result] #catStage{width:min(41vw,48dvh,440px)}
  #snaps .snap{max-width:78px}
 }
 @media(max-height:540px) and (orientation:landscape),(max-width:660px) and (orientation:landscape){#snaps{margin:0 0 8px}#snaps .snap{max-width:58px;padding:3px 3px 8px}}
+/* Receipt count-up: the row being added glows, its cost pops as it lands, and the total rolls. */
+#breakdown td:last-child span{display:inline-block;transform-origin:right center}
+#breakdown .adding{background:linear-gradient(90deg,#ffd36b00,#ffd36b1f 30%,#ffd36b1f 70%,#ffd36b00)}
+#receipt #total{position:relative;background:linear-gradient(100deg,#fff0 40%,#ffe7a633 50%,#fff0 60%) -120% 0/60% 100% no-repeat}
+#totalAmount{display:inline-block;transition:color .25s,text-shadow .25s}
+#total.counting #totalAmount{color:#ffe7a6;text-shadow:0 0 14px #ffd36b88}
+#total .plus{position:absolute;right:2px;bottom:100%;margin-bottom:2px;padding:3px 9px;border-radius:999px;background:#ffd36b;color:#2a2148;
+ font-size:14px;font-weight:850;letter-spacing:-.01em;white-space:nowrap;pointer-events:none;box-shadow:0 4px 10px #0d082a55}
+#receipt.gallery #total .plus{right:50%;transform-origin:center;translate:50% 0}
