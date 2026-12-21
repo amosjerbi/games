@@ -206,6 +206,7 @@ function createMischief({body,has,point,distance,floorY,mishap}){
    }
   }
   if(a==='switch')r.draw=t=>{
+   if(globalThis.lampBlown)return
    if(t>3.3||![0,2,4].includes(Math.floor(t/.53)))return
    const u=lightUniforms
    temp(u.strength,'value',lighting.on?0:1.15)

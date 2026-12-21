@@ -36,7 +36,24 @@
   say('Vacuum cleaned '+n+'  −'+cash(prices[n]))
   render()
  }
+ // Smashing the cabinet blows the lamp on it: a flicker, then darkness for the rest of the night.
+ // The vacuum can repair the cabinet, but not the bulb, so the room stays on the night camera.
+ const blown=new Set()
+ let flicker=[]
+ function blowLamp(){
+  if(blown.has(here)||!inRoom(items.Lamp))return
+  blown.add(here)
+  globalThis.lampBlown=true
+  flicker.forEach(clearTimeout)
+  const room=here
+  flicker=[[0,false],[70,true],[140,false],[230,true],[300,false],[470,true],[520,false]].map(([ms,on])=>setTimeout(()=>{
+   if(here!==room||mode()!=='play')return
+   lighting.on=on
+   render()
+  },ms))
+ }
  function ruin(n,contact){
+  if(n==='Cabinet'&&contact&&mode()==='play')blowLamp()
   if(spills.has(n))spills.play(n,!!contact)
   else{
    wreckage.breakApart(n,contact)
@@ -137,10 +154,11 @@
    look(cat)
    lighting.mood=0
    lighting.level=80
-   lighting.on=mode()!=='tour'
+   lighting.on=mode()!=='tour'&&!blown.has(n)
    $('where').textContent=n
    for(const key of damage[n])ruin(key)
   }
+  globalThis.lampBlown=mode()==='play'&&blown.has(n)
   closeView=mode()==='play'
   if(closeView)camera.zoom=nightZoom()
   vacuum.enter(closeView?n:null)
@@ -189,6 +207,9 @@
   setMode('play')
   remaining=duration;busy=false;zoomTime=0
   for(const n of rooms)damage[n]=new Set()
+  blown.clear()
+  flicker.forEach(clearTimeout)
+  globalThis.lampBlown=false
   botSpeed=1
   $('botStatus').classList.remove('slowed')
   vacuum.reset()
