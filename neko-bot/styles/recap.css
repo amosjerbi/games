@@ -78,13 +78,13 @@ body[data-mode=result] #catStage{width:min(41vw,48dvh,440px)}
 #receipt.gallery #replay{position:absolute;z-index:1;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));width:auto;padding:15px;font-size:18px}
 
 /* Desktop and landscape: arrows to page through, and the total and button kept to a column. */
-#selfies .selfieArrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:clamp(44px,6.5dvh,64px);aspect-ratio:1;border-radius:50%;padding:0;display:grid;place-items:center;background:#fff5dc;transition:transform .15s,opacity .2s}
+#selfies .selfieArrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:clamp(44px,6.5dvh,64px);aspect-ratio:1;border-radius:50%;padding:0;display:grid;place-items:center;background:transparent;transition:transform .15s,opacity .2s}
 #selfiePrev{left:clamp(10px,3vw,40px)}
 #selfieNext{right:clamp(10px,3vw,40px)}
-#selfies .selfieArrow:hover:not(:disabled){background:#ffdb85;transform:translateY(-50%) scale(1.07)}
+#selfies .selfieArrow:hover:not(:disabled){background:transparent;transform:translateY(-50%) scale(1.12)}
 #selfies .selfieArrow:active:not(:disabled){transform:translateY(-50%) scale(.94)}
 #selfies .selfieArrow:disabled{opacity:0;pointer-events:none}
-#selfies .selfieArrow svg{width:48%;fill:none;stroke:#372646;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#selfies .selfieArrow svg{width:72%;fill:none;stroke:#fff;stroke-width:3.2;filter:drop-shadow(0 2px 5px #120a2cb3);stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:699px){#selfies .selfieArrow{display:none}}
 @media(min-width:700px){
  #receipt.gallery :is(#total,#replay){left:50%;right:auto;width:min(420px,calc(100% - 32px));transform:translateX(-50%)}
