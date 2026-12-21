@@ -123,3 +123,6 @@ body[data-mode=result] #catStage{width:min(41vw,48dvh,440px)}
 #total .plus{position:absolute;right:2px;bottom:100%;margin-bottom:2px;padding:3px 9px;border-radius:999px;background:#ffd36b;color:#2a2148;
  font-size:14px;font-weight:850;letter-spacing:-.01em;white-space:nowrap;pointer-events:none;box-shadow:0 4px 10px #0d082a55}
 #receipt.gallery #total .plus{right:50%;transform-origin:center;translate:50% 0}
+/* House style: every button (and the GitHub link styled as one) has 8px corners.
+   Colour swatches, selfie snapshots and the room-name link keep their own shapes. */
+:is(button,select,#corner a):not(.snap,#where,#colors button){border-radius:8px!important}
