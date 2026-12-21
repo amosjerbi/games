@@ -1,5 +1,31 @@
 # Neko vs Bot
 
+![Neko vs Bot: choose your cat on the rooftop](screenshots/hero.jpg)
+
+Smash furniture before the robot vacuum cleans it up. Pick a cat on the rooftop, wreck the apartment from midnight to 6 AM, kill the lights for night vision, and get a morning receipt with the cat's selfies.
+
+**Play it at [games.ajerbi.com/neko-bot](https://games.ajerbi.com/neko-bot/)**
+
+## Screenshots
+
+<table>
+ <tr>
+  <td align="center" width="33%"><img src="screenshots/phone-start.jpg" alt="Rooftop cat picker with the red cat and Start now" width="260"><br><sub>Choose your cat</sub></td>
+  <td align="center" width="33%"><img src="screenshots/phone-lit.jpg" alt="Lit kitchen: the cat bursts the fridge open for +$1,800" width="260"><br><sub>Lamp on: the night in color</sub></td>
+  <td align="center" width="33%"><img src="screenshots/phone-night-vision.jpg" alt="Kitchen in green night vision after the lamp is smashed" width="260"><br><sub>Smash the lamp: night vision</sub></td>
+ </tr>
+ <tr>
+  <td align="center"><img src="screenshots/phone-pause.jpg" alt="Pause popup with damage, things smashed and time until dawn" width="260"><br><sub>Pause: the night so far</sub></td>
+  <td align="center"><img src="screenshots/phone-receipt.jpg" alt="Morning receipt with selfie snapshots and the total" width="260"><br><sub>Morning repairs receipt</sub></td>
+  <td align="center"><img src="screenshots/phone-selfies.jpg" alt="Full-screen selfie of the cat in the wrecked kitchen" width="260"><br><sub>Selfies in every wrecked room</sub></td>
+ </tr>
+</table>
+
+![Deco Home: the hallway in the room editor](screenshots/deco-home.jpg)
+<sub>Deco Home: decorate each room, then start the night.</sub>
+
+## Run it locally
+
 Open [index.html](index.html) in a WebGL browser. The room runs offline without a build step. Keep the folders below beside the launch file.
 
 | Path | Contents |
@@ -9,6 +35,7 @@ Open [index.html](index.html) in a WebGL browser. The room runs offline without 
 | `src/room.js` | Three.js scene, furniture, inventory, lighting, and editing |
 | `src/spills.js` | Hinged doors, falling contents, spills and other reversible night reactions |
 | `src/cat/` | Cat movement, interactions, mischief, litter, and bedtime |
+| `screenshots/` | README images |
 | `vendor/three.min.js` | Local Three.js library |
 
 See the [cat guide](docs/CAT.md) for behaviors and how to add new interactions. The [original brief](docs/brief.txt) is also in `docs/`.
