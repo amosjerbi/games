@@ -33,7 +33,18 @@
  <div id="notice" role="status"></div>
 </section>
 <dialog id="chooseRoom"><h2>Through the door</h2><div id="routes"></div><button class="back">Stay here</button></dialog>
-<dialog id="paused"><h2>Night paused</h2><button class="gold back">Resume</button><button id="quit">End night</button></dialog>
+<dialog id="paused" aria-labelledby="pausedTitle">
+ <div class="pauseBadge" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M31 9a16 16 0 1 0 9 26A13 13 0 0 1 31 9Z"/></svg></div>
+ <h2 id="pausedTitle">Night paused</h2>
+ <p class="pauseWhere" id="pauseWhere"></p>
+ <dl class="pauseStats">
+  <div><dt>Damage</dt><dd id="pauseBill">$0</dd></div>
+  <div><dt>Smashed</dt><dd id="pauseCount">0</dd></div>
+  <div><dt>Until dawn</dt><dd id="pauseLeft">6h</dd></div>
+ </dl>
+ <button class="gold back" id="resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>Resume</button>
+ <button id="quit">End night<small>Skip to the morning receipt</small></button>
+</dialog>
 <dialog id="receipt" aria-labelledby="receiptTitle">
  <h2 id="receiptTitle">Morning repairs</h2>
  <div id="snaps" hidden aria-label="Morning selfies"></div>

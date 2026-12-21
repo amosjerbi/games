@@ -279,7 +279,17 @@
   releaseKeys()
   $('chooseRoom').showModal()
  }
- $('exitRun').onclick=()=>{releaseKeys();$('paused').showModal()}
+ // Pause: a snapshot of the night so far, then Resume or skip to the morning.
+ $('exitRun').onclick=()=>{
+  releaseKeys()
+  const left=Math.round(360*remaining/duration)
+  $('pauseWhere').textContent=here+' · '+$('hours').textContent
+  $('pauseBill').textContent=$('bill').textContent
+  $('pauseCount').textContent=rooms.reduce((n,r)=>n+damage[r].size,0)
+  $('pauseLeft').textContent=left>=60?Math.floor(left/60)+'h '+String(left%60).padStart(2,'0')+'m':left+'m'
+  $('paused').showModal()
+  $('resume').focus()
+ }
  // Tapping the top bar (or the room name in it) also opens the room list, not only the door.
  $('meter').addEventListener('click',e=>{
   if(mode()!=='play'||e.composedPath().some(el=>el.matches?.('button:not(#where)')))return
