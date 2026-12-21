@@ -1,5 +1,6 @@
-// End of the night: a gallery of selfies, the cat pulling faces in front of each wrecked room,
-// with the total and Play again over every photo. One animation loop owns the total.
+// End of the night: the receipt, with snapshots of the cat's selfies in front of each wrecked room.
+// Tap a snapshot for a full-screen, swipeable gallery; close it to return to the receipt.
+// One animation loop owns the total.
 function createRecap({rooms,damage,prices,cash,load,setMode}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const receipt=$('receipt')
@@ -46,10 +47,11 @@ function createRecap({rooms,damage,prices,cash,load,setMode}){
    }catch(error){console.error(error)}
   }
   const on=photos.length>0
-  receipt.classList.toggle('gallery',on)
-  document.body.classList.toggle('selfieResult',on)
-  $('selfies').hidden=!on
+  receipt.classList.remove('gallery')
+  document.body.classList.toggle('hasSnaps',on)
+  $('snaps').hidden=!on
   $('totalLabel').textContent=on?'Total wreckage':'Total'
+  $('snaps').replaceChildren()
   $('selfieTrack').replaceChildren()
   $('selfieDots').replaceChildren()
   if(!on)return
@@ -69,11 +71,45 @@ function createRecap({rooms,damage,prices,cash,load,setMode}){
    $('selfieTrack').append(slide)
    const dot=document.createElement('i')
    $('selfieDots').append(dot)
+   // Up to four snapshots on the receipt; the last one counts any photos left over.
+   if(i<4){
+    const snap=document.createElement('button')
+    snap.className='snap'
+    snap.style.setProperty('--tilt',[-5,3,-2,5][i]+'deg')
+    const thumb=new Image()
+    thumb.src=photo.url
+    thumb.alt=''
+    snap.append(thumb)
+    const more=photos.length-4
+    if(i===3&&more>0){
+     const badge=document.createElement('span')
+     badge.textContent='+'+more
+     snap.append(badge)
+    }
+    snap.setAttribute('aria-label','Open selfie '+(i+1)+' of '+photos.length+': me vs the '+room)
+    snap.onclick=()=>openGallery(i)
+    if(!reduced.matches)snap.animate([{opacity:0,transform:'translateY(14px) rotate(var(--tilt)) scale(.85)'},{opacity:1,transform:'rotate(var(--tilt))'}],{duration:420,delay:300+i*110,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'backwards'})
+    $('snaps').append(snap)
+   }
   })
-  $('selfieTrack').scrollLeft=0
+ }
+ function openGallery(i){
+  receipt.classList.add('gallery')
+  $('selfies').hidden=false
+  const track=$('selfieTrack')
+  track.scrollLeft=i*track.clientWidth
   markDot()
   if(!reduced.matches)$('selfieFlash').animate([{opacity:.95},{opacity:0}],{duration:520,easing:'ease-out'})
+  $('selfieClose').focus()
  }
+ function closeGallery(){
+  if(!receipt.classList.contains('gallery'))return
+  const at=Math.round($('selfieTrack').scrollLeft/Math.max(1,$('selfieTrack').clientWidth))
+  receipt.classList.remove('gallery')
+  $('selfies').hidden=true
+  ;($('snaps').children[Math.min(at,3)]||$('replay')).focus()
+ }
+ $('selfieClose').onclick=closeGallery
  function markDot(){
   const track=$('selfieTrack')
   const at=Math.round(track.scrollLeft/Math.max(1,track.clientWidth))
@@ -92,13 +128,16 @@ function createRecap({rooms,damage,prices,cash,load,setMode}){
  $('selfieNext').onclick=()=>turn(1)
  receipt.addEventListener('keydown',e=>{
   if(!receipt.classList.contains('gallery'))return
-  if(e.key==='ArrowLeft'){e.preventDefault();turn(-1)}
+  if(e.key==='Escape'){e.preventDefault();closeGallery()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();turn(-1)}
   else if(e.key==='ArrowRight'){e.preventDefault();turn(1)}
  })
  $('selfieTrack').addEventListener('scroll',markDot,{passive:true})
  receipt.addEventListener('close',()=>{
   receipt.classList.remove('gallery')
-  document.body.classList.remove('selfieResult')
+  document.body.classList.remove('hasSnaps')
+  $('selfies').hidden=true
+  $('snaps').replaceChildren()
   $('selfieTrack').replaceChildren()
  })
  function tally(){
