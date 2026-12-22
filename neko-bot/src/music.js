@@ -1,4 +1,4 @@
-// Background music. Browsers block sound until the player interacts, so the loop
+// Background music, and the mute button for all sound. Browsers block sound until the player interacts, so the loop
 // starts on the first click or key press. The mute choice is remembered.
 ;(()=>{
  const track=new Audio('music/sweet-surprise-v2.mp3')
@@ -15,8 +15,9 @@
   const muted=track.muted
   button.innerHTML=muted?icons.off:icons.on
   button.setAttribute('aria-pressed',muted)
-  button.setAttribute('aria-label',muted?'Unmute music':'Mute music')
-  button.title=muted?'Unmute music':'Mute music'
+  button.setAttribute('aria-label',muted?'Unmute sound':'Mute sound')
+  button.title=muted?'Unmute sound':'Mute sound'
+  sfx.setMuted(muted)
  }
  function play(){
   if(document.hidden||track.muted)return

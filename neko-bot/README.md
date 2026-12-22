@@ -35,6 +35,7 @@ Open [index.html](index.html) in a WebGL browser. The room runs offline without 
 | `src/room.js` | Three.js scene, furniture, inventory, lighting, and editing |
 | `src/spills.js` | Hinged doors, falling contents, spills and other reversible night reactions |
 | `src/cat/` | Cat movement, interactions, mischief, litter, and bedtime |
+| `src/sfx.js` | Sound effects, synthesized with Web Audio: a sound per object, the vacuum, the door and the receipt |
 | `screenshots/` | README images |
 | `vendor/three.min.js` | Local Three.js library |
 

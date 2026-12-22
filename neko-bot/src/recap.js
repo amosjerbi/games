@@ -4,7 +4,7 @@
 function createRecap({rooms,damage,prices,worth,cash,load,setMode}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const receipt=$('receipt')
- let records=[],elapsed=0,previous=0,frame=0,phase=''
+ let records=[],elapsed=0,previous=0,frame=0,phase='',ticked=0,counted=0
  const clamp01=n=>Math.min(1,Math.max(0,n))
  const ease=n=>1-(1-clamp01(n))**3
  function stop(){
@@ -95,6 +95,7 @@ function createRecap({rooms,damage,prices,worth,cash,load,setMode}){
  }
  function openGallery(i){
   receipt.classList.add('gallery')
+  sfx.shutter()
   $('selfies').hidden=false
   const track=$('selfieTrack')
   track.scrollLeft=i*track.clientWidth
@@ -144,7 +145,7 @@ function createRecap({rooms,damage,prices,worth,cash,load,setMode}){
  // total rolls along with it, then the row and the total bump as it lands. Intact rooms flick by.
  const lead=450,wreckTime=760,intactTime=170,gap=110
  function tally(){
-  phase='total';elapsed=0
+  phase='total';elapsed=0;ticked=0;counted=0
   buildGallery()
   setMode('result')
   $('breakdown').replaceChildren()
@@ -195,12 +196,19 @@ function createRecap({rooms,damage,prices,worth,cash,load,setMode}){
      bump(row.children[2].firstChild,1.25,300)
      bump($('totalAmount'),1.12,300)
      addChip(r.cost)
+     if(!reduced.matches)sfx.row()
     }
    }
   })
+  // Tick with the count, at most about 20 times a second.
+  if(!done&&amount!==counted&&elapsed-ticked>48){
+   ticked=elapsed;counted=amount
+   sfx.tick(amount/Math.max(1,records.reduce((sum,r)=>sum+r.cost,0)))
+  }
   $('totalAmount').textContent=cash(amount)
   $('total').classList.toggle('counting',!done)
   if(done){
+   if(amount)sfx.total()
    if(!reduced.matches){
     $('totalAmount').animate([{transform:'scale(1)',textShadow:'0 0 0 #ffd36b00'},{transform:'scale(1.3) rotate(-3deg)',textShadow:'0 0 22px #ffd36bee',offset:.35},{transform:'scale(.96)',offset:.7},{transform:'scale(1)',textShadow:'0 0 0 #ffd36b00'}],{duration:700,easing:'ease-out'})
     $('total').animate([{backgroundPosition:'-120% 0'},{backgroundPosition:'220% 0'}],{duration:900,delay:120,easing:'ease-in-out'})

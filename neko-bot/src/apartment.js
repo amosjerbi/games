@@ -23,7 +23,7 @@
  // Penalties for sloppy play. They stack with the half-speed power-up instead of cancelling it.
  // Getting caught next to the vacuum while it works sends it into turbo (x1.5) for 5 seconds. Re-breaking
  // something within 10 seconds of its repair annoys it: +10% speed for the night, up to +30%.
- let turbo=0,annoyed=0,spotArmed=true
+ let turbo=0,annoyed=0,spotArmed=true,touching=false
  const repairedAt={}
  const boost=()=>(turbo>0?1.5:1)*(1+annoyed)
  function badge(){
@@ -40,17 +40,24 @@
  function watchForCat(dt){
   turbo=Math.max(0,turbo-dt)
   const cat=items.Cat.group.position,bot=vacuum.position
-  const gap=vacuum.visible&&vacuum.working?Math.hypot(cat.x-bot.x,cat.z-bot.z):Infinity
+  const gapNow=vacuum.visible?Math.hypot(cat.x-bot.x,cat.z-bot.z):Infinity
+  const gap=vacuum.working?gapNow:Infinity
   if(spotArmed&&gap<1.15){
    spotArmed=false;turbo=5
+   sfx.spotted()
    say('Spotted! The vacuum goes turbo')
   }else if(!spotArmed&&turbo<=0&&gap>2.2)spotArmed=true
+  // Bumping into the bot. It has to move clear before it can bonk again.
+  if(gapNow<.8&&!touching){touching=true;sfx.bonk()}
+  else if(gapNow>1.1)touching=false
+  if(vacuum.visible&&(vacuum.cleaning||turbo>0&&vacuum.working))sfx.motor(vacuum.cleaning?.2:.12,botSpeed*boost())
   badge()
  }
  function recordDamage(n){
   const fixed=repairedAt[here]?.[n]
   if(fixed!==undefined&&fixed-remaining<10&&annoyed<.3){
    annoyed=Math.min(.3,Math.round((annoyed+.1)*10)/10)
+   sfx.annoyed()
    say('Fresh repair broken! Vacuum annoyed: +'+Math.round(annoyed*100)+'% speed')
   }
   if(repairedAt[here])delete repairedAt[here][n]
@@ -59,6 +66,7 @@
   damage[here].add(n)
   if(botSpeed===1&&houseScore()>=1200){
    botSpeed=.5
+   sfx.slowed()
    badge()
    say('Power-up! Vacuum at half speed until morning')
   }
@@ -68,6 +76,7 @@
   const value=worth(room,n)
   if(!damage[room].delete(n))return
   if(strikes[room])delete strikes[room][n]
+  sfx.fixed(room===here)
   ;(repairedAt[room]??={})[n]=remaining
   if(room!==here){
    say(room+' · Vacuum cleaned '+n+'  −'+cash(value))
@@ -86,6 +95,7 @@
  function blowLamp(){
   if(blown.has(here)||!inRoom(items.Lamp))return
   blown.add(here)
+  sfx.lamp()
   globalThis.lampBlown=true
   flicker.forEach(clearTimeout)
   const room=here
@@ -96,6 +106,8 @@
   },ms))
  }
  function ruin(n,contact){
+  // Rebuilding a room's old damage on entry is silent; only a fresh strike makes noise.
+  if(contact)sfx.smash(n,Math.max(1,hits(here,n)))
   if(n==='Cabinet'&&contact&&mode()==='play')blowLamp()
   if(spills.has(n)){
    // Each couch strike rebuilds the earlier ones already landed and animates only the newest.
@@ -142,7 +154,7 @@
  rooftop()
  const preview=catPreview()
  const breedIds=[0,1,3,4]
- const cycle=step=>choose((breedIds.indexOf(breed)+step+cats.length)%cats.length)
+ const cycle=step=>{sfx.pick();choose((breedIds.indexOf(breed)+step+cats.length)%cats.length)}
  $('prevCat').onclick=()=>cycle(-1)
  $('nextCat').onclick=()=>cycle(1)
  addEventListener('keydown',e=>{
@@ -256,14 +268,14 @@
   blown.clear()
   flicker.forEach(clearTimeout)
   globalThis.lampBlown=false
-  botSpeed=1;turbo=0;annoyed=0;spotArmed=true
+  botSpeed=1;turbo=0;annoyed=0;spotArmed=true;touching=false
   for(const r of rooms)repairedAt[r]={}
   badge()
   vacuum.reset()
   load('Hallway')
   if(fromRoof){
    busy=true
-   life.arriveFromRoof(()=>{busy=false})
+   life.arriveFromRoof(()=>{busy=false;sfx.land()})
   }
   $('notice').textContent=''
   previous=performance.now()
@@ -336,6 +348,7 @@
     go(door.position.clone(),false,()=>{
      busy=true
      transition={n,t:0}
+     sfx.door()
     })
    }
    $('routes').append(b)
