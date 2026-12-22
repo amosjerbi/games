@@ -504,6 +504,52 @@ function createCatLife(){
   enter('WALKING')
   return true
  }
+ // Night: walk to the litter box, hop in, squat with the tail up, then hop back out.
+ // onBusiness fires mid-squat, when the job is done.
+ function useLitter(onBusiness,done){
+  if(!has('Litter box'))return false
+  const nav=navigation(),seat=point('Litter box',0,supports['Litter box'].y,0)
+  const node=nav.nearest(nav.queue,seat,'Litter box',3.05)
+  if(!node)return false
+  reset()
+  command={target:seat,done,litter:{stage:'walk',seat,out:node.p.clone(),onBusiness}}
+  goal={action:'direct',node,at:node.p,lookAt:seat}
+  route=nav.path(node)
+  enter('WALKING')
+  return true
+ }
+ function litterStep(dt){
+  const L=command.litter,p=body.position
+  if(L.stage==='walk'){
+   if(route.length){walk(dt*2.55);rig.animate(elapsed,age,phase,true,null,null,0,goal);return}
+   L.stage='in';L.hop={start:p.clone(),end:L.seat.clone(),t:0}
+  }
+  if(L.stage==='in'||L.stage==='out'){
+   const h=L.hop
+   h.t=Math.min(1,h.t+dt/.42)
+   arc(h.start,h.end,h.t,p)
+   body.rotation.y+=turn(angle(h.start,h.end)-body.rotation.y)*Math.min(1,dt*9)
+   rig.animate(elapsed,age,phase,false,h,null,0,goal)
+   if(h.t<1)return
+   if(L.stage==='out'){const finish=command.done;command=null;reset();finish();return}
+   L.stage='squat'
+   goal={action:'litter',name:'Litter box'}
+   enter('INTERACTING')
+   body.rotation.y=angle(p,camera.position)
+  }
+  if(L.stage==='squat'){
+   rig.animate(elapsed,age,phase,false,null,'litter',0,goal)
+   const squat=clamp((age-.3)/.5,0,1)*(1-clamp((age-2.9)/.5,0,1))
+   const e=squat*squat*(3-2*squat)
+   for(const o of items.Cat.pieces){
+    if(!o.visible)continue
+    o.position.y-=.07*e
+    if(o.userData.tail)o.position.y+=.12*e
+   }
+   if(!L.paid&&age>=1.7){L.paid=true;L.onBusiness()}
+   if(age>=3.5){L.stage='out';L.hop={start:p.clone(),end:L.out.clone(),t:0}}
+  }
+ }
  // Use the same clearance as the route grid. Resolve each axis separately
  // so a diagonal step can slide along a wall or a piece of furniture.
  const direction=V(),tap=V()
@@ -546,6 +592,7 @@ function createCatLife(){
    }
    return
   }
+  if(command?.litter)return litterStep(dt)
   if(command&&state==='WALKING'){
    if(route.length)walk(dt*2.55)
    else{
@@ -642,7 +689,7 @@ function createCatLife(){
   renderer.render(scene,camera)
  }
  requestAnimationFrame(frame)
- return {arriveFromRoof,get arrivalTime(){return arrival?.time},navigation,floorLayout,floorY,steer,stopSteering,direct,litter,catchCat,lookAway,get guilty(){return !!guilty},edit,rest,reset,step,clean,mischief,drawMess:mischief.draw,clearFrame:mischief.clearFrame,get fallen(){return mishap.name},floorScale:()=>state==='WALKING' ? 0.73:.83,
+ return {useLitter,arriveFromRoof,get arrivalTime(){return arrival?.time},navigation,floorLayout,floorY,steer,stopSteering,direct,litter,catchCat,lookAway,get guilty(){return !!guilty},edit,rest,reset,step,clean,mischief,drawMess:mischief.draw,clearFrame:mischief.clearFrame,get fallen(){return mishap.name},floorScale:()=>state==='WALKING' ? 0.73:.83,
   get deskTarget(){return state==='INTERACTING'&&goal?.action==='desk'?goal.name:null},
   get airborne(){return !!jump},get state(){return state},get activity(){return goal?.action},spots:()=>zones(navigation())}
 }

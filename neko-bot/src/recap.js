@@ -1,7 +1,7 @@
 // End of the night: the receipt, with snapshots of the cat's selfies in front of each wrecked room.
 // Tap a snapshot for a full-screen, swipeable gallery; close it to return to the receipt.
 // One animation loop owns the total.
-function createRecap({rooms,damage,prices,cash,load,setMode}){
+function createRecap({rooms,damage,prices,worth,cash,load,setMode}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const receipt=$('receipt')
  let records=[],elapsed=0,previous=0,frame=0,phase=''
@@ -212,7 +212,7 @@ function createRecap({rooms,damage,prices,cash,load,setMode}){
   records=rooms.map(room=>{
    let cost=0
    const lines=[...damage[room]].map(key=>{
-    const value=prices[key]
+    const value=worth?worth(room,key):prices[key]
     cost+=value
     return {key,value}
    })

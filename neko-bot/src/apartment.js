@@ -1,6 +1,6 @@
 ;(()=>{
  const cats=[['黒猫','Kuro-neko','Black cat'],['白猫','Shiro-neko','White cat'],['招き猫','Maneki-neko','Lucky cat'],['赤猫','Aka-neko','Red cat']]
- const prices={Bathtub:2200,Sink:950,Washbasin:680,'Shoe bench':320,'Coat rack':190,Fridge:1800,Stove:1300,Sofa:1600,Table:540,Bed:1400,Desk:2700,Chair:460,Stool:160,'TV stand':1550,Box:35,'Litter box':120,Cabinet:400,Palm:210,Slippers:60,Shelf:430,Print:390,Clock:270,Window:960,Rug:310,Pendant:440}
+ const prices={Bathtub:2200,Sink:950,Washbasin:680,'Shoe bench':320,'Coat rack':190,Fridge:1800,Stove:1300,Sofa:1600,Table:540,Bed:1400,Desk:2700,Chair:460,Stool:160,'TV stand':1550,Box:35,'Litter box':100,Cabinet:400,Palm:210,Slippers:60,Shelf:430,Print:390,Clock:270,Window:960,Rug:310,Pendant:440}
  const rooms=Object.keys(plans),states={},damage={},duration=90
  let generation=0,transition=null,edited=false
  let here='Hallway',remaining=duration,busy=false,previous=0,noticeTime=0
@@ -8,14 +8,21 @@
  const setMode=m=>document.body.dataset.mode=m
  const cash=n=>'$'+n.toLocaleString('en-US')
  const wreckage=createWreckage(),spills=createSpills()
+ // The couch takes three strikes, each worth more; everything else breaks once.
+ // A completed cleanup removes the whole value and resets the strikes.
+ const strikes={},sofaTotals=[0,1600,2300,3200],maxStrikes={Sofa:3}
+ const hits=(room,n)=>strikes[room]?.[n]||0
+ const worth=(room,n)=>n==='Sofa'?sofaTotals[Math.min(3,hits(room,n))]:prices[n]
  function score(room){
   let sum=0
-  for(const key of damage[room])sum+=prices[key]
+  for(const key of damage[room])sum+=worth(room,key)
   return sum
  }
  const houseScore=()=>rooms.reduce((sum,n)=>sum+score(n),0)
  let botSpeed=1
  function recordDamage(n){
+  strikes[here]??={}
+  strikes[here][n]=hits(here,n)+1
   damage[here].add(n)
   if(botSpeed===1&&houseScore()>=1200){
    botSpeed=.5
@@ -25,15 +32,17 @@
  }
  const vacuum=createVacuum({rooms,damage,score,onClean:cleanUp})
  function cleanUp(room,n){
+  const value=worth(room,n)
   if(!damage[room].delete(n))return
+  if(strikes[room])delete strikes[room][n]
   if(room!==here){
-   say(room+' · Vacuum cleaned '+n+'  −'+cash(prices[n]))
+   say(room+' · Vacuum cleaned '+n+'  −'+cash(value))
    return
   }
   if(spills.has(n))spills.repair(n)
   else{wreckage.repair(n);stored.delete(n)}
-  showPayout(items[n],vacuum.position)
-  say('Vacuum cleaned '+n+'  −'+cash(prices[n]))
+  showPayout(items[n],vacuum.position,value)
+  say('Vacuum cleaned '+n+'  −'+cash(value))
   render()
  }
  // Smashing the cabinet blows the lamp on it: a flicker, then darkness for the rest of the night.
@@ -54,8 +63,11 @@
  }
  function ruin(n,contact){
   if(n==='Cabinet'&&contact&&mode()==='play')blowLamp()
-  if(spills.has(n))spills.play(n,!!contact)
-  else{
+  if(spills.has(n)){
+   // Each couch strike rebuilds the earlier ones already landed and animates only the newest.
+   if(maxStrikes[n]){spills.repair(n);spills.play(n,!!contact,Math.max(1,hits(here,n)))}
+   else spills.play(n,!!contact)
+  }else{
    wreckage.breakApart(n,contact)
    stored.add(n)
   }
@@ -65,7 +77,7 @@
   for(const {label} of payouts)label.remove()
   payouts.clear()
  }
- function showPayout(item,bot){
+ function showPayout(item,bot,amount=prices[item.name]){
   const bounds=new T.Box3()
   item.group.updateWorldMatrix(true,true)
   item.group.traverseVisible(o=>{if(o.isMesh)bounds.expandByObject(o)})
@@ -74,7 +86,7 @@
   const label=document.createElement('span')
   label.className='payout'
   if(bot){anchor.copy(bot);anchor.y+=1.45;label.style.color='#ffbc88'}
-  label.textContent=(bot?'−':'+')+cash(prices[item.name])
+  label.textContent=(bot?'−':'+')+cash(amount)
   label.setAttribute('role','status')
   $('run').append(label)
   payouts.add({label,anchor,start:remaining})
@@ -206,7 +218,7 @@
   $('receipt').close()
   setMode('play')
   remaining=duration;busy=false;zoomTime=0
-  for(const n of rooms)damage[n]=new Set()
+  for(const n of rooms){damage[n]=new Set();strikes[n]={}}
   blown.clear()
   flicker.forEach(clearTimeout)
   globalThis.lampBlown=false
@@ -233,14 +245,34 @@
   if(mode()!=='play')return
   lightUniforms.roomTint.value.set(0xcebee2)
  }
- const canBreak=n=>inRoom(items[n])&&prices[n]&&!damage[here].has(n)
+ const canBreak=n=>inRoom(items[n])&&prices[n]&&(maxStrikes[n]?hits(here,n)<maxStrikes[n]:!damage[here].has(n))
  function go(point,strike,done){
   if(busy||mode()!=='play')return
   releaseKeys()
   busy=life.direct(point,strike,()=>{busy=false;done()})
   if(!busy)say('No clear path')
  }
+ const checkCleared=()=>{
+  const cleared=rooms.every(r=>Object.keys(prices).every(k=>
+   states[r][all.length+4].includes(k)||damage[r].has(k)))
+  if(cleared)finish()
+ }
+ // The litter box isn't smashed: the cat hops in and does its business for $100.
+ function business(){
+  const n='Litter box'
+  if(busy||mode()!=='play'||!canBreak(n))return
+  releaseKeys()
+  busy=life.useLitter(()=>{
+   if(!canBreak(n))return
+   recordDamage(n)
+   showPayout(items[n],false,prices[n])
+   ruin(n,true)
+   render()
+  },()=>{busy=false;checkCleared()})
+  if(!busy)say('No clear path')
+ }
  function attack(n){
+  if(n==='Litter box')return business()
   if(!canBreak(n))return
   const item=items[n],target=item.group.position.clone()
   const height=Math.max(.21,Math.min(3.7,target.y||({Bed:1,Desk:1.4,Fridge:1.7,Table:1,Stove:1.3,Sofa:1,'TV stand':1.22,Rug:.21,Slippers:.21,Sink:1.4,Washbasin:1.3,Bathtub:1.1}[n]||.76)))
@@ -250,15 +282,12 @@
   const depth=solid&&!front?Math.min(solid[0],solid[1]):0
   go(target,{height,depth,hit(contact){
    if(!canBreak(n))return
-   showPayout(item)
-   ruin(n,contact)
+   const before=worth(here,n)
    recordDamage(n)
+   showPayout(item,false,worth(here,n)-before)
+   ruin(n,contact)
    render()
-  }},()=>{
-   const cleared=rooms.every(r=>Object.keys(prices).every(k=>
-    states[r][all.length+4].includes(k)||damage[r].has(k)))
-   if(cleared)finish()
-  })
+  }},checkCleared)
  }
  function doors(){
   if(busy)return
@@ -285,7 +314,7 @@
   const left=Math.round(360*remaining/duration)
   $('pauseWhere').textContent=here+' · '+$('hours').textContent
   $('pauseBill').textContent=$('bill').textContent
-  $('pauseCount').textContent=rooms.reduce((n,r)=>n+damage[r].size,0)
+  $('pauseCount').textContent=rooms.reduce((n,r)=>n+Object.values(strikes[r]||{}).reduce((a,b)=>a+b,0),0)
   $('pauseLeft').textContent=left>=60?Math.floor(left/60)+'h '+String(left%60).padStart(2,'0')+'m':left+'m'
   $('paused').showModal()
   $('resume').focus()
@@ -364,7 +393,7 @@
    o.position.x-=.93;o.rotation.y=-angle
   }
  }
- const recap=createRecap({rooms,damage,prices,cash,load,setMode})
+ const recap=createRecap({rooms,damage,prices,worth,cash,load,setMode})
  function finish(){
   clearPayouts()
   releaseKeys()

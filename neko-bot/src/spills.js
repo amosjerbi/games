@@ -108,19 +108,78 @@ function createSpills(){
    f.drop(f.hinge(f.p.slice(4,6),V(0,3.51,0)),.83,1.14,.02,tau,.08)
    f.drop(f.hinge(f.p.slice(6),V(.42,2.04,0)),-.64,1.38,.18,Math.PI/2,.18)
   },
+  // The cat does its business: a little swirl on the sand, stink lines drifting up and a fly.
   'Litter box'(f){
-   for(let i=0;i<42;i++){
-    const g=f.oval(.48*Math.sin(i*4),.21,.32*Math.cos(i),.058,.045,.06,i%2?ivory:0xbb9162)
-    f.drop(g,1.33*Math.cos(i*2.4),.61+(i%10)*.16,i*.013,Math.PI,.05)
+   const {group,oval,track}=f
+   const pile=group(0,.215,.05)
+   pile.name='Business'
+   for(const [y,r,c] of [[.03,.16,0x7a4b2c],[.09,.115,0x86542f],[.14,.075,0x7a4b2c],[.18,.04,0x8f5d35]])
+    oval(0,y,0,r,.055,r*.9,c,pile)
+   track(t=>{const s=.01+.99*smooth(t,0,.35);pile.scale.set(s,s,s)})
+   const stink=new T.MeshBasicMaterial({color:0x9cc35a,transparent:true,opacity:.8,depthWrite:false})
+   for(let i=0;i<3;i++){
+    const curve=new T.CatmullRomCurve3(Array.from({length:7},(_,k)=>V(.06*Math.sin(k*1.7+i),k*.08,0)))
+    const line=new T.Mesh(new T.TubeGeometry(curve,20,.024,6,false),stink)
+    line.position.set((i-1)*.15,.32,.05)
+    f.base.add(line)
+    undo.push(()=>{line.removeFromParent();line.geometry.dispose()})
+    // Keeps drifting after the strike animation ends, for as long as the mess stays.
+    line.onBeforeRender=()=>{
+     const u=(performance.now()*.00045+i/3)%1
+     line.position.y=.3+.42*u
+     line.scale.setScalar(.75+.5*u)
+     line.material.opacity=.8*Math.sin(Math.PI*u)
+    }
    }
-   f.save(f.p[9]);f.track(t=>f.p[9].position.y=.2-.11*smooth(t,0,.67))
+   undo.push(()=>stink.dispose())
+   const fly=oval(0,.55,.05,.035,.028,.045,0x231d26)
+   fly.onBeforeRender=()=>{
+    const a=performance.now()*.0026
+    fly.position.set(.36*Math.cos(a),.5+.1*Math.sin(a*2.7),.05+.28*Math.sin(a))
+   }
   },
+  // Three strikes. Earlier strikes rebuild already landed, so only the newest one animates.
   Sofa(f){
+   const {p,save,track,hinge,drop,tin,group,stage,stuffing}=f
+   // 1: the throw pillows fly.
+   stage(1)
    for(const [i,k] of [9,13].entries()){
     const x=i?1:-1
-    f.drop(f.p[k],x*.98,1.8+i*.51,i*.18,Math.PI/2,.16)
+    drop(p[k],x*.98,1.8+i*.51,i*.18,Math.PI/2,.16)
    }
-   f.stuffing()
+   stuffing(6,1)
+   if(f.level<2)return
+   // 2: seat cushions flung off, back cushions slump, springs pop out of the deck.
+   stage(2)
+   drop(p[7],-1.25,2.3,0,Math.PI,.16)
+   drop(p[11],1.4,2.7,.12,-Math.PI,.16)
+   for(const [i,o] of [p[8],p[12]].entries()){
+    save(o)
+    const r=o.rotation.x
+    track(t=>o.rotation.x=r+.5*smooth(t,.08+i*.06,.42+i*.06)+.06*Math.sin(14*t)*Math.exp(-4*t)*Number(t>.3))
+   }
+   for(const [i,x] of [-1.15,-.2,.95].entries()){
+    const coil=group(x,.74,.15+.1*(i%2))
+    for(let k=0;k<5;k++)tin(0,k*.06,0,.085-.008*(k%2),.018,0xc9cbd6,coil)
+    track(t=>{
+     const u=smooth(t,.1+i*.07,.3+i*.07)
+     coil.scale.set(1,.05+u*(1+.35*Math.sin(18*(t-.3))*Math.exp(-5*Math.max(0,t-.3))),1)
+     coil.rotation.z=.25*(i-1)*u
+    })
+   }
+   stuffing(10,1.2)
+   if(f.level<3)return
+   // 3: an arm and the front-left leg snap off, a back cushion is launched and the frame sags.
+   stage(3)
+   drop(hinge([p[6]],V(-1.94,.85,0)),-3.05,1.15,0,Math.PI/2,.19)
+   drop(hinge([p[1]],V(-1.84,.41,.66)),-2.5,2.05,.06,tau*1.5,.06)
+   drop(p[8],-.5,3.1,.1,Math.PI*1.5,.17)
+   const frame=hinge([p[0],p[2],p[3],p[4],p[5],p[10],p[12]],V(2.1,0,0))
+   track(t=>{
+    const settle=Math.max(0,t-.22)
+    frame.rotation.z=.068*smooth(t,0,.22)+.022*Math.sin(19*settle)*Math.exp(-5*settle)*Number(t>.22)
+   })
+   stuffing(18,1.5)
   },
   Chair(f){
    f.drop(f.hinge(f.p.slice(-2),V(0,1.19,-.24)),.42,1.74,.03,Math.PI/2,.2)
@@ -363,9 +422,12 @@ function createSpills(){
    })
   }
  }
- function play(name,animate){
+ function play(name,animate,level=1){
   const {group:base,pieces:p}=items[name],tracks=[]
-  const track=fn=>tracks.push(fn)
+  // Parts from earlier strikes are sampled late enough to have landed.
+  let shift=0
+  const track=fn=>{const s=shift;tracks.push(t=>fn(t+s))}
+  const stage=k=>shift=k<level?10:0
   function save(o){
    const parent=o.parent,position=o.position.clone(),rotation=o.quaternion.clone(),scale=o.scale.clone(),visible=o.visible
    undo.push(()=>{
@@ -467,13 +529,13 @@ function createSpills(){
     drop(o,o.position.x*.89,edge+.42*(i%2),i*.12,n==='Vase'||n==='Glass'?Math.PI/2:tau,.11)
    })
   }
-  function stuffing(){
-   for(let i=0;i<16;i++){
+  function stuffing(count=16,spread=1){
+   for(let i=0;i<count;i++){
     const tuft=oval(Math.sin(i)*.46,1.13,.2,.084,.07,.095,ivory)
-    drop(tuft,1.58*Math.cos(i*2.4),1.15+i%5*.34,i*.026,Math.PI,.064)
+    drop(tuft,1.58*spread*Math.cos(i*2.4+count),(1.15+i%5*.34)*spread,i*.026,Math.PI,.064)
    }
   }
-  reactions[name]({p,base,save,group,block,oval,tin,track,hinge,landing,drop,pool,sweep,stuffing})
+  reactions[name]({p,base,save,group,block,oval,tin,track,hinge,landing,drop,pool,sweep,stuffing,stage,level})
   for(const fn of tracks)fn(animate?0:4)
   repairs.set(name,undo.splice(0))
   if(animate)live.set(name,{tracks,time:0})
