@@ -182,5 +182,7 @@ function createVacuum({rooms,damage,score,onClean}){
    o.scale.setScalar(.065*(1-f))
   })
  }
- return {enter,remember,step,position:pos,reset,get intent(){return destination||room}}
+ return {enter,remember,step,position:pos,reset,get intent(){return destination||room},
+  // On screen in this room (not passing through the door), and whether it is mid-clean.
+  get visible(){return view===room&&phase!=='travel'},get cleaning(){return phase==='clean'},get working(){return ['approach','clean','signal','exit'].includes(phase)}}
 }

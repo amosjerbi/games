@@ -20,13 +20,46 @@
  }
  const houseScore=()=>rooms.reduce((sum,n)=>sum+score(n),0)
  let botSpeed=1
+ // Penalties for sloppy play. They stack with the half-speed power-up instead of cancelling it.
+ // Getting caught next to the vacuum while it works sends it into turbo (x1.5) for 5 seconds. Re-breaking
+ // something within 10 seconds of its repair annoys it: +10% speed for the night, up to +30%.
+ let turbo=0,annoyed=0,spotArmed=true
+ const repairedAt={}
+ const boost=()=>(turbo>0?1.5:1)*(1+annoyed)
+ function badge(){
+  const s=$('botStatus'),parts=[]
+  if(botSpeed<1)parts.push('½ speed')
+  if(annoyed)parts.push('+'+Math.round(annoyed*100)+'% annoyed')
+  if(turbo>0)parts.push('Turbo ×1.5')
+  const text=parts.join(' · ')
+  if(s.dataset.badge!==text){
+   if(text)s.dataset.badge=text;else delete s.dataset.badge
+  }
+  s.dataset.tone=turbo>0?'turbo':annoyed&&botSpeed===1?'annoyed':'slowed'
+ }
+ function watchForCat(dt){
+  turbo=Math.max(0,turbo-dt)
+  const cat=items.Cat.group.position,bot=vacuum.position
+  const gap=vacuum.visible&&vacuum.working?Math.hypot(cat.x-bot.x,cat.z-bot.z):Infinity
+  if(spotArmed&&gap<1.15){
+   spotArmed=false;turbo=5
+   say('Spotted! The vacuum goes turbo')
+  }else if(!spotArmed&&turbo<=0&&gap>2.2)spotArmed=true
+  badge()
+ }
  function recordDamage(n){
+  const fixed=repairedAt[here]?.[n]
+  if(fixed!==undefined&&fixed-remaining<10&&annoyed<.3){
+   annoyed=Math.min(.3,Math.round((annoyed+.1)*10)/10)
+   say('Fresh repair broken! Vacuum annoyed: +'+Math.round(annoyed*100)+'% speed')
+  }
+  if(repairedAt[here])delete repairedAt[here][n]
   strikes[here]??={}
   strikes[here][n]=hits(here,n)+1
   damage[here].add(n)
   if(botSpeed===1&&houseScore()>=1200){
    botSpeed=.5
-   $('botStatus').classList.add('slowed')
+   badge()
    say('Power-up! Vacuum at half speed until morning')
   }
  }
@@ -35,6 +68,7 @@
   const value=worth(room,n)
   if(!damage[room].delete(n))return
   if(strikes[room])delete strikes[room][n]
+  ;(repairedAt[room]??={})[n]=remaining
   if(room!==here){
    say(room+' · Vacuum cleaned '+n+'  −'+cash(value))
    return
@@ -222,8 +256,9 @@
   blown.clear()
   flicker.forEach(clearTimeout)
   globalThis.lampBlown=false
-  botSpeed=1
-  $('botStatus').classList.remove('slowed')
+  botSpeed=1;turbo=0;annoyed=0;spotArmed=true
+  for(const r of rooms)repairedAt[r]={}
+  badge()
   vacuum.reset()
   load('Hallway')
   if(fromRoof){
@@ -421,7 +456,8 @@
    const timecode='00:'+String(Math.floor(tape/60)).padStart(2,'0')+':'+String(tape%60).padStart(2,'0')
    if($('camTime').textContent!==timecode)$('camTime').textContent=timecode
    if(remaining<noticeTime)$('notice').textContent=''
-   vacuum.step(playTime*botSpeed)
+   watchForCat(playTime)
+   vacuum.step(playTime*botSpeed*boost())
    $('bill').textContent=cash(houseScore())
    const minutes=Math.floor(360*(1-remaining/duration))
    $('hours').textContent=(Math.floor(minutes/60)||12)+':'+String(minutes%60).padStart(2,'0')+' AM'
