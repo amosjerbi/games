@@ -317,7 +317,7 @@
   const depth=solid&&!front?Math.min(solid[0],solid[1]):0
   go(target,{height,depth,hit(contact){
    if(!canBreak(n))return
-   const before=worth(here,n)
+   const before=damage[here].has(n)?worth(here,n):0
    recordDamage(n)
    showPayout(item,false,worth(here,n)-before)
    ruin(n,contact)
