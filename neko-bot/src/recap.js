@@ -63,11 +63,7 @@ function createRecap({rooms,damage,prices,worth,cash,load,setMode}){
    const img=new Image()
    img.src=photo.url
    img.alt='The cat pulls a '+photo.face.toLowerCase()+' face in front of the wrecked '+room
-   const tag=document.createElement('figcaption')
-   tag.innerHTML='<b></b><span></span>'
-   tag.firstChild.textContent='Me vs the '+room
-   tag.lastChild.textContent=photo.record.lines.length+' broken · '+cash(photo.record.cost)
-   slide.append(img,tag)
+   slide.append(img)
    $('selfieTrack').append(slide)
    const dot=document.createElement('i')
    $('selfieDots').append(dot)
