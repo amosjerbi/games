@@ -1,0 +1,62 @@
+/* Family panel: the same card as the inventory, with everyone's moves. */
+#familyPanel{position:fixed;z-index:5;left:16px;top:76px;bottom:16px;width:min(350px,calc(100vw - 32px));display:flex;flex-direction:column;background:var(--paper);border:1px solid #31504933;border-radius:22px;box-shadow:0 8px 36px #32192542;overflow:hidden}
+body:not([data-mode=edit]) #familyPanel{display:none!important}
+#familyPanel header,#familyPanel footer{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 15px}
+#familyPanel header{padding-bottom:4px}
+#familyPanel h2{margin:0;font-size:20px}
+#closeFamily{font-size:21px;padding:4px 10px}
+#familyWho{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:6px;padding:4px 15px 8px}
+#familyWho button,#moveGroups button,#moves button{background:#efe7dc;font-size:12px}
+#familyWho button{padding:9px 2px}
+#findMove{margin:0 15px 8px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:600 13px system-ui,sans-serif}
+#moveGroups{display:flex;flex-wrap:wrap;gap:5px;padding:0 15px 9px}
+#moveGroups button{padding:6px 9px;border-radius:9px}
+#moves{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:6px;padding:2px 15px 12px;font-size:13px;line-height:1.5}
+#moves button{min-height:36px;padding:8px 9px;text-align:left;overflow-wrap:anywhere}
+#familyPanel button:not(:disabled):hover{background:#e6dbca}
+#familyButton[aria-expanded=true],#familyPanel button[aria-pressed=true]{background:#25564e;color:#fff}
+#familyPanel footer{border-top:1px solid #31504926}
+#familyPanel footer button{flex:1;background:#eee4d7;font-size:12px}
+@media(max-width:700px){
+ /* Leave the room in view above the list. */
+ #familyPanel{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:46dvh}
+ #moveGroups{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ #moveGroups button{flex:none}
+ body.familyOpen #dock{display:none}
+}
+@media(max-width:1040px){#familyButton span{display:none}}
+@media(max-height:500px){#familyPanel{top:5px;bottom:5px;height:auto}}
+/* Dad's task menu at night. */
+#tasks{position:fixed;z-index:5;right:16px;bottom:16px;width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - 110px);overflow:auto;padding:12px 15px 15px;background:var(--paper);color:var(--ink);border-radius:22px;box-shadow:0 8px 36px #12092466}
+#tasks[hidden]{display:none}
+#tasks header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#tasks h2{margin:0;font-size:18px}
+#closeTasks{font-size:21px;padding:4px 10px}
+#taskList{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#taskList button,#stopTask{background:#efe7dc;padding:9px 10px;font-size:13px;font-weight:700;text-align:left}
+#taskList small{display:block;margin-top:2px;font-size:11px;font-weight:500;opacity:.75}
+#taskList button[aria-pressed=true]{background:#25564e;color:#fff}
+#tasks button:not(:disabled):not([aria-pressed=true]):hover{background:#e6dbca}
+#stopTask{width:100%;margin-top:8px;text-align:center}
+@media(max-width:700px){#tasks{left:8px;right:8px;bottom:8px;width:auto}}
+/* Dad's question, over his head. */
+#ask{position:fixed;z-index:4;transform:translate(-50%,-100%);padding:10px 16px;border-radius:16px;background:#fffae9;color:#342949;font:800 16px system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px #12092455;pointer-events:none}
+#ask[hidden]{display:none}
+#ask:after{content:"";position:absolute;left:50%;top:100%;margin-left:-8px;border:8px solid transparent;border-top-color:#fffae9}
+#camTime:before{content:" · "}
+body[data-mode=play] #camTime{display:none}
+
+/* What Dad says when a child bothers him, and the clock that shows how annoyed he is. */
+#excuse{position:fixed;z-index:4;transform:translate(-50%,-100%);max-width:min(250px,calc(100vw - 24px));width:max-content;padding:9px 15px;border-radius:16px;background:#fffae9;color:#342949;font:800 15px/1.25 system-ui,sans-serif;text-align:center;box-shadow:0 4px 14px #12092455;pointer-events:none}
+#excuse[hidden],#annoy[hidden]{display:none}
+#annoy{position:fixed;z-index:4;left:50%;bottom:14px;margin-left:-94px;padding:0;background:none;border-radius:0;filter:drop-shadow(0 4px 0 #1209243d)}
+#annoy:active{transform:translateY(3px)}
+#annoy:focus-visible{outline:3px solid #ffcf71;outline-offset:3px}
+#annoy canvas{display:block;width:188px;height:152px;image-rendering:pixelated;filter:none;cursor:inherit}
+#annoy.full{animation:ring .16s steps(2) infinite}
+@keyframes ring{0%{transform:translateX(-4px)}100%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){#annoy.full{animation:none}}
+body.annoying #notice{bottom:176px}
+@media(max-width:600px){body.annoying #hero{bottom:172px}body.annoying #notice{bottom:216px}}
+/* Letters he has not said yet keep their place, so the bubble does not jump. */
+.unsaid{opacity:0}
