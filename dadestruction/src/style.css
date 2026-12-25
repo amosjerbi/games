@@ -208,3 +208,6 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 }
 /* A bigger boost button. It grows away from the helper, so nothing else moves. */
 @media(pointer:coarse){#boostButton{scale:1.18;transform-origin:left 70%}}
+/* More room between the helper and the boost button. */
+@media(pointer:coarse){#power{right:112px}}
+@media(pointer:coarse) and (max-height:500px){#power{right:96px}}
