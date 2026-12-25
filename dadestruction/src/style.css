@@ -206,3 +206,5 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
  #boostButton{bottom:calc(5% + 56px)}
  #power{width:68px;height:68px;right:80px}
 }
+/* A bigger boost button. It grows away from the helper, so nothing else moves. */
+@media(pointer:coarse){#boostButton{scale:1.18;transform-origin:left 70%}}
