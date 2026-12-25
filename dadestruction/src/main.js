@@ -1,6 +1,6 @@
 import * as T from 'three'
 import R from '@dimforge/rapier3d-compat'
-import {impact,glassSound,cueSound,pauseAudio} from './audio'
+import {impact,glassSound,swooshSound,cueSound,pauseAudio} from './audio'
 import {familyPowers} from './family'
 import {finale,recordAisle} from './finale'
 import {character} from './character'
@@ -143,11 +143,40 @@ let runPhase=0,duoView=0
 const keys=new Set()
 let side=1,steer=0,row=2,repeatIn=0
 let dash=0,touchBoost=false,swipes=new Map()
+let lean=0,leanSide=0
+// Touch swipes across the aisle whoosh, leave slanted speed lines and tip Dad into the move.
+// from is where Dad stood when the finger landed: a press may move him before the swipe registers.
+function swoosh(dir,from){
+ if(Math.abs(dir*(cfg.aisleHalfWidth-1.22)-from)<.3)return
+ swooshSound(dir)
+ if(reducedMotion.matches)return
+ lean=1
+ leanSide=dir
+ screen.set(pos.x,.95,pos.z).project(camera)
+ const lines=document.createElement('div')
+ lines.className='swoosh'
+ lines.style.left=(screen.x+1)*innerWidth/2+'px'
+ lines.style.top=(1-screen.y)*innerHeight/2+'px'
+ lines.style.setProperty('--dir',dir)
+ lines.innerHTML='<i></i>'.repeat(5)
+ lines.onanimationend=e=>{if(e.target===lines)lines.remove()}
+ document.body.append(lines)
+}
+const tip=new T.Quaternion(),flat=new T.Quaternion(),Z=new T.Vector3(0,0,1)
+function tilt(dt){
+ lean=Math.max(0,lean-dt/.28)
+ const angle=.24*lean*leanSide
+ player.rotation.z=angle
+ // The shadow stays flat on the floor while he leans.
+ flat.setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2)
+ shadow.quaternion.copy(tip.setFromAxisAngle(Z,-angle)).multiply(flat)
+}
 const boostButton=document.querySelector('#boostButton')
 function releaseInput(){
  keys.clear()
  swipes.clear()
- steer=dash=repeatIn=0
+ steer=dash=repeatIn=lean=0
+ tilt(0)
  touchBoost=false
  boostButton.classList.remove('held')
 }
@@ -213,7 +242,7 @@ function pointer(e){
 canvas.onpointerdown=e=>{
  if(paused||finished)return
  canvas.setPointerCapture(e.pointerId)
- swipes.set(e.pointerId,{x:e.clientX,y:e.clientY,swiped:false})
+ swipes.set(e.pointerId,{x:e.clientX,y:e.clientY,swiped:false,from:pos.x})
  dash=0
  pointer(e)
 }
@@ -224,6 +253,8 @@ canvas.onpointermove=e=>{
  // A sideways flick dashes Dad across. Restarting from here lets one finger swipe back and forth.
  if(Math.abs(dx)>cfg.swipeDistance&&Math.abs(dx)>Math.abs(dy)*1.3){
   dash=side=Math.sign(dx)
+  if(e.pointerType!=='mouse')swoosh(dash,swipe.from)
+  swipe.from=dash*(cfg.aisleHalfWidth-1.22)
   swipe.x=e.clientX
   swipe.y=e.clientY
   swipe.swiped=true
@@ -395,6 +426,7 @@ function animate(now){
  runPhase+=stride*1.14
  const sweep=Math.sin(covered*Math.PI*2)*.18
  dad.update(stride,side,shop.heights[row],boosting,runPhase,sweep)
+ tilt(dt)
  duoView=T.MathUtils.damp(duoView,duo?1:0,10,dt)
  const focusX=pos.x*(1-duoView)
  camera.position.set(focusX*.46,2.44+.33*duoView,pos.z+3.8+.66*duoView)

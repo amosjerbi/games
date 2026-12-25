@@ -101,6 +101,10 @@ export function impact(type,side,row,streak){
  if(streak%10===0)voice('sine',1320*scale,1760*scale,.22,.105)
 }
 // A display pane bursts: sharp crack, bright spray, then shards on the floor.
+export function swooshSound(side){
+ voice('noise',500,4200,.11,.55,side*.25)
+ voice('noise',3800,700,.17,.4,side*.6,.07)
+}
 export function glassSound(side){
  const pan=side*.5
  voice('noise',3600,2100,.045,.6,pan)
