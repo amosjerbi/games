@@ -322,14 +322,14 @@ startAisle()
 const cue=document.querySelector('#go')
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 let introTime=0
-// Later aisles: Dad revs his legs on the spot in the running view, then takes off.
-function chargeUp(dt){
- dad.update(dt,side,shop.heights[row],true,runPhase+introTime*3,0)
- dustIn-=dt
- if(dustIn<=0){dustIn=.04;dust.kick(dad.foot(heel))}
- dust.update(dt)
- camera.position.set(0,2.44,pos.z+3.8)
- camera.lookAt(0,1.04,pos.z-1.05)
+// Later aisles: Dad crouches and leans back for a beat, then springs into the run.
+function chargeUp(t){
+ const k=T.MathUtils.smoothstep(t,0,.55)
+ dad.update(0,side,shop.heights[row],true,.2,0)
+ player.scale.set(1+.14*k,1-.2*k,1+.14*k)
+ player.position.z=level.length/2+.22*k
+ camera.position.set(0,2.44,level.length/2+3.8)
+ camera.lookAt(0,1.04,level.length/2-1.05)
  draw(scene,foreground,camera,0)
 }
 function intro(dt){
@@ -337,7 +337,7 @@ function intro(dt){
  introTime+=dt
  const t=Math.min(1,introTime/introSeconds)
  if(t<1&&levelIndex){
-  chargeUp(dt)
+  chargeUp(t)
  }else if(t<1){
   dad.ready(t)
   const push=reducedMotion.matches?.55:T.MathUtils.smoothstep(t,0,.79)
@@ -347,7 +347,11 @@ function intro(dt){
   camera.lookAt(pos.x,1.02+.19*push,pos.z)
   draw(scene,foreground,camera,0)
  }else{
-  if(levelIndex)runPhase+=introTime*3
+  if(levelIndex){
+   player.scale.set(1,1,1)
+   pos.z=level.length/2
+   dust.kick(dad.foot(heel))
+  }
   document.body.classList.remove('intro')
   cueSound('start')
   cue.classList.add('play')
