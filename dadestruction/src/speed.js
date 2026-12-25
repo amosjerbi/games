@@ -32,7 +32,8 @@ export function speedPass(renderer){
     }
     if(rush>.01){
      // Tapered streaks racing outwards from the vanishing point.
-     vec2 spoke=ray*vec2(aspect,1.);
+     // Measured against the narrow side, so an upright phone gets streaks too.
+     vec2 spoke=ray*vec2(aspect,1.)/min(aspect,1.);
      float r=length(spoke),turn=atan(spoke.y,spoke.x)/6.28318+.5;
      for(int k=0;k<2;k++){
       float n=k==0?74.:118.,cell=floor(turn*n),seed=hash(cell+float(k)*200.);
@@ -51,24 +52,28 @@ export function speedPass(renderer){
    }`
  }))
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const touch=matchMedia('(pointer: coarse)')
  renderer.autoClear=false
  const horizon=new T.Vector3(),size=new T.Vector2()
  return (scene,foreground,camera,amount,rush=0,clock=0)=>{
   const blur=reduced.matches?0:amount
-  if(blur){
+  // Phones keep the boost streaks with Reduce Motion on; only the blur is dropped.
+  const streaks=reduced.matches&&!touch.matches?0:rush
+  const pass=blur>0||streaks>.01
+  if(pass){
    renderer.getDrawingBufferSize(size)
    target.setSize(size.x,size.y)
    horizon.set(camera.position.x,camera.position.y,camera.position.z-30).project(camera)
    uniforms.focus.value.set(.5+.5*horizon.x,.5+.5*horizon.y)
    uniforms.strength.value=blur
-   uniforms.rush.value=rush
+   uniforms.rush.value=streaks
    uniforms.clock.value=clock
    uniforms.aspect.value=camera.aspect
    renderer.setRenderTarget(target)
   }
   renderer.clear()
   renderer.render(scene,camera)
-  if(blur){
+  if(pass){
    renderer.setRenderTarget(null)
    quad.render(renderer)
   }

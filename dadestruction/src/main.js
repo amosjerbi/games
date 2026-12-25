@@ -158,9 +158,10 @@ let lean=0,leanSide=0
 function swoosh(dir,from){
  if(Math.abs(dir*(cfg.aisleHalfWidth-1.22)-from)<.3)return
  swooshSound(dir)
- if(reducedMotion.matches)return
- lean=1
- leanSide=dir
+ if(!reducedMotion.matches){
+  lean=1
+  leanSide=dir
+ }
  screen.set(pos.x,.95,pos.z).project(camera)
  const lines=document.createElement('div')
  lines.className='swoosh'

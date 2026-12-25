@@ -252,3 +252,18 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
   #replay{top:86.5dvh}
  }
 }
+
+/* Boost and helper rest in the bottom right corner. */
+@media(pointer:coarse){
+ #boost,#boost.powered{transform:none}
+ #boostButton{bottom:max(12px,env(safe-area-inset-bottom))}
+ #power{right:113px;bottom:0;transform:none}
+ #power[data-state=ready]{animation-name:ready-corner}
+ #boost,#boost.powered{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 11px)}
+ #boost #notice,#boost.powered #notice{bottom:calc(100% + 72px)}
+}
+@media(pointer:coarse) and (max-height:500px){
+ #power{right:94px}
+ #boost,#boost.powered{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 6px)}
+}
+@keyframes ready-corner{to{transform:scale(1.07)}}
