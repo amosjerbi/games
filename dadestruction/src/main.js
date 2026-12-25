@@ -96,6 +96,15 @@ function pricePopup({x,y,z,p}){
 }
 const flour=puffs(scene),dust=dustTrail(foreground),heel=new T.Vector3()
 let rush=0,rushClock=0,dustIn=0
+// Upright phones see only a narrow slice, so the running camera widens its lens
+// and steps back to fit the bat and both shelves. 0 in landscape, 1 on a tall phone.
+const tallness=()=>clamp((.75-camera.aspect)/.29,0,1)
+const runLens=()=>60+16*tallness()
+function chase(x,y,z,lookX,lookZ){
+ const k=1+.4*tallness()
+ camera.position.set(lookX+(x-lookX)*k,1.04+(y-1.04)*k,lookZ+(z-lookZ)*k)
+ camera.lookAt(lookX,1.04,lookZ)
+}
 function setLens(fov){
  if(Math.abs(camera.fov-fov)<.01)return
  camera.fov=fov
@@ -359,8 +368,8 @@ function chargeUp(t){
  dad.update(0,side,shop.heights[row],true,.2,0)
  player.scale.set(1+.14*k,1-.2*k,1+.14*k)
  player.position.z=level.length/2+.22*k
- camera.position.set(0,2.44,level.length/2+3.8)
- camera.lookAt(0,1.04,level.length/2-1.05)
+ setLens(runLens())
+ chase(0,2.44,level.length/2+3.8,0,level.length/2-1.05)
  draw(scene,foreground,camera,0)
 }
 function intro(dt){
@@ -371,6 +380,7 @@ function intro(dt){
   chargeUp(t)
  }else if(t<1){
   dad.ready(t)
+  setLens(60)
   const push=reducedMotion.matches?.55:T.MathUtils.smoothstep(t,0,.79)
   const clearance=reducedMotion.matches?3.1:3.1-1.4*T.MathUtils.smoothstep(t,.31,.56)
   const distance=Math.max(2.84-1.08*push,clearance/camera.aspect)
@@ -429,8 +439,7 @@ function animate(now){
  tilt(dt)
  duoView=T.MathUtils.damp(duoView,duo?1:0,10,dt)
  const focusX=pos.x*(1-duoView)
- camera.position.set(focusX*.46,2.44+.33*duoView,pos.z+3.8+.66*duoView)
- camera.lookAt(focusX*.62,1.04,pos.z-1.05)
+ chase(focusX*.46,2.44+.33*duoView,pos.z+3.8+.66*duoView,focusX*.62,pos.z-1.05)
  camera.updateMatrixWorld()
  family.run(dt,pos,side,shop.heights[row],boosting,runPhase,sweep,stride,shop,breakBox)
  effects(dt,duo)
@@ -461,7 +470,7 @@ function animate(now){
 function effects(dt,duo){
  rush=T.MathUtils.damp(rush,boosting?1:0,boosting?12:6,dt)
  rushClock+=dt
- if(!reducedMotion.matches)setLens(60+11*rush)
+ setLens(runLens()+(reducedMotion.matches?0:11*rush*(1-.5*tallness())))
  dustIn-=dt
  if(boosting&&dustIn<=0){
   dustIn=.028

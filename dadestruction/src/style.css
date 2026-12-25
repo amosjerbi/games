@@ -231,3 +231,24 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 .swoosh i:nth-child(5){top:56px;width:46px}
 @keyframes swoosh{0%{opacity:0;translate:calc(var(--dir) * -30px)}20%{opacity:1}100%{opacity:0;translate:calc(var(--dir) * 34px)}}
 .paused .swoosh,.finished .swoosh{display:none}
+/* Size the boost button directly, not by scaling, so it stays inside the screen edge. */
+@media(pointer:coarse){
+ #boostButton{scale:none;width:99px;height:99px}
+ #power{right:128px}
+}
+@media(pointer:coarse) and (max-height:500px){
+ #boostButton{width:80px;height:80px}
+ #power{right:108px}
+}
+/* Fit the part of the screen that is showing while a phone's address bar is out. */
+@supports(height:100dvh){
+ canvas,.victory,.opening{height:100dvh}
+ #finale h1{top:2dvh}
+ #tally{top:83.2dvh}
+ #replay{top:89dvh}
+ @media(max-aspect-ratio:1/1){
+  #finale h1{top:10dvh}
+  #tally{top:82dvh}
+  #replay{top:86.5dvh}
+ }
+}
