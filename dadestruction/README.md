@@ -119,3 +119,7 @@ This opens the title screen with a [DialKit](https://dialkit.dev) panel of slide
 You can also add `?dev` to the address of the built game. There the panel has **Copy** instead of **Save**.
 
 If your system has Reduce Motion turned on, the game skips the motion blur, speed lines and the falling animations in the title screen and finale.
+
+## Credits
+
+The music was made with [ElevenMusic](https://elevenmusic.io/).
