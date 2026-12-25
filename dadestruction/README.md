@@ -33,7 +33,7 @@ Tap or click to start (Enter or Space also works). Doing so during the title ani
 | Use a helper | `Space`, or tap its picture in the boost meter |
 | Pause | `Esc` |
 
-With a mouse or touch screen, press and hold on the side and height you want to hit, or swipe left or right to dash across. On touch screens, hold the round **BOOST** button to sprint.
+With a mouse or touch screen, press and hold on the side and height you want to hit, or swipe left or right to dash across. On touch screens, hold the round lightning button to sprint.
 
 ## How it works
 

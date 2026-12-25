@@ -211,3 +211,4 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 /* More room between the helper and the boost button. */
 @media(pointer:coarse){#power{right:112px}}
 @media(pointer:coarse) and (max-height:500px){#power{right:96px}}
+#boostButton svg{display:block;width:62%;height:62%;margin:auto;fill:#000;stroke:#000;stroke-width:1.5;stroke-linejoin:round;pointer-events:none}
