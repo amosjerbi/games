@@ -172,3 +172,19 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
  #title{--size:min(12vw,9vh)}
  #logo{left:11vw;top:8vh}
 }
+
+/* Touch screens get a hold-to-boost button above the damage total. */
+#boostButton{display:none;position:absolute;z-index:3;right:max(4vw,env(safe-area-inset-right));bottom:calc(4% + 110px);width:84px;height:84px;padding:0;border-radius:50%;border:4px solid #fff;background:#ffda29;color:#10192f;font:900 17px Rubik,Arial,sans-serif;box-shadow:0 6px 0 #9f4c0d;touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#boostButton.held{transform:translateY(4px);box-shadow:0 2px 0 #9f4c0d;background:#fff27a}
+#boostButton.empty{opacity:.45}
+@media(pointer:coarse){#boostButton{display:block}}
+.intro #boostButton,.finished #boostButton{display:none}
+@media(pointer:coarse) and (max-height:500px){#boostButton{width:68px;height:68px;font-size:14px;bottom:calc(4% + 112px)}}
+/* On touch screens the helper is a large button standing above the boost meter. */
+@media(pointer:coarse){
+ #boost.powered{padding-left:.55em}
+ #power{left:0;top:auto;bottom:calc(100% + 12px);width:76px;height:76px;transform:skew(9deg)}
+ #power[data-state=ready]{animation-name:ready-touch}
+ #boost.powered #notice{left:92px}
+}
+@keyframes ready-touch{to{transform:skew(9deg) scale(1.07)}}

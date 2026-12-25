@@ -142,6 +142,15 @@ const family=await familyPowers(renderer,scene,foreground)
 let runPhase=0,duoView=0
 const keys=new Set()
 let side=1,steer=0,row=2,repeatIn=0
+let dash=0,touchBoost=false,swipes=new Map()
+const boostButton=document.querySelector('#boostButton')
+function releaseInput(){
+ keys.clear()
+ swipes.clear()
+ steer=dash=repeatIn=0
+ touchBoost=false
+ boostButton.classList.remove('held')
+}
 const aimKeys={ArrowUp:1,KeyW:1,ArrowDown:-1,KeyS:-1}
 function aim(step){
  row=clamp(row+step,0,shop.heights.length-1)
@@ -154,9 +163,7 @@ function setPaused(next){
  if(next===paused)return
  paused=next
  pauseAudio(paused)
- keys.clear()
- steer=0
- repeatIn=0
+ releaseInput()
  pauseScreen.hidden=!paused
  document.body.classList.toggle('paused',paused)
  if(paused){
@@ -196,7 +203,7 @@ addEventListener('keydown',e=>{
  }
 })
 addEventListener('keyup',e=>keys.delete(e.code))
-addEventListener('blur',()=>{keys.clear();steer=0})
+addEventListener('blur',releaseInput)
 canvas.style.touchAction='none'
 function pointer(e){
  if(paused||finished)return
@@ -206,12 +213,33 @@ function pointer(e){
 canvas.onpointerdown=e=>{
  if(paused||finished)return
  canvas.setPointerCapture(e.pointerId)
+ swipes.set(e.pointerId,{x:e.clientX,y:e.clientY,swiped:false})
+ dash=0
  pointer(e)
 }
 canvas.onpointermove=e=>{
- if(canvas.hasPointerCapture(e.pointerId))pointer(e)
+ const swipe=swipes.get(e.pointerId)
+ if(!swipe||paused||finished)return
+ const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y
+ // A sideways flick dashes Dad across. Restarting from here lets one finger swipe back and forth.
+ if(Math.abs(dx)>cfg.swipeDistance&&Math.abs(dx)>Math.abs(dy)*1.3){
+  dash=side=Math.sign(dx)
+  swipe.x=e.clientX
+  swipe.y=e.clientY
+  swipe.swiped=true
+  steer=0
+ }else if(!swipe.swiped)pointer(e)
 }
-canvas.onlostpointercapture=()=>steer=0
+canvas.onlostpointercapture=e=>{swipes.delete(e.pointerId);steer=0}
+boostButton.onpointerdown=e=>{
+ e.preventDefault()
+ if(paused||finished)return
+ boostButton.setPointerCapture(e.pointerId)
+ touchBoost=true
+ boostButton.classList.add('held')
+}
+boostButton.onlostpointercapture=()=>{touchBoost=false;boostButton.classList.remove('held')}
+boostButton.oncontextmenu=e=>e.preventDefault()
 
 const levelName=document.querySelector('#levelName'),objective=document.querySelector('#objective')
 const distance=document.querySelector('#distance'),finish=document.querySelector('#finish')
@@ -241,8 +269,7 @@ function complete(){
  finished=true
  duckMusic()
  results.push(recordAisle(shop,level,broken,agorot-levelStart,family.collected))
- keys.clear()
- steer=0
+ releaseInput()
  const next=levels[levelIndex+1]
  document.body.classList.add('finished')
  if(!next){
@@ -322,12 +349,18 @@ function animate(now){
   if(introTime<cfg.introSeconds){frameId=requestAnimationFrame(animate);return}
  }
  const input=steer||Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))
- if(input)side=Math.sign(input)
+ if(input){side=Math.sign(input);dash=0}
  const duo=family.active==='girl'
- pos.x=duo?side*.86:clamp(pos.x+input*dt*cfg.lateralSpeed,-W+1.22,W-1.22)
+ const edge=W-1.22
+ if(duo)pos.x=side*.86
+ else if(dash){
+  const step=dt*cfg.dashSpeed
+  pos.x+=clamp(dash*edge-pos.x,-step,step)
+  if(pos.x===dash*edge)dash=0
+ }else pos.x=clamp(pos.x+input*dt*cfg.lateralSpeed,-edge,edge)
  cooldown=Math.max(0,cooldown-dt)
  if(!cooldown)boostHUD.classList.remove('penalty')
- const held=keys.has('ShiftLeft')||keys.has('ShiftRight')
+ const held=keys.has('ShiftLeft')||keys.has('ShiftRight')||touchBoost
  const wasBoosting=boosting
  boosting=held&&!cooldown&&boost>=(boosting?.01:5)
  if(boosting&&!wasBoosting)cueSound('boost')
@@ -402,6 +435,7 @@ function updateBoost(){
  const display=Math.floor(boost)+'%'
  if(percent.textContent!==display)percent.textContent=display
  boostHUD.classList.toggle('using',boosting)
+ boostButton.classList.toggle('empty',!boosting&&boost<5)
  }
 document.querySelector('#loading').remove()
 // Links to a specific aisle skip straight to the action.
