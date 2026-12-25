@@ -69,7 +69,7 @@ const HIDDEN = ['the-void'];
 
 // Short card subtitles. They win over a game's own description.
 const SHORT = {
-  'dadestruction': 'Smash up a supermarket with a baseball bat.',
+  'dadestruction': 'Smash away stuff with your kid.',
   'neko-bot': 'Smash furniture before the robot vacuum cleans it up.',
   'little-moments': 'Spend a quiet moment on a flowery hillside.',
   'the-void': 'Descend twelve depths and silence the void.',
@@ -78,6 +78,11 @@ const SHORT = {
   'sunfield': 'Run errands in a little truck.',
   'wrap-n-roll': 'A pixel-art rolling game.',
   'megason': 'Walk around a neon retro game shop.',
+};
+
+// Short card titles. They win over a game's own <title>.
+const TITLES = {
+  'dadestruction': 'Dadestruction',
 };
 
 const EXTERNAL = [
@@ -130,9 +135,9 @@ async function render() {
     ...EXTERNAL.filter(x => !HIDDEN.includes(x.id)).map(x => ({ id: x.id, el: card(x.url, x.title, SHORT[x.id] || x.desc, x.thumb) })),
     ...games.filter(g => !HIDDEN.includes(g.folder)).map(g => {
       const href = enc(`${g.folder}/${g.entry}`);
-      const el = card(href, g.folder.replace(/[-_]/g, ' '), SHORT[g.folder] || '', g.thumb && enc(g.folder + '/' + g.thumb));
+      const el = card(href, TITLES[g.folder] || g.folder.replace(/[-_]/g, ' '), SHORT[g.folder] || '', g.thumb && enc(g.folder + '/' + g.thumb));
       readMeta(href).then(({ title, desc }) => {
-        if (title) el.querySelector('h2').textContent = title;
+        if (title && !TITLES[g.folder]) el.querySelector('h2').textContent = title;
         if (desc && !SHORT[g.folder]) el.querySelector('p').textContent = desc;
       });
       return { id: g.folder, el };
