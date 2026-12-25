@@ -77,7 +77,7 @@ function pricePopup({x,y,z,p}){
  tag.dir='ltr'
  tag.textContent='₪'+(Number.isInteger(p.price)?p.price.toLocaleString('en-US'):p.price.toFixed(2))
  screen.set(x*.93,y,z).project(camera)
- const size=clamp(innerHeight*.032,18,32)*(matchMedia('(pointer: coarse)').matches?1.1:1)*(.8+Math.min(.45,p.price/46))
+ const size=clamp(innerHeight*.032,18,32)*(matchMedia('(pointer: coarse)').matches?.66:1)*(.8+Math.min(.45,p.price/46))
  const sign=Math.sign(x)
  // Stagger consecutive prices so a continuous streak stays readable.
  const lane=sequence++%3
