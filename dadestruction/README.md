@@ -42,6 +42,8 @@ With a mouse or touch screen, press and hold on the side and height you want to 
 - **Avoid the shoppers.** Bumping into one, or catching one with a low swing, costs up to 35% boost.
 - **Keep hitting** to build your streak. It pays ×2 at 25 hits, ×3 at 75 and ×5 at 150, and ends after 1.5 seconds without a smash or when you bump a shopper.
 - **Stars:** one for meeting the aisle target, two for 1.4 times it, three for 1.8 times.
+- **Unlockable bats:** collect stars to swap the wooden bat for a baguette (3), a frying pan (7) or a rubber chicken (12). Pick one after any aisle.
+- **Shoppers react:** they gasp at a 25 streak, film you at 75 and cheer at 150.
 - **Progress is saved** in your browser after each aisle, so you can continue later.
 - **Each aisle has a damage target.** You move on to the next aisle even if you miss it.
 

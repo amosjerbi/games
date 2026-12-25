@@ -108,6 +108,19 @@ export function swooshSound(side){
  voice('noise',900,1800,.18,1,side*.3,.02)
  voice('triangle',520,150,.16,.4,side*.35)
 }
+// Each unlocked bat has its own voice on top of the crash.
+export function batSound(id,side,streak){
+ const pan=side*.4
+ if(id==='pan'){
+  voice('triangle',890,860,.22,.22,pan)
+  voice('sine',1340,1300,.3,.12,pan)
+ }else if(id==='baguette'){
+  voice('noise',2600,900,.07,.3,pan)
+ }else if(id==='chicken'&&streak%4===1){
+  voice('sawtooth',700,1500,.09,.12,pan)
+  voice('sawtooth',1500,620,.16,.11,pan,.08)
+ }
+}
 export function flingSound(){
  voice('sine',190,55,.2,.6)
  voice('triangle',300,1100,.3,.2,0,.05)

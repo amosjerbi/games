@@ -9,11 +9,12 @@ export const starText=count=>'★'.repeat(count)+'☆'.repeat(3-count)
 
 // Storage can be full, blocked or edited by hand, so never trust or require it.
 export function load(aisles){
- const save={run:null,stars:[],best:0}
+ const save={run:null,stars:[],best:0,bat:'bat'}
  try{
   const data=JSON.parse(localStorage.getItem(KEY))
   if(Array.isArray(data?.stars))save.stars=data.stars.slice(0,aisles).map(n=>Math.min(3,Math.max(0,n|0)))
   if(data?.best>0)save.best=data.best
+  if(typeof data?.bat==='string')save.bat=data.bat
   const run=data?.run
   const count=n=>Number.isFinite(n)&&n>=0
   if(run&&Array.isArray(run.aisles)&&run.aisles.length>0&&run.aisles.length<aisles&&

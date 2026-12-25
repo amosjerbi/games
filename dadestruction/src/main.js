@@ -1,6 +1,6 @@
 import * as T from 'three'
 import R from '@dimforge/rapier3d-compat'
-import {impact,glassSound,swooshSound,flingSound,cueSound,pauseAudio} from './audio'
+import {impact,glassSound,swooshSound,flingSound,batSound,cueSound,pauseAudio} from './audio'
 import {familyPowers} from './family'
 import {finale,recordAisle} from './finale'
 import {character} from './character'
@@ -9,6 +9,7 @@ import {speedPass} from './speed'
 import {store as shelves} from './store'
 import {stageMusic,duckMusic} from './music'
 import {puffs} from './puffs'
+import {bats,unlocked,dressBat} from './bats'
 import {multiplier,starsFor,starText,load,store as keep} from './progress'
 import {dustTrail} from './dust'
 import {titleScreen} from './title'
@@ -44,6 +45,28 @@ if(!levels[levelIndex])levelIndex=0
 let level=levels[levelIndex],shop=shelves(scene,level)
 let covered=0,column=0,levelStart=0,broken=0,introSeconds=cfg.introSeconds
 const player=dad.group,pos=player.position
+// Best stars across the aisles decide which bats are open.
+const totalStars=()=>save.stars.reduce((sum,n)=>sum+(n||0),0)
+const choice=bats.find(b=>b.id===save.bat&&unlocked(b,totalStars()))||bats[0]
+let weapon=choice.id
+dressBat(dad.bat,weapon)
+function batPicker(box,fresh=[]){
+ box.replaceChildren(...bats.map(b=>{
+  const open=unlocked(b,totalStars()),button=document.createElement('button')
+  button.type='button'
+  button.disabled=!open
+  button.setAttribute('aria-pressed',String(b.id===weapon))
+  button.setAttribute('aria-label',open?b.name:b.name+', needs '+b.stars+' stars')
+  button.innerHTML='<b>'+b.icon+'</b><small>'+(open?(fresh.includes(b.id)?'NEW!':b.name):'★ '+b.stars)+'</small>'
+  button.onclick=()=>{
+   weapon=save.bat=b.id
+   dressBat(dad.bat,weapon)
+   if(!practice)keep(save)
+   batPicker(box,fresh)
+  }
+  return button
+ }))
+}
 foreground.add(player,sun.clone(),sky.clone())
 const W=cfg.aisleHalfWidth,L=Math.max(...levels.map(l=>l.length))/2+6,clamp=T.MathUtils.clamp
 world.createCollider(R.ColliderDesc.cuboid(6,.1,L).setTranslation(0,-.1,0))
@@ -135,6 +158,7 @@ function breakBox(item,quiet=false,counts=true){
   return
  }
  impact(level.type,Math.sign(item.x),item.row,chain)
+ batSound(weapon,Math.sign(item.x),chain)
  fragments(item,item.p.kind==='gold'?16:{food:2,bakery:3,toys:4,games:6,tech:6,tv:10}[level.type])
  if(item.glass){
   glassSound(Math.sign(item.x))
@@ -337,7 +361,9 @@ function complete(){
  releaseInput()
  const next=levels[levelIndex+1]
  const earned=starsFor(agorot-levelStart,level.goal)
+ const had=bats.filter(b=>unlocked(b,totalStars())).map(b=>b.id)
  if(!practice)record(earned,next)
+ const fresh=bats.filter(b=>unlocked(b,totalStars())&&!had.includes(b.id)).map(b=>b.id)
  document.body.classList.add('finished')
  if(!next){
   celebration=finale(renderer,results,dad,family,shekels,reducedMotion)
@@ -354,6 +380,7 @@ function complete(){
  document.querySelector('#resultStats').textContent=broken+' items smashed  •  ₪'+level.goal.toLocaleString('en-US')+' target '+(met?'met!':'missed')+'  •  best '+starText(Math.max(earned,save.stars[levelIndex]||0))
  document.querySelector('#nextName').textContent='NEXT   /   '+next.name+'  •  '+next.length+' m — '+next.hint
  advance.textContent='NEXT AISLE  ›'
+ batPicker(document.querySelector('#bats'),fresh)
  finish.hidden=false
  advance.focus({preventScroll:true})
 }
@@ -463,7 +490,7 @@ function animate(now){
  family.collect(dt,covered,pos.x)
  const vertical=Number(keys.has('ArrowUp')||keys.has('KeyW'))-Number(keys.has('ArrowDown')||keys.has('KeyS'))
  if(vertical&&(repeatIn-=dt)<=0){aim(vertical);repeatIn=.14}
- crowd.update(dt,pos,travel,side,shop.heights[row],level.length-covered,giant)
+ crowd.update(dt,pos,travel,side,shop.heights[row],level.length-covered,giant,chain>=150?3:chain>=75?2:chain>=25?1:0)
  bulk=T.MathUtils.damp(bulk,giant?1:0,9,dt)
  player.scale.setScalar(1+(cfg.family.giant.size-1)*bulk)
  const stride=travel/cfg.speed
@@ -545,6 +572,7 @@ function askContinue(run){
  const panel=document.querySelector('#saved'),yes=document.querySelector('#continue'),no=document.querySelector('#restart')
  const next=run.aisles.length
  document.querySelector('#savedStats').textContent='Aisle '+(next+1)+' / '+levels.length+'  •  '+levels[next].name+'  •  '+shekels(run.total)
+ batPicker(document.querySelector('#savedBats'))
  panel.hidden=false
  return new Promise(done=>{
   const pick=value=>{panel.hidden=true;done(value)}
