@@ -152,6 +152,9 @@ export async function catModel(){
  const path=new T.CatmullRomCurve3([[0,0,0],[.04,.2,-.21],[.11,.56,-.31],[.21,.72,-.27],[.32,.75,-.15]].map(v=>new T.Vector3(...v)))
  const tail=part(body,new T.TubeGeometry(path,10,.094,7),ginger,0,.56,-.48)
  oval(tail,cream,.32,.75,-.15,.107)
+ // Two round cheeks that only show while the cat twerks.
+ const cheeks=[-1,1].map(s=>oval(body,fur,s*.16,.6,-.47,.24,.25,.23))
+ for(const cheek of cheeks)cheek.visible=false
  function update(dt,time,jump,swipe){
   tail.rotation.z=.46*Math.sin(time*13)
   body.rotation.x=jump?-.12:.07*Math.sin(time*23)
@@ -186,8 +189,31 @@ export async function catModel(){
    leg.rotation.set(deg(tuck),0,s*deg(spread))
   }
  }
+ // The end-of-run dance: front paws planted, rear up and shaking, tail wagging,
+ // and the head looking back over a shoulder.
+ function twerk(time){
+  const beat=Math.sin(time*19),lift=.27+.17*beat,paw=.355
+  body.rotation.set(lift,.13*Math.sin(time*9.5),0)
+  // Rock around the front paws so they stay on the ground.
+  body.position.set(0,paw*Math.sin(lift),paw*(1-Math.cos(lift)))
+  cheeks.forEach((cheek,i)=>{
+   const bounce=Math.max(0,Math.sin(time*19+i*Math.PI))
+   cheek.visible=true
+   cheek.position.y=.6+.11*bounce
+   cheek.scale.set(.24,.25+.04*bounce,.23)
+  })
+  tail.rotation.set(-.3,0,.75*Math.sin(time*9.5))
+  tail.position.y=.64+.06*beat
+  head.rotation.set(-lift*.8,-1.9,.1*Math.sin(time*4.75))
+  for(const {leg,end} of legs)leg.rotation.x=end===1?-lift:-lift*.55
+ }
  function rest(){
   face.lids(0)
+  body.position.set(0,0,0)
+  body.rotation.set(0,0,0)
+  tail.position.y=.56
+  tail.rotation.set(0,0,0)
+  for(const cheek of cheeks)cheek.visible=false
   look(0,0)
   body.scale.setScalar(1)
   head.position.set(0,.89,.435)
@@ -197,5 +223,5 @@ export async function catModel(){
    leg.rotation.set(0,0,0)
   }
  }
- return {group,update,loaf,look,blink,rest}
+ return {group,update,loaf,look,blink,rest,twerk}
 }

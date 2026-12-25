@@ -291,12 +291,13 @@ export function finale(renderer,results,dad,family,shekels,reduced){
    const enter=(delay)=>reduced.matches?0:viewHeight*.6*(1-Math.min(1,Math.max(0,t-delay)/.4)**2)
    dad.cheer(t)
    girl.floss?.(t+.24)
-   const hop=Math.max(0,Math.sin(t*8))
-   cat.update(dt,t,hop>.2,false)
+   // Turned away so the camera gets the rear.
+   cat.group.rotation.y=2.3
+   if(cat.twerk){cat.twerk(t);cat.blink(dt)}
+   else cat.update(dt,t,false,false)
    dad.group.position.y=summit+enter(0)
    girl.group.position.y=summit+enter(.14)
-   cat.group.position.y=summit+enter(.26)+.51*STAR*hop
-   cat.group.rotation.z=.18*Math.sin(t*8)
+   cat.group.position.y=summit+enter(.26)
   }
   shoot(dt)
   renderer.clear()
@@ -314,6 +315,7 @@ export function finale(renderer,results,dad,family,shekels,reduced){
   renderer.setClearColor(color,alpha)
   renderer.shadowMap.enabled=shadows
   ring.visible=dad.bat.visible=girl.bat.visible=true
+  cat.rest?.()
   cast.forEach(({group},i)=>{
    parent.add(group)
    group.position.copy(original[i][0])
