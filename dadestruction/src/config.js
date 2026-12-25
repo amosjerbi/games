@@ -5,7 +5,7 @@ export const config={
   cat:{seconds:3,height:1.04,model:null,leaps:5,reach:.95},
 
  },
- musicVolume:.3, introSeconds:2.25, speedBlur:.068, streakSeconds:1.5,
+ musicVolume:.3, introSeconds:2.25, chargeSeconds:.75, speedBlur:.068, streakSeconds:1.5,
  speed:4.6, lateralSpeed:5.6, dashSpeed:16, swipeDistance:28, reach:1.64,
  boostSpeed:7.8, shopperPenalty:35, boostDrain:24, boostFillPerShekel:.13, goldBoost:40, roundSeconds:180,
  aisleHalfWidth:2.1, debrisLimit:100

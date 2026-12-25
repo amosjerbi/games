@@ -38,7 +38,7 @@ const world=new R.World({x:0,y:-13,z:0})
 let levelIndex=Number(new URLSearchParams(location.search).get('level'))-1
 if(!levels[levelIndex])levelIndex=0
 let level=levels[levelIndex],shop=store(scene,level)
-let covered=0,column=0,levelStart=0,broken=0
+let covered=0,column=0,levelStart=0,broken=0,introSeconds=cfg.introSeconds
 const player=dad.group,pos=player.position
 foreground.add(player,sun.clone(),sky.clone())
 const W=cfg.aisleHalfWidth,L=Math.max(...levels.map(l=>l.length))/2+6,clamp=T.MathUtils.clamp
@@ -176,7 +176,7 @@ function setPaused(next){
 }
 resume.onclick=()=>setPaused(false)
 function activateHelper(){
- if(paused||finished||introTime<cfg.introSeconds)return
+ if(paused||finished||introTime<introSeconds)return
  family.activate()
 }
 family.slot.onclick=activateHelper
@@ -254,6 +254,8 @@ function progress(){
  objective.classList.toggle('met',met)
 }
 function startAisle(){
+ // Only the first aisle gets the full wind-up.
+ introSeconds=levelIndex?cfg.chargeSeconds:cfg.introSeconds
  levelName.textContent=(levelIndex+1)+' / '+levels.length+'  '+level.name
  levelStart=agorot
  covered=column=broken=0
@@ -320,11 +322,23 @@ startAisle()
 const cue=document.querySelector('#go')
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 let introTime=0
+// Later aisles: Dad revs his legs on the spot in the running view, then takes off.
+function chargeUp(dt){
+ dad.update(dt,side,shop.heights[row],true,runPhase+introTime*3,0)
+ dustIn-=dt
+ if(dustIn<=0){dustIn=.04;dust.kick(dad.foot(heel))}
+ dust.update(dt)
+ camera.position.set(0,2.44,pos.z+3.8)
+ camera.lookAt(0,1.04,pos.z-1.05)
+ draw(scene,foreground,camera,0)
+}
 function intro(dt){
  if(document.hidden)return
  introTime+=dt
- const t=Math.min(1,introTime/cfg.introSeconds)
- if(t<1){
+ const t=Math.min(1,introTime/introSeconds)
+ if(t<1&&levelIndex){
+  chargeUp(dt)
+ }else if(t<1){
   dad.ready(t)
   const push=reducedMotion.matches?.55:T.MathUtils.smoothstep(t,0,.79)
   const clearance=reducedMotion.matches?3.1:3.1-1.4*T.MathUtils.smoothstep(t,.31,.56)
@@ -333,6 +347,7 @@ function intro(dt){
   camera.lookAt(pos.x,1.02+.19*push,pos.z)
   draw(scene,foreground,camera,0)
  }else{
+  if(levelIndex)runPhase+=introTime*3
   document.body.classList.remove('intro')
   cueSound('start')
   cue.classList.add('play')
@@ -344,9 +359,9 @@ function animate(now){
  if(paused||finished)return
  const dt=clamp((now-last)*.001,0,.05)
  last=now
- if(introTime<cfg.introSeconds){
+ if(introTime<introSeconds){
   intro(dt)
-  if(introTime<cfg.introSeconds){frameId=requestAnimationFrame(animate);return}
+  if(introTime<introSeconds){frameId=requestAnimationFrame(animate);return}
  }
  const input=steer||Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))
  if(input){side=Math.sign(input);dash=0}
