@@ -436,6 +436,7 @@ function updateBoost(){
  if(percent.textContent!==display)percent.textContent=display
  boostHUD.classList.toggle('using',boosting)
  boostButton.classList.toggle('empty',!boosting&&boost<5)
+ boostButton.style.setProperty('--fill',boost.toFixed(1)+'%')
  }
 document.querySelector('#loading').remove()
 // Links to a specific aisle skip straight to the action.

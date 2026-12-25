@@ -212,3 +212,11 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 @media(pointer:coarse){#power{right:112px}}
 @media(pointer:coarse) and (max-height:500px){#power{right:96px}}
 #boostButton svg{display:block;width:62%;height:62%;margin:auto;fill:#000;stroke:#000;stroke-width:1.5;stroke-linejoin:round;pointer-events:none}
+
+/* On touch screens the button is the boost meter. The bar is hidden but keeps its space, so the helper stays put. */
+@media(pointer:coarse){
+ #boost{background:none;border-color:transparent}
+ #boost>span,#percent,#gauge{visibility:hidden}
+ #boostButton,#boostButton.held,#boostButton.empty{opacity:1;background:linear-gradient(to top,#ffda29 var(--fill,0%),#ffffffd9 var(--fill,0%))}
+ #boost.penalty~#boostButton{background:linear-gradient(to top,#ff334b var(--fill,0%),#ffffffd9 var(--fill,0%))}
+}
