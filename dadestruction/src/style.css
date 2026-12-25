@@ -206,22 +206,3 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
  #boostButton{bottom:calc(5% + 56px)}
  #power{width:68px;height:68px;right:80px}
 }
-/* Larger boost controls on touch screens. */
-@media(pointer:coarse){
- #boost,#boost.powered{font-size:24px}
- #gauge{width:8em;height:.55em}
- #boostButton{width:108px;height:108px;font-size:22px;bottom:calc(5% + 76px)}
- #power{width:96px;height:96px;right:120px}
- #boost #notice,#boost.powered #notice{bottom:calc(100% + 136px)}
-}
-/* In portrait the controls sit above the total, so a large sum never runs into the meter. */
-@media(pointer:coarse) and (max-aspect-ratio:1/1){
- #boost,#boost.powered{bottom:calc(4% + 100px)}
- #boostButton{bottom:calc(4% + 176px)}
-}
-@media(pointer:coarse) and (max-height:500px){
- #boost,#boost.powered{font-size:21px}
- #boostButton{width:88px;height:88px;font-size:18px;bottom:calc(5% + 66px)}
- #power{width:80px;height:80px;right:100px}
- #boost #notice,#boost.powered #notice{bottom:calc(100% + 112px)}
-}
