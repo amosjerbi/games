@@ -188,3 +188,21 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
  #boost.powered #notice{left:92px}
 }
 @keyframes ready-touch{to{transform:skew(9deg) scale(1.07)}}
+
+/* Touch screens: the total on the left, boost and helper side by side on the right. */
+@media(pointer:coarse){
+ #damage{left:0;right:auto;text-align:left;font-size:clamp(26px,3.6vw,62px);min-width:5.6em;padding:.22em 1.1em .25em .4em;clip-path:polygon(0 0,calc(100% - var(--slant)) 0,100% 100%,0 100%)}
+ #damage::before,#damage::after{left:auto;transform:scaleX(-1)}
+ #damage::before{right:.115em}
+ #damage::after{right:.30em}
+ #streak span{text-align:left}
+ #boost,#boost.powered{left:auto;right:max(4vw,env(safe-area-inset-right));padding:.22em .55em .4em}
+ #gauge{width:7em}
+ #boostButton{bottom:calc(5% + 58px)}
+ #power{left:auto;right:96px;bottom:calc(100% + 16px)}
+ #boost #notice,#boost.powered #notice{left:auto;right:0;bottom:calc(100% + 108px)}
+}
+@media(pointer:coarse) and (max-height:500px){
+ #boostButton{bottom:calc(5% + 56px)}
+ #power{width:68px;height:68px;right:80px}
+}

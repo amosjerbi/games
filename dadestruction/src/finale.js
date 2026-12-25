@@ -286,7 +286,8 @@ export function finale(renderer,results,dad,family,shekels,reduced){
     replay.focus({preventScroll:true})
     for(const {group} of cast)group.visible=true
    }
-   const t=reduced.matches?.35:time
+   // The family keeps dancing with Reduce Motion on; only the fly-in and camera moves stop.
+   const t=time
    const enter=(delay)=>reduced.matches?0:viewHeight*.6*(1-Math.min(1,Math.max(0,t-delay)/.4)**2)
    dad.cheer(t)
    girl.floss?.(t+.24)
