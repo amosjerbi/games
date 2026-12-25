@@ -1,0 +1,413 @@
+import * as T from 'three'
+import R from '@dimforge/rapier3d-compat'
+import {impact,glassSound,cueSound,pauseAudio} from './audio'
+import {familyPowers} from './family'
+import {finale,recordAisle} from './finale'
+import {character} from './character'
+import {shoppers} from './shoppers'
+import {speedPass} from './speed'
+import {store} from './store'
+import {stageMusic,duckMusic} from './music'
+import {puffs} from './puffs'
+import {dustTrail} from './dust'
+import {titleScreen} from './title'
+import {config as cfg,levels} from './config'
+
+const canvas=document.querySelector('#game')
+let opening=true,paused=false,finished=false,celebration=null
+const results=[]
+const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
+const draw=speedPass(renderer),foreground=new T.Scene()
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(60,1,.035,55)
+scene.background=new T.Color('#ffecd2')
+scene.fog=new T.FogExp2('#fff4df',.076)
+const sky=new T.HemisphereLight(0xfffaff,0xffe2ce,2.15)
+scene.add(sky)
+const sun=new T.DirectionalLight(0xfff7e3,1.72)
+sun.position.set(-3,7,4);scene.add(sun)
+function resize(){
+ if(celebration)return
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
+ renderer.setSize(innerWidth,innerHeight,false)
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
+ if(paused||finished)draw(scene,foreground,camera,0)
+}
+resize();addEventListener('resize',resize)
+const [dad]=await Promise.all([character(),R.init(),document.fonts.load('900 40px Rubik','חלב CEREAL 123').catch(()=>{})])
+const world=new R.World({x:0,y:-13,z:0})
+let levelIndex=Number(new URLSearchParams(location.search).get('level'))-1
+if(!levels[levelIndex])levelIndex=0
+let level=levels[levelIndex],shop=store(scene,level)
+let covered=0,column=0,levelStart=0,broken=0
+const player=dad.group,pos=player.position
+foreground.add(player,sun.clone(),sky.clone())
+const W=cfg.aisleHalfWidth,L=Math.max(...levels.map(l=>l.length))/2+6,clamp=T.MathUtils.clamp
+world.createCollider(R.ColliderDesc.cuboid(6,.1,L).setTranslation(0,-.1,0))
+for(const side of [-1,1])world.createCollider(R.ColliderDesc.cuboid(.3,1.5,L).setTranslation(side*(W+.55),1.5,0))
+const shadow=new T.Mesh(new T.CircleGeometry(.52,24),new T.MeshBasicMaterial({color:0x482846,transparent:true,opacity:.24}))
+shadow.rotation.x=-Math.PI/2;shadow.position.y=.009;player.add(shadow)
+const sum=document.querySelector('#sum'),screen=new T.Vector3()
+const streak=document.querySelector('#streak'),hits=document.querySelector('#hits'),bar=document.querySelector('#bar')
+const money=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+const shekels=value=>'₪'+money.format(value/100)
+let agorot=0,sequence=0,chain=0,remaining=0
+const boostHUD=document.querySelector('#boost'),charge=document.querySelector('#charge'),percent=document.querySelector('#percent'),notice=document.querySelector('#notice')
+let boost=0,cooldown=0,boosting=false
+const crowd=await shoppers(scene,()=>{
+ cueSound("penalty")
+ const lost=Math.min(boost,cfg.shopperPenalty)
+ boost-=lost
+ cooldown=.85
+ boosting=false
+ notice.textContent=lost>0?'BOOST −'+Number(lost.toFixed(1))+'%':'WATCH OUT!'
+ boostHUD.classList.add('penalty')
+})
+function pricePopup({x,y,z,p}){
+ const value=Math.round(p.price*100)
+ if(!cooldown&&!boosting)boost=Math.min(100,boost+Math.min(p.price*cfg.boostFillPerShekel,level.type==="tv"?14:7))
+ agorot+=value
+ broken++
+ chain++
+ remaining=cfg.streakSeconds
+ sum.textContent=shekels(agorot)
+ hits.textContent='×'+chain
+ streak.classList.add('active')
+ const tag=document.createElement('div')
+ tag.className='price'
+ tag.dir='ltr'
+ tag.textContent='₪'+(Number.isInteger(p.price)?p.price.toLocaleString('en-US'):p.price.toFixed(2))
+ screen.set(x*.93,y,z).project(camera)
+ const size=clamp(innerHeight*.032,18,32)*(.8+Math.min(.45,p.price/46))
+ const sign=Math.sign(x)
+ // Stagger consecutive prices so a continuous streak stays readable.
+ const lane=sequence++%3
+ const px=clamp((screen.x+1)*innerWidth/2,size*2.3,innerWidth-size*2.3)
+ tag.style.left=px+'px'
+ const py=(1-screen.y)*innerHeight/2
+ tag.style.top=py+'px'
+ // Shorten the flight near the ceiling so prices fade inside the viewport.
+ const rise=Math.min(size*8.6,py-size*.85)
+ tag.style.setProperty('--rise',rise+'px')
+ tag.style.animationDuration=clamp(rise/(size*13.5),.35,.64)+'s'
+ tag.style.fontSize=size+'px'
+ tag.style.setProperty('--dx',sign*(lane-1)*Math.min(4.2*size,innerWidth*.13)+'px')
+ document.body.append(tag)
+ tag.onanimationend=()=>tag.remove()
+}
+const flour=puffs(scene),dust=dustTrail(foreground),heel=new T.Vector3()
+let rush=0,rushClock=0,dustIn=0
+function setLens(fov){
+ if(Math.abs(camera.fov-fov)<.01)return
+ camera.fov=fov
+ camera.updateProjectionMatrix()
+}
+const bits=[],geo=new T.BoxGeometry(),materials=new Map()
+function removeBit(){
+ const bit=bits.shift()
+ world.removeRigidBody(bit.body);scene.remove(bit.mesh)
+}
+function breakBox(item){
+ shop.show(item,false)
+ pricePopup(item)
+ impact(level.type,Math.sign(item.x),item.row,chain)
+ fragments(item,item.p.kind==='gold'?16:{food:2,bakery:3,toys:4,games:6,tech:6,tv:10}[level.type])
+ if(item.glass){
+  glassSound(Math.sign(item.x))
+  fragments({...item,p:{color:'#d9f8ff',accent:'#92dfff'}},6)
+ }
+ if(item.p.kind==='flour')flour.burst(item)
+ if(item.p.kind==='gold'){
+  cueSound('gold')
+  if(!boosting)boost=Math.min(100,boost+cfg.goldBoost)
+ }
+}
+function fragments(item,count){
+ const {x,y,z,p}=item
+ for(let i=0;i<count;i++){
+  const color=i%3===1?p.accent:level.type==='tv'&&i%3===2?'#bdf6ff':p.color
+  if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color}))
+  const mesh=new T.Mesh(geo,materials.get(color))
+  mesh.scale.set(.06+Math.random()*.09,.06+Math.random()*.09,.045)
+  scene.add(mesh)
+  const body=world.createRigidBody(R.RigidBodyDesc.dynamic()
+   .setTranslation(x*.89,y+i*.045,z+(Math.random()-.5)*.26)
+   .setLinvel(-Math.sign(x)*(1+Math.random()*4),1+Math.random()*4,Math.random()*6-3)
+   .setAngvel({x:Math.random()*14,y:9,z:5}))
+  world.createCollider(R.ColliderDesc.cuboid(mesh.scale.x/2,mesh.scale.y/2,.023).setRestitution(.36),body)
+  bits.push({body,mesh,age:0})
+  if(bits.length>cfg.debrisLimit)removeBit()
+ }
+}
+const family=await familyPowers(renderer,scene,foreground)
+let runPhase=0,duoView=0
+const keys=new Set()
+let side=1,steer=0,row=2,repeatIn=0
+const aimKeys={ArrowUp:1,KeyW:1,ArrowDown:-1,KeyS:-1}
+function aim(step){
+ row=clamp(row+step,0,shop.heights.length-1)
+}
+pos.set(0,0,level.length/2)
+player.rotation.y=Math.PI
+const pauseScreen=document.querySelector('#pause')
+const resume=document.querySelector('#resume')
+function setPaused(next){
+ if(next===paused)return
+ paused=next
+ pauseAudio(paused)
+ keys.clear()
+ steer=0
+ repeatIn=0
+ pauseScreen.hidden=!paused
+ document.body.classList.toggle('paused',paused)
+ if(paused){
+  cancelAnimationFrame(frameId)
+  resume.focus({preventScroll:true})
+ }else{
+  last=performance.now()
+  frameId=requestAnimationFrame(animate)
+ }
+}
+resume.onclick=()=>setPaused(false)
+function activateHelper(){
+ if(paused||finished||introTime<cfg.introSeconds)return
+ family.activate()
+}
+family.slot.onclick=activateHelper
+addEventListener('keydown',e=>{
+ if(finished||opening)return
+ if(e.key==='Escape'){
+  e.preventDefault()
+  if(!e.repeat)setPaused(!paused)
+  return
+ }
+ if(paused||e.repeat)return
+ if(e.code==='Space'){
+  e.preventDefault()
+  activateHelper()
+  return
+ }
+ if(e.code in aimKeys||['ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)){
+  e.preventDefault()
+  if(e.code in aimKeys&&!keys.has(e.code)){
+   aim(aimKeys[e.code])
+   repeatIn=.26
+  }
+  keys.add(e.code)
+ }
+})
+addEventListener('keyup',e=>keys.delete(e.code))
+addEventListener('blur',()=>{keys.clear();steer=0})
+canvas.style.touchAction='none'
+function pointer(e){
+ if(paused||finished)return
+ steer=e.clientX<innerWidth/2?-1:1
+ row=clamp(Math.floor((1-e.clientY/innerHeight)*shop.heights.length),0,shop.heights.length-1)
+}
+canvas.onpointerdown=e=>{
+ if(paused||finished)return
+ canvas.setPointerCapture(e.pointerId)
+ pointer(e)
+}
+canvas.onpointermove=e=>{
+ if(canvas.hasPointerCapture(e.pointerId))pointer(e)
+}
+canvas.onlostpointercapture=()=>steer=0
+
+const levelName=document.querySelector('#levelName'),objective=document.querySelector('#objective')
+const distance=document.querySelector('#distance'),finish=document.querySelector('#finish')
+const advance=document.querySelector('#advance')
+function progress(){
+ const metres=Math.ceil(level.length-covered)
+ const met=agorot-levelStart>=level.goal*100
+ distance.style.transform='scaleX('+covered/level.length+')'
+ const text=met?'TARGET MET':('TARGET ₪'+level.goal.toLocaleString('en-US'))
+ const detail=metres+' M LEFT  •  '+text
+ if(objective.textContent!==detail)objective.textContent=detail
+ objective.classList.toggle('met',met)
+}
+function startAisle(){
+ levelName.textContent=(levelIndex+1)+' / '+levels.length+'  '+level.name
+ levelStart=agorot
+ covered=column=broken=0
+ pos.set(0,0,level.length/2)
+ row=Math.floor(shop.heights.length/2)
+ side=1
+ family.start(level,levelIndex===0)
+ duoView=0
+ crowd.reset()
+ progress()
+}
+function complete(){
+ finished=true
+ duckMusic()
+ results.push(recordAisle(shop,level,broken,agorot-levelStart,family.collected))
+ keys.clear()
+ steer=0
+ const next=levels[levelIndex+1]
+ document.body.classList.add('finished')
+ if(!next){
+  celebration=finale(renderer,results,dad,family,shekels,reducedMotion)
+  return
+ }
+ cueSound('finish')
+ document.querySelector('#resultName').textContent='AISLE '+(levelIndex+1)+' / '+levels.length+'  •  '+level.name
+ document.querySelector('#resultTitle').textContent='CLEAR!'
+ const met=agorot-levelStart>=level.goal*100
+ document.querySelector('#resultStats').textContent=broken+' items smashed  •  ₪'+level.goal.toLocaleString('en-US')+' target '+(met?'met!':'missed')
+ document.querySelector('#nextName').textContent='NEXT   /   '+next.name+'  •  '+next.length+' m — '+next.hint
+ advance.textContent='NEXT AISLE  ›'
+ finish.hidden=false
+ advance.focus({preventScroll:true})
+}
+advance.onclick=()=>{
+ if(!finished)return
+ if(celebration){celebration.stop();celebration=null;results.length=0;resize()}
+ finished=false
+ finish.hidden=true
+ document.body.classList.remove('finished')
+ document.body.classList.add('intro')
+ levelIndex=(levelIndex+1)%levels.length
+ if(levelIndex===0){
+  agorot=boost=0
+  sum.textContent=shekels(0)
+ }
+ level=levels[levelIndex]
+ shop.dispose()
+ shop=store(scene,level)
+ while(bits.length)removeBit()
+ flour.clear()
+ dust.clear()
+ rush=dustIn=0
+ setLens(60)
+ document.querySelectorAll('.price').forEach(tag=>tag.remove())
+ streak.classList.remove('active')
+ boostHUD.classList.remove('penalty','using')
+ cooldown=remaining=chain=acc=repeatIn=introTime=0
+ boosting=false
+ startAisle()
+ stageMusic()
+ last=performance.now()
+ frameId=requestAnimationFrame(animate)
+}
+startAisle()
+const cue=document.querySelector('#go')
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let introTime=0
+function intro(dt){
+ if(document.hidden)return
+ introTime+=dt
+ const t=Math.min(1,introTime/cfg.introSeconds)
+ if(t<1){
+  dad.ready(t)
+  const push=reducedMotion.matches?.55:T.MathUtils.smoothstep(t,0,.79)
+  const clearance=reducedMotion.matches?3.1:3.1-1.4*T.MathUtils.smoothstep(t,.31,.56)
+  const distance=Math.max(2.84-1.08*push,clearance/camera.aspect)
+  camera.position.set(-.36+.4*push,.95+.19*push,pos.z-distance)
+  camera.lookAt(pos.x,1.02+.19*push,pos.z)
+  draw(scene,foreground,camera,0)
+ }else{
+  document.body.classList.remove('intro')
+  cueSound('start')
+  cue.classList.add('play')
+  cue.onanimationend=()=>cue.classList.remove('play')
+ }
+}
+let last=performance.now(),acc=0,frameId
+function animate(now){
+ if(paused||finished)return
+ const dt=clamp((now-last)*.001,0,.05)
+ last=now
+ if(introTime<cfg.introSeconds){
+  intro(dt)
+  if(introTime<cfg.introSeconds){frameId=requestAnimationFrame(animate);return}
+ }
+ const input=steer||Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))
+ if(input)side=Math.sign(input)
+ const duo=family.active==='girl'
+ pos.x=duo?side*.86:clamp(pos.x+input*dt*cfg.lateralSpeed,-W+1.22,W-1.22)
+ cooldown=Math.max(0,cooldown-dt)
+ if(!cooldown)boostHUD.classList.remove('penalty')
+ const held=keys.has('ShiftLeft')||keys.has('ShiftRight')
+ const wasBoosting=boosting
+ boosting=held&&!cooldown&&boost>=(boosting?.01:5)
+ if(boosting&&!wasBoosting)cueSound('boost')
+ if(boosting)boost=Math.max(0,boost-dt*cfg.boostDrain)
+ const travel=Math.min(level.length-covered,dt*(boosting?cfg.boostSpeed:level.speed))
+ covered+=travel
+ pos.z=level.length/2-covered
+ family.collect(dt,covered,pos.x)
+ const vertical=Number(keys.has('ArrowUp')||keys.has('KeyW'))-Number(keys.has('ArrowDown')||keys.has('KeyS'))
+ if(vertical&&(repeatIn-=dt)<=0){aim(vertical);repeatIn=.14}
+ crowd.update(dt,pos,travel,side,shop.heights[row],level.length-covered)
+ const stride=travel/cfg.speed
+ runPhase+=stride*1.14
+ const sweep=Math.sin(covered*Math.PI*2)*.18
+ dad.update(stride,side,shop.heights[row],boosting,runPhase,sweep)
+ duoView=T.MathUtils.damp(duoView,duo?1:0,10,dt)
+ const focusX=pos.x*(1-duoView)
+ camera.position.set(focusX*.46,2.44+.33*duoView,pos.z+3.8+.66*duoView)
+ camera.lookAt(focusX*.62,1.04,pos.z-1.05)
+ camera.updateMatrixWorld()
+ family.run(dt,pos,side,shop.heights[row],boosting,runPhase,sweep,stride,shop,breakBox)
+ effects(dt,duo)
+ // Process each column once, even if boost crosses multiple products per frame.
+ while(column<shop.columns.length&&(column+.5)/3<=covered+.2){
+  for(const item of shop.columns[column]){
+   if(item.row!==row||item.broken)continue
+   const dadHit=side*item.x>0&&Math.abs(item.x-pos.x)<cfg.reach
+   const girlHit=duo&&side*item.x<0&&Math.abs(item.x+pos.x)<cfg.reach
+   if(dadHit||girlHit)breakBox(item)
+  }
+  column++
+ }
+ family.tick(dt)
+ progress()
+ updateBits(dt)
+ flour.update(dt)
+ if(remaining>0){
+  remaining=Math.max(0,remaining-dt)
+  bar.style.transform='scaleX('+remaining/cfg.streakSeconds+')'
+  if(!remaining){chain=0;streak.classList.remove('active')}
+ }
+ updateBoost()
+ draw(scene,foreground,camera,cfg.speedBlur*(1+(boosting?.55:0)+.38*remaining/cfg.streakSeconds),rush,rushClock)
+ if(covered>=level.length){complete();return}
+ frameId=requestAnimationFrame(animate)
+}
+function effects(dt,duo){
+ rush=T.MathUtils.damp(rush,boosting?1:0,boosting?12:6,dt)
+ rushClock+=dt
+ if(!reducedMotion.matches)setLens(60+11*rush)
+ dustIn-=dt
+ if(boosting&&dustIn<=0){
+  dustIn=.028
+  dust.kick(dad.foot(heel))
+  if(duo&&family.girl.foot)dust.kick(family.girl.foot(heel))
+ }
+ dust.update(dt)
+}
+function updateBits(dt){
+ if(bits.length){
+  acc+=dt
+  while(acc>=1/60){world.step();acc-=1/60}
+  for(const b of bits){
+   b.age+=dt;b.mesh.position.copy(b.body.translation());b.mesh.quaternion.copy(b.body.rotation())
+   if(b.age>1.25)b.mesh.scale.multiplyScalar(Math.exp(-dt*8))
+  }
+  while(bits[0]?.age>1.65)removeBit()
+ }
+ }
+function updateBoost(){
+ charge.style.transform='scaleX('+boost/100+')'
+ const display=Math.floor(boost)+'%'
+ if(percent.textContent!==display)percent.textContent=display
+ boostHUD.classList.toggle('using',boosting)
+ }
+document.querySelector('#loading').remove()
+// Links to a specific aisle skip straight to the action.
+if(!new URLSearchParams(location.search).has('level'))await titleScreen(renderer,shop,family,reducedMotion)
+opening=false
+stageMusic()
+resize()
+last=performance.now()
+frameId=requestAnimationFrame(animate)

@@ -1,0 +1,19 @@
+{
+  "name": "dadestruction",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "pose": "vite --open \"/?dev\"",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "@dimforge/rapier3d-compat": "0.12.0"
+  },
+  "devDependencies": {
+    "dialkit": "3.0.2",
+    "vite": "8.4.1"
+  }
+}

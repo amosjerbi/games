@@ -1,0 +1,121 @@
+# DADESTRUCTION: Don't tell mom
+
+![The intro screen: the DADESTRUCTION title with cereal and milk boxes flying out from it, beside Dad, the girl and the cat on her head](docs/screenshots/title.jpg)
+
+A dad, a bat and a supermarket full of breakable things. Run down six aisles, smash everything on the shelves and rack up as much damage (in ₪) as you can.
+
+DADESTRUCTION is a cartoonish 3D browser game built with Three.js, Rapier physics and Vite.
+
+| | |
+|---|---|
+| ![The opening: a fireball throws cereal and milk boxes in every direction](docs/screenshots/smash.jpg) | ![Dad sprinting with speed lines and dust, and a helper ready in the boost meter](docs/screenshots/boost.jpg) |
+| **Things explode** | **Dad sprints** |
+| ![Dad smashing retro consoles in Pixel Palace](docs/screenshots/4-pixel-palace.jpg) | ![The girl flossing beside Dad and the cat on the finished pyramid](docs/screenshots/pyramid.jpg) |
+| **Shelves empty** | **The girl flosses** |
+
+## Play
+
+**[Play it in your browser](https://games.ajerbi.com/dadestruction/)**
+
+Or download this folder and double-click `index.html`. It opens the built game in `dist`, with no server needed.
+
+The text uses the Rubik font from Google Fonts. Without internet, the game falls back to another font.
+
+## Controls
+
+Tap or click to start (Enter or Space also works). Doing so during the title animation skips to the end of it, and the next tap starts the game. If the browser blocked sound when the page opened, a tap during the animation replays it with sound instead.
+
+| Action | Keys |
+|---|---|
+| Move and choose which side to hit | `←` `→` or `A` `D` |
+| Aim at a higher or lower shelf | `↑` `↓` or `W` `S` |
+| Boost | Hold `Shift` |
+| Use a helper | `Space`, or tap its picture in the boost meter |
+| Pause | `Esc` |
+
+With a mouse or touch screen, press and hold on the side and height you want to hit. Boost needs a keyboard.
+
+## How it works
+
+- **Dad runs by himself.** You steer, pick a side and aim at a shelf.
+- **Smashing fills the boost meter.** Expensive items fill it faster. Boosting makes Dad sprint.
+- **Avoid the shoppers.** Bumping into one, or catching one with a low swing, costs up to 35% boost.
+- **Keep hitting** to build your streak. It ends after 1.5 seconds without a smash.
+- **Each aisle has a damage target.** You move on to the next aisle even if you miss it.
+
+![The end of an aisle: CLEAR!, with the number of items smashed and the target met](docs/screenshots/clear.jpg)
+
+### Helpers
+
+Run through the glowing portraits to collect a helper. It waits in the boost meter until you use it, and the ring around it shows the time left. The two take turns appearing, and each lasts three seconds.
+
+| | |
+|---|---|
+| ![The girl running beside Dad, smashing the opposite shelf](docs/screenshots/double-bat.jpg) | ![The cat leaping between the shelves](docs/screenshots/cat-berserk.jpg) |
+| **Double Bat**<br>The girl runs beside you and smashes the opposite shelf. | **Cat Berserk**<br>The cat leaps from side to side, clawing through the shelves. |
+
+## The aisles
+
+![Dad at the start of the first aisle, in front of the store doors](docs/screenshots/intro.jpg)
+
+| | |
+|---|---|
+| ![Breakfast Rush](docs/screenshots/1-breakfast-rush.jpg) | ![Bakery Blitz](docs/screenshots/2-bakery-blitz.jpg) |
+| **1. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Target: ₪2,000 | **2. Bakery Blitz**<br>Cakes, bread and doughnuts. Flour sacks burst into clouds.<br>Target: ₪2,800 |
+| ![Toy Parade](docs/screenshots/3-toy-parade.jpg) | ![Pixel Palace](docs/screenshots/4-pixel-palace.jpg) |
+| **3. Toy Parade**<br>Teddies, robots, race cars and playsets.<br>Target: ₪8,500 | **4. Pixel Palace**<br>Retro consoles, cartridges and mini arcades, some behind glass. Golden arcades are worth ₪2,990 and add 40% boost.<br>Target: ₪60,000 |
+| ![Gadget Lab](docs/screenshots/5-gadget-lab.jpg) | ![Screen Storm](docs/screenshots/6-screen-storm.jpg) |
+| **5. Gadget Lab**<br>Laptops, phones, cameras and speakers.<br>Target: ₪95,000 | **6. Screen Storm**<br>Walls of glowing TVs.<br>Target: ₪165,000 |
+
+## The grand finale
+
+After the last aisle, the things you smashed rain down and pile up on a pyramid with one tier per aisle. The family lands on top to celebrate, and the girl does the floss.
+
+| | |
+|---|---|
+| ![Products raining onto the pyramid](docs/screenshots/pyramid-building.jpg) | ![The girl flossing beside Dad and the cat on the finished pyramid](docs/screenshots/pyramid.jpg) |
+
+## Development
+
+You need Node.js 20.19+ or 22.12+.
+
+```sh
+npm install
+npm run dev      # live version while you edit
+npm run build    # builds the game into dist/ (keep its music files beside index.html)
+```
+
+Double-clicking `index.html` always opens the last build, so run `npm run build` to see your changes there. The website plays that build too, so commit `dist` along with your changes.
+
+To start at a specific aisle, add `?level=4` (1 to 6) to the address. This also skips the title screen. The finale then only includes the aisles you played.
+
+| To change | Edit |
+|---|---|
+| Aisle order, length, speed and targets | `levels` in `src/config.js` |
+| Boost, streak, helpers and penalties | `config` in `src/config.js` |
+| Product names, prices and colours | `src/products.json` |
+| Bakery and Pixel Palace shelves | `src/specialty.js` |
+| Toy, gadget and TV shelves | `src/departments.js` |
+| Cereal and dairy shelves | `src/store.js` |
+| Title screen | `src/title.js` |
+| Opening explosion | `src/opening.js` |
+| Cereal box beside the title | `src/snack.js` |
+| Boxes around the title | `src/floaters.js`, `src/outward.js` |
+| Title poses of Dad, the girl and the cat | `src/title-poses.js`, or the sliders below |
+| Store entrance behind Dad | `src/entrance.js` |
+| Ending pyramid | `src/finale.js` |
+| Sounds | `src/audio.js` |
+| Music tracks | The files in `music/`, listed in `src/music.js` |
+| Music volume | `musicVolume` in `src/config.js` |
+
+### Tuning the title poses
+
+```sh
+npm run pose
+```
+
+This opens the title screen with a [DialKit](https://dialkit.dev) panel of sliders for Dad, the girl and the cat, one section each. **Save** writes that section's pose into `src/title-poses.js`. Run `npm run build` afterwards to update the double-click version.
+
+You can also add `?dev` to the address of the built game. There the panel has **Copy** instead of **Save**.
+
+If your system has Reduce Motion turned on, the game skips the motion blur, speed lines and the falling animations in the title screen and finale.

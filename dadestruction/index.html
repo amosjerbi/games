@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DADESTRUCTION: Don’t tell mom</title>
+<meta name="description" content="A dad, a bat and a supermarket full of breakable things. Smash your way down six aisles.">
+<script data-file-redirect>location.replace('dist/index.html'+location.search)</script>
+<link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@800;900&display=swap">
+<body class="intro">
+<canvas id="game"></canvas>
+<div id="go"><strong>LET’S GO!</strong></div>
+<section id="title" hidden aria-label="Title screen">
+ <div id="logo">
+  <h1></h1>
+  <p>Don’t tell mom</p>
+ </div>
+ <div id="prompt">TAP TO START</div>
+</section>
+<button id="sound" type="button" aria-pressed="true" aria-label="Sound" title="Sound on / off">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path class="speaker" d="M3 9h4l5-4.5v15L7 15H3z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+</button>
+<div id="level"><div id="levelName"></div><div id="route"><div id="distance"></div></div><div id="objective"></div></div>
+<section id="finish" hidden>
+ <article>
+  <div id="resultName"></div>
+  <h1 id="resultTitle"></h1>
+  <div id="resultStats"></div>
+  <div id="nextName"></div>
+  <button id="advance" type="button"></button>
+ </article>
+</section>
+<div id="damage"><span>TOTAL DAMAGE</span><bdi dir="ltr" id="sum">₪0.00</bdi>
+<div id="streak"><span>HIT STREAK</span><bdi dir="ltr" id="hits"></bdi><div id="track"><div id="bar"></div></div></div>
+</div>
+<div id="boost"><button id="power" type="button" hidden disabled data-state="empty"><i id="powerTime"></i></button><div id="notice"></div><span>BOOST</span> <bdi dir="ltr" id="percent">0%</bdi><div id="gauge"><div id="charge"></div></div></div>
+<section id="finale" hidden aria-label="Run results">
+ <h1>RUN COMPLETE!</h1>
+ <div id="pile"></div>
+ <div id="tally"></div>
+ <button id="replay" type="button">PLAY AGAIN</button>
+</section>
+<div id="loading">Loading store…</div>
+<section id="pause" hidden aria-label="Paused">
+ <h1>PAUSED</h1>
+ <button id="resume" type="button">RESUME <kbd>ESC</kbd></button>
+</section>
+<script type="module" src="/src/main.js"></script>
+</body></html>
