@@ -2,6 +2,7 @@ import {snapshot} from './snapshot'
 import * as T from 'three'
 import {catModel} from './cat'
 import {girlModel} from './girl'
+import {character} from './character'
 import {config} from './config'
 import {cueSound} from './audio'
 
@@ -20,20 +21,21 @@ function portrait(renderer,runner,kind){
  icon.width=icon.height=384
  const g=icon.getContext('2d')
  const aura=g.createRadialGradient(192,192,98,192,192,192)
- aura.addColorStop(0,'#ffed75');aura.addColorStop(.42,kind==='cat'?'#09ffffcc':'#ff3facbb');aura.addColorStop(1,'#ff299000')
+ aura.addColorStop(0,'#ffed75');aura.addColorStop(.42,{cat:'#09ffffcc',girl:'#ff3facbb',giant:'#6dff3fcc'}[kind]);aura.addColorStop(1,'#ff299000')
  g.fillStyle=aura;g.fillRect(0,0,384,384)
- for(const [r,fill] of [[126,'white'],[119,'#ffdf31'],[107,'#b51978'],[100,kind==='cat'?'#59e3ff':'#fc80c8']]){
+ for(const [r,fill] of [[126,'white'],[119,'#ffdf31'],[107,'#b51978'],[100,{cat:'#59e3ff',girl:'#fc80c8',giant:'#8be85a'}[kind]]]){
   g.beginPath();g.arc(192,192,r,0,Math.PI*2);g.fillStyle=fill;g.fill()
  }
  g.clip();g.drawImage(face,78,78,228,228)
  return icon
 }
 
-const names={girl:'Double Bat',cat:'Cat Berserk'}
-const kinds=['girl','cat']
+const names={girl:'Double Bat',cat:'Cat Berserk',giant:'Giant Dad'}
+const kinds=['girl','cat','giant']
 export async function familyPowers(renderer,scene,foreground){
- const [girl,cat]=await Promise.all([girlModel(),catModel()])
- const models={girl,cat}
+ // The giant is Dad himself; this second copy only poses for the icon.
+ const [girl,cat,giant]=await Promise.all([girlModel(),catModel(),character()])
+ const models={girl,cat,giant}
  const icons={},maps={}
  const slot=document.querySelector('#power')
  const meter=slot.parentElement,dial=document.querySelector('#powerTime')
@@ -44,7 +46,7 @@ export async function familyPowers(renderer,scene,foreground){
   maps[kind].colorSpace=T.SRGBColorSpace
   slot.prepend(icons[kind])
   model.group.visible=false
-  foreground.add(model.group)
+  if(kind!=='giant')foreground.add(model.group)
  }
  const pickup=new T.Sprite(new T.SpriteMaterial({map:maps.girl,transparent:true,depthWrite:false,fog:false}))
  pickup.visible=false
@@ -56,7 +58,7 @@ export async function familyPowers(renderer,scene,foreground){
  runner.add(ring)
  let stored=null,active=null,left=0,next=0,at=0,elapsed=0,clock=0,limit=0
  let index=0
- const collected={girl:0,cat:0}
+ const collected={girl:0,cat:0,giant:0}
  function display(){
   const kind=active||stored
   const state=active?'active':kind?'ready':'empty'
@@ -72,7 +74,7 @@ export async function familyPowers(renderer,scene,foreground){
  }
  function start(level,replay){
   if(replay){stored=active=null;left=elapsed=clock=0;index=0}
-  collected.girl=collected.cat=0
+  collected.girl=collected.cat=collected.giant=0
   runner.visible=cat.group.visible=pickup.visible=false
   limit=level.length
   next=0;at=rules.firstPickup

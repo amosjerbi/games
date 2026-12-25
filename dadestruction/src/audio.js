@@ -105,6 +105,10 @@ export function swooshSound(side){
  voice('noise',500,4200,.11,.55,side*.25)
  voice('noise',3800,700,.17,.4,side*.6,.07)
 }
+export function flingSound(){
+ voice('sine',190,55,.2,.6)
+ voice('triangle',300,1100,.3,.2,0,.05)
+}
 export function glassSound(side){
  const pan=side*.5
  voice('noise',3600,2100,.045,.6,pan)
@@ -208,6 +212,13 @@ export function cueSound(event){
   case 'cat':
    voice('triangle',480,1450,.18,.34)
    voice('sawtooth',870,240,.36,.065,0,.115)
+   break
+  case 'giant':
+   // A rising swell that lands on a heavy stomp.
+   voice('sawtooth',55,220,.45,.16)
+   voice('triangle',110,520,.45,.3)
+   voice('sine',150,30,.5,.8,0,.42)
+   voice('noise',1400,90,.35,.6,0,.42)
    break
   case 'double':
    voice('noise',490,3800,.36,.65)

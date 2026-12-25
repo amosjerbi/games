@@ -221,15 +221,19 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
  #boost.penalty~#boostButton{background:linear-gradient(to top,#ff334b var(--fill,0%),#ffffffd9 var(--fill,0%))}
 }
 
-/* Speed lines left behind a swipe, slanted to match Dad's direction. */
-.swoosh{position:absolute;z-index:1;width:0;height:0;pointer-events:none;transform:rotate(calc(var(--dir) * 12deg));animation:swoosh .34s ease-out forwards}
-.swoosh i{position:absolute;left:calc(-37px - var(--dir) * 72px);width:74px;height:5px;margin-top:-2px;border-radius:3px;background:linear-gradient(90deg,#fff0,#fff 65%);filter:drop-shadow(0 1px 1px #13203a99);scale:var(--dir) 1}
-.swoosh i:nth-child(1){top:-58px;width:48px}
-.swoosh i:nth-child(2){top:-30px;width:80px}
-.swoosh i:nth-child(3){top:-2px;width:58px}
-.swoosh i:nth-child(4){top:28px;width:86px}
-.swoosh i:nth-child(5){top:56px;width:46px}
-@keyframes swoosh{0%{opacity:0;translate:calc(var(--dir) * -30px)}20%{opacity:1}100%{opacity:0;translate:calc(var(--dir) * 34px)}}
+/* Tapered streaks trail a swipe, thick towards Dad and slanted to his direction. */
+.swoosh{position:absolute;z-index:1;width:0;height:0;pointer-events:none;transform:rotate(calc(var(--dir) * 14deg));animation:swoosh .42s linear forwards;filter:drop-shadow(0 0 2px #0d4fb0) drop-shadow(0 1px 1px #13203a)}
+.swoosh i{position:absolute;width:var(--w);height:var(--h);top:var(--y);left:calc(var(--w) / -2 - var(--dir) * (30px + var(--w) / 2 + var(--x)));transform:scaleX(var(--dir));clip-path:polygon(0 50%,82% 0,100% 50%,82% 100%);background:linear-gradient(90deg,#8fe6ff,#fff 60%);animation:streak .3s cubic-bezier(.2,.8,.3,1) var(--d) both}
+.swoosh i:nth-child(1){--w:70px;--h:4px;--y:-78px;--x:14px;--d:.05s}
+.swoosh i:nth-child(2){--w:128px;--h:7px;--y:-56px;--x:0px;--d:0s}
+.swoosh i:nth-child(3){--w:96px;--h:4px;--y:-34px;--x:26px;--d:.07s}
+.swoosh i:nth-child(4){--w:164px;--h:10px;--y:-12px;--x:4px;--d:.01s}
+.swoosh i:nth-child(5){--w:84px;--h:4px;--y:12px;--x:34px;--d:.08s}
+.swoosh i:nth-child(6){--w:142px;--h:8px;--y:32px;--x:0px;--d:.03s}
+.swoosh i:nth-child(7){--w:100px;--h:5px;--y:56px;--x:18px;--d:.06s}
+.swoosh i:nth-child(8){--w:60px;--h:4px;--y:78px;--x:6px;--d:.02s}
+@keyframes swoosh{0%{translate:calc(var(--dir) * -36px)}100%{translate:calc(var(--dir) * 48px)}}
+@keyframes streak{0%{opacity:0;scale:.15 1}30%{opacity:1;scale:1.1 1}65%{opacity:.9;scale:1 1}100%{opacity:0;scale:.35 .5}}
 .paused .swoosh,.finished .swoosh{display:none}
 /* Size the boost button directly, not by scaling, so it stays inside the screen edge. */
 @media(pointer:coarse){
@@ -276,3 +280,4 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 #saved button{min-width:200px;padding:.7em 1.2em;border:0;font:900 20px Rubik,Arial,sans-serif;cursor:pointer;background:#ffda2c;color:#111e36}
 #saved #restart{background:#fff}
 #resultStars .off{color:#3d4d6e;text-shadow:none}
+#power[data-kind=giant]{--ring:#7dff4f}

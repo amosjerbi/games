@@ -94,7 +94,7 @@ function shopper(style,walk){
  return {root,body,walkCycle,marker}
 }
 
-export async function shoppers(scene,onContact){
+export async function shoppers(scene,onContact,onFling){
  const walk=(await motions).find(c=>c.name==='Walking_A')
  const people=styles.map((_,i)=>shopper(i,walk))
  await Promise.all(loading)
@@ -105,12 +105,14 @@ export async function shoppers(scene,onContact){
    p.distance=9+i*11
    p.lane=i%2===0?1:-1
    p.passed=false
+   p.flung=0
    p.root.visible=false
+   p.root.rotation.set(0,0,0)
    p.body.position.x=0
   })
  }
  reset()
- function update(dt,pos,travel,side,aimY,left){
+ function update(dt,pos,travel,side,aimY,left,giant){
   time+=dt
   for(const p of people){
    p.distance-=travel+dt*.62
@@ -118,6 +120,8 @@ export async function shoppers(scene,onContact){
     p.distance+=33
     p.lane=Math.random()<.5?-1:1
     p.passed=false
+    p.flung=0
+    p.root.rotation.set(0,0,0)
     p.body.position.x=0
    }
    const {distance,lane,body,root,walkCycle,marker}=p
@@ -128,6 +132,23 @@ export async function shoppers(scene,onContact){
    walkCycle(time,dt)
    marker.position.y=2.32+.045*step
    marker.visible=!p.passed
+   // Giant Dad sends everyone near him flying, and it costs nothing.
+   if(giant&&!p.flung&&distance<3.2&&distance>-.5){
+    p.flung=.001
+    p.passed=true
+    onFling()
+   }
+   if(p.flung){
+    p.flung+=dt
+    const t=p.flung
+    root.position.x+=lane*t*3.2
+    root.position.y=Math.max(0,6.5*t-7*t*t)
+    root.position.z-=t*7
+    root.rotation.set(-t*9,0,-lane*t*7)
+    marker.visible=false
+    root.visible=t<.85
+    continue
+   }
    if(!p.passed&&distance<.67){
     const gap=root.position.x-pos.x
     const bump=Math.abs(gap)<.62

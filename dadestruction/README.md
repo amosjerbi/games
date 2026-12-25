@@ -49,12 +49,14 @@ With a mouse or touch screen, press and hold on the side and height you want to 
 
 ### Helpers
 
-Run through the glowing portraits to collect a helper. It waits in the boost meter until you use it, and the ring around it shows the time left. The two take turns appearing, and each lasts three seconds.
+Run through the glowing portraits to collect a helper. It waits in the boost meter until you use it, and the ring around it shows the time left. The three take turns appearing. The girl and the cat last three seconds, Giant Dad five.
 
 | | |
 |---|---|
 | ![The girl running beside Dad, smashing the opposite shelf](docs/screenshots/double-bat.jpg) | ![The cat leaping between the shelves](docs/screenshots/cat-berserk.jpg) |
 | **Double Bat**<br>The girl runs beside you and smashes the opposite shelf. | **Cat Berserk**<br>The cat leaps from side to side, clawing through the shelves. |
+
+**Giant Dad** grows huge for five seconds, smashes every shelf on both sides and sends shoppers flying. The streak can't break while it lasts.
 
 ## The aisles
 

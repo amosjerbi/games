@@ -3,6 +3,7 @@ export const config={
   firstPickup:6, spacing:18, collectRadius:.72, lanes:[0,.82,-.82,0],
   girl:{seconds:3,entrance:.32,height:1.55,model:null},
   cat:{seconds:3,height:1.04,model:null,leaps:5,reach:.95},
+  giant:{seconds:5,height:1.85,size:2.3},
 
  },
  musicVolume:.3, introSeconds:2.25, chargeSeconds:.6, speedBlur:.068, streakSeconds:1.5,

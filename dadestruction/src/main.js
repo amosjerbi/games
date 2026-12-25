@@ -1,6 +1,6 @@
 import * as T from 'three'
 import R from '@dimforge/rapier3d-compat'
-import {impact,glassSound,swooshSound,cueSound,pauseAudio} from './audio'
+import {impact,glassSound,swooshSound,flingSound,cueSound,pauseAudio} from './audio'
 import {familyPowers} from './family'
 import {finale,recordAisle} from './finale'
 import {character} from './character'
@@ -68,18 +68,21 @@ const crowd=await shoppers(scene,()=>{
  boosting=false
  notice.textContent=lost>0?'BOOST −'+Number(lost.toFixed(1))+'%':'WATCH OUT!'
  boostHUD.classList.add('penalty')
-})
-function pricePopup({x,y,z,p}){
- const times=multiplier(chain+1)
+},flingSound)
+// Giant Dad breaks a whole column at once, so only some of it makes a show,
+// and a column counts as one hit on the streak.
+function pricePopup({x,y,z,p},quiet=false,counts=true){
+ const times=multiplier(chain+(counts?1:0))
  const value=Math.round(p.price*100)*times
  if(!cooldown&&!boosting)boost=Math.min(100,boost+Math.min(p.price*cfg.boostFillPerShekel,level.type==="tv"?14:7))
  agorot+=value
  broken++
- chain++
+ if(counts)chain++
  remaining=cfg.streakSeconds
  sum.textContent=shekels(agorot)
  hits.textContent=times>1?chain+' · ×'+times:chain
  streak.classList.add('active')
+ if(quiet)return
  const tag=document.createElement('div')
  tag.className='price'
  tag.dir='ltr'
@@ -124,9 +127,13 @@ function removeBit(){
  const bit=bits.shift()
  world.removeRigidBody(bit.body);scene.remove(bit.mesh)
 }
-function breakBox(item){
+function breakBox(item,quiet=false,counts=true){
  shop.show(item,false)
- pricePopup(item)
+ pricePopup(item,quiet,counts)
+ if(quiet){
+  if(item.p.kind==='gold'&&!boosting)boost=Math.min(100,boost+cfg.goldBoost)
+  return
+ }
  impact(level.type,Math.sign(item.x),item.row,chain)
  fragments(item,item.p.kind==='gold'?16:{food:2,bakery:3,toys:4,games:6,tech:6,tv:10}[level.type])
  if(item.glass){
@@ -157,7 +164,7 @@ function fragments(item,count){
  }
 }
 const family=await familyPowers(renderer,scene,foreground)
-let runPhase=0,duoView=0
+let runPhase=0,duoView=0,bulk=0
 const keys=new Set()
 let side=1,steer=0,row=2,repeatIn=0
 let dash=0,touchBoost=false,swipes=new Map()
@@ -177,7 +184,7 @@ function swoosh(dir,from){
  lines.style.left=(screen.x+1)*innerWidth/2+'px'
  lines.style.top=(1-screen.y)*innerHeight/2+'px'
  lines.style.setProperty('--dir',dir)
- lines.innerHTML='<i></i>'.repeat(5)
+ lines.innerHTML='<i></i>'.repeat(8)
  lines.onanimationend=e=>{if(e.target===lines)lines.remove()}
  document.body.append(lines)
 }
@@ -313,7 +320,8 @@ function startAisle(){
  row=Math.floor(shop.heights.length/2)
  side=1
  family.start(level,levelIndex===0)
- duoView=0
+ duoView=bulk=0
+ player.scale.setScalar(1)
  crowd.reset()
  progress()
 }
@@ -321,7 +329,7 @@ function startAisle(){
 function record(earned,next){
  save.stars[levelIndex]=Math.max(earned,save.stars[levelIndex]||0)
  if(next){
-  save.run={total:agorot,boost,aisles:results.map(({broken,damage,girl,cat})=>({broken,damage,girl,cat}))}
+  save.run={total:agorot,boost,aisles:results.map(({broken,damage,girl,cat,giant})=>({broken,damage,girl,cat,giant}))}
  }else{
   save.run=null
   save.best=Math.max(save.best,agorot)
@@ -331,6 +339,9 @@ function record(earned,next){
 function complete(){
  finished=true
  duckMusic()
+ // The finale and the next aisle start from Dad's usual size.
+ bulk=0
+ player.scale.setScalar(1)
  results.push(recordAisle(shop,level,broken,agorot-levelStart,family.collected))
  releaseInput()
  const next=levels[levelIndex+1]
@@ -437,10 +448,13 @@ function animate(now){
  }
  const input=steer||Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))
  if(input){side=Math.sign(input);dash=0}
- const duo=family.active==='girl'
+ const duo=family.active==='girl',giant=family.active==='giant'
  const edge=W-1.22
  if(duo)pos.x=side*.86
- else if(dash){
+ else if(giant){
+  dash=0
+  pos.x=T.MathUtils.damp(pos.x,0,12,dt)
+ }else if(dash){
   const step=dt*cfg.dashSpeed
   pos.x+=clamp(dash*edge-pos.x,-step,step)
   if(pos.x===dash*edge)dash=0
@@ -458,7 +472,9 @@ function animate(now){
  family.collect(dt,covered,pos.x)
  const vertical=Number(keys.has('ArrowUp')||keys.has('KeyW'))-Number(keys.has('ArrowDown')||keys.has('KeyS'))
  if(vertical&&(repeatIn-=dt)<=0){aim(vertical);repeatIn=.14}
- crowd.update(dt,pos,travel,side,shop.heights[row],level.length-covered)
+ crowd.update(dt,pos,travel,side,shop.heights[row],level.length-covered,giant)
+ bulk=T.MathUtils.damp(bulk,giant?1:0,9,dt)
+ player.scale.setScalar(1+(cfg.family.giant.size-1)*bulk)
  const stride=travel/cfg.speed
  runPhase+=stride*1.14
  const sweep=Math.sin(covered*Math.PI*2)*.18
@@ -466,14 +482,21 @@ function animate(now){
  tilt(dt)
  duoView=T.MathUtils.damp(duoView,duo?1:0,10,dt)
  const focusX=pos.x*(1-duoView)
- chase(focusX*.46,2.44+.33*duoView,pos.z+3.8+.66*duoView,focusX*.62,pos.z-1.05)
+ chase(focusX*.46,2.44+.33*duoView+1.1*bulk,pos.z+3.8+.66*duoView+1.35*bulk,focusX*.62,pos.z-1.05)
  camera.updateMatrixWorld()
  family.run(dt,pos,side,shop.heights[row],boosting,runPhase,sweep,stride,shop,breakBox)
  effects(dt,duo)
  // Process each column once, even if boost crosses multiple products per frame.
  while(column<shop.columns.length&&(column+.5)/3<=covered+.2){
+  let felled=0
   for(const item of shop.columns[column]){
-   if(item.row!==row||item.broken)continue
+   if(item.broken)continue
+   if(giant){
+    breakBox(item,felled%5!==0,felled===0)
+    felled++
+    continue
+   }
+   if(item.row!==row)continue
    const dadHit=side*item.x>0&&Math.abs(item.x-pos.x)<cfg.reach
    const girlHit=duo&&side*item.x<0&&Math.abs(item.x+pos.x)<cfg.reach
    if(dadHit||girlHit)breakBox(item)
@@ -481,6 +504,8 @@ function animate(now){
   column++
  }
  family.tick(dt)
+ // The streak can't run out while he is giant.
+ if(giant)remaining=cfg.streakSeconds
  progress()
  updateBits(dt)
  flour.update(dt)

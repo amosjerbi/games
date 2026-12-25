@@ -103,7 +103,7 @@ export function finale(renderer,results,dad,family,shekels,reduced){
   wall(s*(edge+.5),20,0,1,40,20)
  }
 
- const describe=({broken,damage,girl,cat})=>broken+' smashed · '+(girl+cat)+' collected · '+shekels(damage)
+ const describe=({broken,damage,girl,cat,giant=0})=>broken+' smashed · '+(girl+cat+giant)+' collected · '+shekels(damage)
  const tiers=results.map((result,i)=>{
   const slab=makeSlab(result,width(i),H,result.broken+' smashed · '+shekels(result.damage))
   stage.add(slab)
@@ -132,7 +132,7 @@ export function finale(renderer,results,dad,family,shekels,reduced){
   pile.append(line)
  }
  const total=key=>results.reduce((sum,r)=>sum+r[key],0)
- tally.textContent=total('broken')+' SMASHED   /   '+total('girl')+' DOUBLE BAT   /   '+total('cat')+' CAT BERSERK'
+ tally.textContent=total('broken')+' SMASHED   /   '+total('girl')+' DOUBLE BAT   /   '+total('cat')+' CAT BERSERK   /   '+results.reduce((sum,r)=>sum+(r.giant||0),0)+' GIANT DAD'
 
  const original=cast.map(({group})=>[group.position.clone(),group.rotation.clone(),group.scale.clone()])
  cast.forEach(({group},i)=>{
