@@ -267,3 +267,12 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
  #boost,#boost.powered{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 6px)}
 }
 @keyframes ready-corner{to{transform:scale(1.07)}}
+
+/* Stars after each aisle, and the offer to continue a saved run. */
+#resultStars{font-size:2.6em;line-height:1.1;color:#ffdb27;letter-spacing:.1em;text-shadow:0 .06em #9f4c0d}
+#saved:not([hidden]){position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#08142bdd;text-align:center}
+#saved article{display:grid;gap:14px;justify-items:center;padding:24px;max-width:94vw;background:#10203b;border-block:5px solid #368cee}
+#saved h1{margin:0;color:#ffdb27;font-size:30px;font-weight:900}
+#saved button{min-width:200px;padding:.7em 1.2em;border:0;font:900 20px Rubik,Arial,sans-serif;cursor:pointer;background:#ffda2c;color:#111e36}
+#saved #restart{background:#fff}
+#resultStars .off{color:#3d4d6e;text-shadow:none}

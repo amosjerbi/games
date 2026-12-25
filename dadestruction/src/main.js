@@ -6,9 +6,10 @@ import {finale,recordAisle} from './finale'
 import {character} from './character'
 import {shoppers} from './shoppers'
 import {speedPass} from './speed'
-import {store} from './store'
+import {store as shelves} from './store'
 import {stageMusic,duckMusic} from './music'
 import {puffs} from './puffs'
+import {multiplier,starsFor,starText,load,store as keep} from './progress'
 import {dustTrail} from './dust'
 import {titleScreen} from './title'
 import {config as cfg,levels} from './config'
@@ -16,6 +17,9 @@ import {config as cfg,levels} from './config'
 const canvas=document.querySelector('#game')
 let opening=true,paused=false,finished=false,celebration=null
 const results=[]
+const save=load(levels.length)
+// Links to a specific aisle are for testing: they leave the saved progress alone.
+const practice=new URLSearchParams(location.search).has('level')
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
 const draw=speedPass(renderer),foreground=new T.Scene()
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(60,1,.035,55)
@@ -37,7 +41,7 @@ const [dad]=await Promise.all([character(),R.init(),document.fonts.load('900 40p
 const world=new R.World({x:0,y:-13,z:0})
 let levelIndex=Number(new URLSearchParams(location.search).get('level'))-1
 if(!levels[levelIndex])levelIndex=0
-let level=levels[levelIndex],shop=store(scene,level)
+let level=levels[levelIndex],shop=shelves(scene,level)
 let covered=0,column=0,levelStart=0,broken=0,introSeconds=cfg.introSeconds
 const player=dad.group,pos=player.position
 foreground.add(player,sun.clone(),sky.clone())
@@ -58,24 +62,29 @@ const crowd=await shoppers(scene,()=>{
  const lost=Math.min(boost,cfg.shopperPenalty)
  boost-=lost
  cooldown=.85
+ // A bump ends the streak, and the multiplier with it.
+ chain=remaining=0
+ streak.classList.remove('active')
  boosting=false
  notice.textContent=lost>0?'BOOST −'+Number(lost.toFixed(1))+'%':'WATCH OUT!'
  boostHUD.classList.add('penalty')
 })
 function pricePopup({x,y,z,p}){
- const value=Math.round(p.price*100)
+ const times=multiplier(chain+1)
+ const value=Math.round(p.price*100)*times
  if(!cooldown&&!boosting)boost=Math.min(100,boost+Math.min(p.price*cfg.boostFillPerShekel,level.type==="tv"?14:7))
  agorot+=value
  broken++
  chain++
  remaining=cfg.streakSeconds
  sum.textContent=shekels(agorot)
- hits.textContent='×'+chain
+ hits.textContent=times>1?chain+' · ×'+times:chain
  streak.classList.add('active')
  const tag=document.createElement('div')
  tag.className='price'
  tag.dir='ltr'
- tag.textContent='₪'+(Number.isInteger(p.price)?p.price.toLocaleString('en-US'):p.price.toFixed(2))
+ const paid=value/100
+ tag.textContent='₪'+(Number.isInteger(paid)?paid.toLocaleString('en-US'):paid.toFixed(2))
  screen.set(x*.93,y,z).project(camera)
  const size=clamp(innerHeight*.032,18,32)*(matchMedia('(pointer: coarse)').matches?.66:1)*(.8+Math.min(.45,p.price/46))
  const sign=Math.sign(x)
@@ -308,12 +317,25 @@ function startAisle(){
  crowd.reset()
  progress()
 }
+// Saved after each aisle, so closing the page only loses the aisle in progress.
+function record(earned,next){
+ save.stars[levelIndex]=Math.max(earned,save.stars[levelIndex]||0)
+ if(next){
+  save.run={total:agorot,boost,aisles:results.map(({broken,damage,girl,cat})=>({broken,damage,girl,cat}))}
+ }else{
+  save.run=null
+  save.best=Math.max(save.best,agorot)
+ }
+ keep(save)
+}
 function complete(){
  finished=true
  duckMusic()
  results.push(recordAisle(shop,level,broken,agorot-levelStart,family.collected))
  releaseInput()
  const next=levels[levelIndex+1]
+ const earned=starsFor(agorot-levelStart,level.goal)
+ if(!practice)record(earned,next)
  document.body.classList.add('finished')
  if(!next){
   celebration=finale(renderer,results,dad,family,shekels,reducedMotion)
@@ -322,8 +344,12 @@ function complete(){
  cueSound('finish')
  document.querySelector('#resultName').textContent='AISLE '+(levelIndex+1)+' / '+levels.length+'  •  '+level.name
  document.querySelector('#resultTitle').textContent='CLEAR!'
+ const rating=document.querySelector('#resultStars')
+ // Unearned stars are greyed: the outline glyph looks solid at this size.
+ rating.innerHTML=[0,1,2].map(i=>i<earned?'<span>★</span>':'<span class="off">★</span>').join('')
+ rating.setAttribute('aria-label',earned+' of 3 stars')
  const met=agorot-levelStart>=level.goal*100
- document.querySelector('#resultStats').textContent=broken+' items smashed  •  ₪'+level.goal.toLocaleString('en-US')+' target '+(met?'met!':'missed')
+ document.querySelector('#resultStats').textContent=broken+' items smashed  •  ₪'+level.goal.toLocaleString('en-US')+' target '+(met?'met!':'missed')+'  •  best '+starText(Math.max(earned,save.stars[levelIndex]||0))
  document.querySelector('#nextName').textContent='NEXT   /   '+next.name+'  •  '+next.length+' m — '+next.hint
  advance.textContent='NEXT AISLE  ›'
  finish.hidden=false
@@ -343,7 +369,7 @@ advance.onclick=()=>{
  }
  level=levels[levelIndex]
  shop.dispose()
- shop=store(scene,level)
+ shop=shelves(scene,level)
  while(bits.length)removeBit()
  flour.clear()
  dust.clear()
@@ -499,9 +525,42 @@ function updateBoost(){
  boostButton.classList.toggle('empty',!boosting&&boost<5)
  boostButton.style.setProperty('--fill',boost.toFixed(1)+'%')
  }
+function askContinue(run){
+ const panel=document.querySelector('#saved'),yes=document.querySelector('#continue'),no=document.querySelector('#restart')
+ const next=run.aisles.length
+ document.querySelector('#savedStats').textContent='Aisle '+(next+1)+' / '+levels.length+'  •  '+levels[next].name+'  •  '+shekels(run.total)
+ panel.hidden=false
+ return new Promise(done=>{
+  const pick=value=>{panel.hidden=true;done(value)}
+  // A short pause, so the tap that left the title screen cannot also choose.
+  setTimeout(()=>{
+   yes.onclick=()=>pick(true)
+   no.onclick=()=>pick(false)
+   yes.focus({preventScroll:true})
+  },400)
+ })
+}
+// Earlier aisles return as their numbers only; their products can't be rebuilt.
+function restore(run){
+ results.push(...run.aisles.map((aisle,i)=>({level:levels[i],...aisle,models:[],order:[]})))
+ agorot=run.total
+ boost=Math.min(100,run.boost)
+ sum.textContent=shekels(agorot)
+ levelIndex=run.aisles.length
+ level=levels[levelIndex]
+ shop.dispose()
+ shop=shelves(scene,level)
+ document.body.classList.add('intro')
+ introTime=0
+ startAisle()
+}
 document.querySelector('#loading').remove()
 // Links to a specific aisle skip straight to the action.
-if(!new URLSearchParams(location.search).has('level'))await titleScreen(renderer,shop,family,reducedMotion)
+if(!practice){
+ await titleScreen(renderer,shop,family,reducedMotion)
+ if(save.run&&await askContinue(save.run))restore(save.run)
+ else if(save.run){save.run=null;keep(save)}
+}
 opening=false
 stageMusic()
 resize()

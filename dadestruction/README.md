@@ -40,7 +40,9 @@ With a mouse or touch screen, press and hold on the side and height you want to 
 - **Dad runs by himself.** You steer, pick a side and aim at a shelf.
 - **Smashing fills the boost meter.** Expensive items fill it faster. Boosting makes Dad sprint.
 - **Avoid the shoppers.** Bumping into one, or catching one with a low swing, costs up to 35% boost.
-- **Keep hitting** to build your streak. It ends after 1.5 seconds without a smash.
+- **Keep hitting** to build your streak. It pays ×2 at 25 hits, ×3 at 75 and ×5 at 150, and ends after 1.5 seconds without a smash or when you bump a shopper.
+- **Stars:** one for meeting the aisle target, two for 1.4 times it, three for 1.8 times.
+- **Progress is saved** in your browser after each aisle, so you can continue later.
 - **Each aisle has a damage target.** You move on to the next aisle even if you miss it.
 
 ![The end of an aisle: CLEAR!, with the number of items smashed and the target met](docs/screenshots/clear.jpg)
@@ -61,11 +63,11 @@ Run through the glowing portraits to collect a helper. It waits in the boost met
 | | |
 |---|---|
 | ![Breakfast Rush](docs/screenshots/1-breakfast-rush.jpg) | ![Bakery Blitz](docs/screenshots/2-bakery-blitz.jpg) |
-| **1. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Target: ₪2,000 | **2. Bakery Blitz**<br>Cakes, bread and doughnuts. Flour sacks burst into clouds.<br>Target: ₪2,800 |
+| **1. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Target: ₪3,600 | **2. Bakery Blitz**<br>Cakes, bread and doughnuts. Flour sacks burst into clouds.<br>Target: ₪5,000 |
 | ![Toy Parade](docs/screenshots/3-toy-parade.jpg) | ![Pixel Palace](docs/screenshots/4-pixel-palace.jpg) |
-| **3. Toy Parade**<br>Teddies, robots, race cars and playsets.<br>Target: ₪8,500 | **4. Pixel Palace**<br>Retro consoles, cartridges and mini arcades, some behind glass. Golden arcades are worth ₪2,990 and add 40% boost.<br>Target: ₪60,000 |
+| **3. Toy Parade**<br>Teddies, robots, race cars and playsets.<br>Target: ₪15,000 | **4. Pixel Palace**<br>Retro consoles, cartridges and mini arcades, some behind glass. Golden arcades are worth ₪2,990 and add 40% boost.<br>Target: ₪110,000 |
 | ![Gadget Lab](docs/screenshots/5-gadget-lab.jpg) | ![Screen Storm](docs/screenshots/6-screen-storm.jpg) |
-| **5. Gadget Lab**<br>Laptops, phones, cameras and speakers.<br>Target: ₪95,000 | **6. Screen Storm**<br>Walls of glowing TVs.<br>Target: ₪165,000 |
+| **5. Gadget Lab**<br>Laptops, phones, cameras and speakers.<br>Target: ₪170,000 | **6. Screen Storm**<br>Walls of glowing TVs.<br>Target: ₪300,000 |
 
 ## The grand finale
 

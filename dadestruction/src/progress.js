@@ -1,0 +1,26 @@
+// Scoring rules, and the player's progress kept in this browser.
+const KEY='dadestruction-save'
+
+// The streak pays: longer runs multiply what each smash is worth.
+export const multiplier=hits=>hits>=150?5:hits>=75?3:hits>=25?2:1
+// One star for the target, two for 1.4 times it, three for 1.8 times.
+export const starsFor=(damage,goal)=>[1,1.4,1.8].filter(step=>damage>=goal*100*step).length
+export const starText=count=>'★'.repeat(count)+'☆'.repeat(3-count)
+
+// Storage can be full, blocked or edited by hand, so never trust or require it.
+export function load(aisles){
+ const save={run:null,stars:[],best:0}
+ try{
+  const data=JSON.parse(localStorage.getItem(KEY))
+  if(Array.isArray(data?.stars))save.stars=data.stars.slice(0,aisles).map(n=>Math.min(3,Math.max(0,n|0)))
+  if(data?.best>0)save.best=data.best
+  const run=data?.run
+  const count=n=>Number.isFinite(n)&&n>=0
+  if(run&&Array.isArray(run.aisles)&&run.aisles.length>0&&run.aisles.length<aisles&&
+   count(run.total)&&count(run.boost)&&run.aisles.every(a=>a&&['broken','damage','girl','cat'].every(k=>count(a[k]))))save.run=run
+ }catch{}
+ return save
+}
+export function store(save){
+ try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}
+}
