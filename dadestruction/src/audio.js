@@ -102,8 +102,11 @@ export function impact(type,side,row,streak){
 }
 // A display pane bursts: sharp crack, bright spray, then shards on the floor.
 export function swooshSound(side){
- voice('noise',500,4200,.11,.55,side*.25)
- voice('noise',3800,700,.17,.4,side*.6,.07)
+ voice('noise',500,4200,.14,1.5,side*.25)
+ voice('noise',3800,700,.22,1.15,side*.6,.07)
+ // A low rush under the air, so small phone speakers carry the weight.
+ voice('noise',900,1800,.18,1,side*.3,.02)
+ voice('triangle',520,150,.16,.4,side*.35)
 }
 export function flingSound(){
  voice('sine',190,55,.2,.6)

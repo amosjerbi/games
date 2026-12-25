@@ -169,7 +169,7 @@ const keys=new Set()
 let side=1,steer=0,row=2,repeatIn=0
 let dash=0,touchBoost=false,swipes=new Map()
 let lean=0,leanSide=0
-// Touch swipes across the aisle whoosh, leave slanted speed lines and tip Dad into the move.
+// Touch swipes across the aisle whoosh and tip Dad into the move.
 // from is where Dad stood when the finger landed: a press may move him before the swipe registers.
 function swoosh(dir,from){
  if(Math.abs(dir*(cfg.aisleHalfWidth-1.22)-from)<.3)return
@@ -178,15 +178,6 @@ function swoosh(dir,from){
   lean=1
   leanSide=dir
  }
- screen.set(pos.x,.95,pos.z).project(camera)
- const lines=document.createElement('div')
- lines.className='swoosh'
- lines.style.left=(screen.x+1)*innerWidth/2+'px'
- lines.style.top=(1-screen.y)*innerHeight/2+'px'
- lines.style.setProperty('--dir',dir)
- lines.innerHTML='<i></i>'.repeat(8)
- lines.onanimationend=e=>{if(e.target===lines)lines.remove()}
- document.body.append(lines)
 }
 const tip=new T.Quaternion(),flat=new T.Quaternion(),Z=new T.Vector3(0,0,1)
 function tilt(dt){
