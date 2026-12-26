@@ -49,7 +49,6 @@ const player=dad.group,pos=player.position
 const totalStars=()=>save.stars.reduce((sum,n)=>sum+(n||0),0)
 const choice=bats.find(b=>b.id===save.bat&&unlocked(b,totalStars()))||bats[0]
 let weapon=choice.id
-dressBat(dad.bat,weapon)
 function batPicker(box,fresh=[]){
  box.replaceChildren(...bats.map(b=>{
   const open=unlocked(b,totalStars()),button=document.createElement('button')
@@ -60,7 +59,7 @@ function batPicker(box,fresh=[]){
   button.innerHTML='<b>'+b.icon+'</b><small>'+(open?(fresh.includes(b.id)?'NEW!':b.name):'★ '+b.stars)+'</small>'
   button.onclick=()=>{
    weapon=save.bat=b.id
-   dressBat(dad.bat,weapon)
+   dressTeam()
    if(!practice)keep(save)
    batPicker(box,fresh)
   }
@@ -188,6 +187,9 @@ function fragments(item,count){
  }
 }
 const family=await familyPowers(renderer,scene,foreground)
+// The girl always carries the same bat as Dad.
+function dressTeam(){for(const bat of [dad.bat,family.girl.bat])dressBat(bat,weapon)}
+dressTeam()
 let runPhase=0,duoView=0,bulk=0
 const keys=new Set()
 let side=1,steer=0,row=2,repeatIn=0
@@ -599,9 +601,21 @@ function askContinue(run){
   },400)
  })
 }
-// Earlier aisles return as their numbers only; their products can't be rebuilt.
+// A save holds only each aisle's numbers. Stock its shelves again and take that
+// many products at random, so its pyramid tier still has things to pile up.
+function rebuild(level,{broken,damage,...collected}){
+ const stocked=shelves(scene,level),items=stocked.columns.flat()
+ for(let i=0;i<Math.min(broken,items.length);i++){
+  const j=i+Math.floor(Math.random()*(items.length-i));
+  [items[i],items[j]]=[items[j],items[i]]
+  items[i].broken=true
+ }
+ const result=recordAisle(stocked,level,broken,damage,collected)
+ stocked.dispose()
+ return result
+}
 function restore(run){
- results.push(...run.aisles.map((aisle,i)=>({level:levels[i],...aisle,models:[],order:[]})))
+ results.push(...run.aisles.map((aisle,i)=>rebuild(levels[i],aisle)))
  agorot=run.total
  boost=Math.min(100,run.boost)
  sum.textContent=shekels(agorot)

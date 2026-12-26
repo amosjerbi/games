@@ -132,7 +132,7 @@ export function finale(renderer,results,dad,family,shekels,reduced){
   pile.append(line)
  }
  const total=key=>results.reduce((sum,r)=>sum+r[key],0)
- tally.textContent=total('broken')+' SMASHED   /   '+total('girl')+' DOUBLE BAT   /   '+total('cat')+' CAT BERSERK   /   '+results.reduce((sum,r)=>sum+(r.giant||0),0)+' GIANT DAD'
+ tally.textContent=total('broken')+'\u00a0SMASHED   /   '+total('girl')+'\u00a0DOUBLE\u00a0BAT   /   '+total('cat')+'\u00a0CAT\u00a0BERSERK   /   '+results.reduce((sum,r)=>sum+(r.giant||0),0)+'\u00a0GIANT\u00a0DAD'
 
  const original=cast.map(({group})=>[group.position.clone(),group.rotation.clone(),group.scale.clone()])
  cast.forEach(({group},i)=>{
@@ -259,8 +259,10 @@ export function finale(renderer,results,dad,family,shekels,reduced){
   camera.lookAt(0,y,0)
  }
 
- let frame,age=0,last=performance.now(),acc=0,party=false
- if(reduced.matches){
+ let frame,age=0,last=performance.now(),acc=0,party=false,purred=0
+ // Phones still watch the pyramid go up with Reduce Motion on; desktops get it built.
+ const built=reduced.matches&&!matchMedia('(pointer: coarse)').matches
+ if(built){
   // Settle the whole heap up front and show it at rest.
   tiers.forEach(land)
   tiers.forEach((tier,i)=>{while(tier.dropped<tier.total)drop(tier,i,(i+1)*H+.2+Math.floor(tier.dropped/2)*.45)})
@@ -271,7 +273,7 @@ export function finale(renderer,results,dad,family,shekels,reduced){
   const dt=Math.min(.1,(now-last)/1000)
   last=now
   age+=dt
-  if(!reduced.matches){
+  if(!built){
    build()
    acc+=dt
    while(acc>=1/60){world.step();acc-=1/60}
@@ -291,10 +293,15 @@ export function finale(renderer,results,dad,family,shekels,reduced){
    const enter=(delay)=>reduced.matches?0:viewHeight*.6*(1-Math.min(1,Math.max(0,t-delay)/.4)**2)
    dad.cheer(t)
    girl.floss?.(t+.24)
-   // Turned away so the camera gets the rear.
-   cat.group.rotation.y=2.3
-   if(cat.twerk){cat.twerk(t);cat.blink(dt)}
-   else cat.update(dt,t,false,false)
+   // Beside Dad's leg, sliding back and forth along it.
+   if(cat.nuzzle){
+    const slide=Math.sin(t*2.4)
+    cat.group.rotation.y=-.55+.18*slide
+    cat.group.position.x=(.66+.05*slide)*STAR
+    cat.group.position.z=.55+.22*slide
+    cat.nuzzle(t)
+    if(t>=purred){purred=t+2.4;cueSound('purr')}
+   }else cat.update(dt,t,false,false)
    dad.group.position.y=summit+enter(0)
    girl.group.position.y=summit+enter(.14)
    cat.group.position.y=summit+enter(.26)

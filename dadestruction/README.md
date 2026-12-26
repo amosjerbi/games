@@ -43,7 +43,7 @@ With a mouse or touch screen, press and hold on the side and height you want to 
 - **Avoid the shoppers.** Bumping into one, or catching one with a low swing, costs up to 35% boost.
 - **Keep hitting** to build your streak. It pays ×2 at 25 hits, ×3 at 75 and ×5 at 150, and ends after 1.5 seconds without a smash or when you bump a shopper.
 - **Stars:** one for meeting the aisle target, two for 1.4 times it, three for 1.8 times.
-- **Unlockable bats:** collect stars to swap the wooden bat for a baguette (3), a frying pan (7) or a rubber chicken (12). Pick one after any aisle.
+- **Unlockable bats:** collect stars to swap the wooden bat for a baguette (3), a frying pan (7) or a rubber chicken (12). Pick one after any aisle. The girl uses the same one as Dad.
 - **Progress is saved** in your browser after each aisle, so you can continue later.
 - **Each aisle has a damage target.** You move on to the next aisle even if you miss it.
 
@@ -75,7 +75,7 @@ Run through the glowing portraits to collect a helper. It waits in the boost met
 
 ## The grand finale
 
-After the last aisle, the things you smashed rain down and pile up on a pyramid with one tier per aisle. The family lands on top to celebrate: the girl does the floss, and the cat twerks and wags her tail.
+After the last aisle, the things you smashed rain down and pile up on a pyramid with one tier per aisle. The family lands on top to celebrate: the girl does the floss, and the cat rubs against Dad's leg and purrs.
 
 | | |
 |---|---|
@@ -124,7 +124,7 @@ This opens the title screen with a [DialKit](https://dialkit.dev) panel of slide
 
 You can also add `?dev` to the address of the built game. There the panel has **Copy** instead of **Save**.
 
-If your system has Reduce Motion turned on, the game skips the motion blur, speed lines and the falling animations in the title screen and finale. The family still dances at the end, and touch screens keep the boost lines.
+If your system has Reduce Motion turned on, the game skips the motion blur, speed lines and the falling animations in the title screen and finale. The family still dances at the end. Touch screens keep the boost lines and still watch the pyramid being built.
 
 ## Credits
 

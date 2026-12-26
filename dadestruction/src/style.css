@@ -281,3 +281,10 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 #finish .bats button[aria-pressed=true],#saved .bats button[aria-pressed=true]{border-color:#ffdb27;background:#31446b}
 #finish .bats button:disabled,#saved .bats button:disabled{opacity:.45;cursor:default}
 @media(max-height:500px){#finish article{padding:.6em 1.4em}#finish #resultStars{font-size:1.6em}#finish #nextName{margin:.5em 0;padding-top:.4em}.bats{margin-top:4px}.bats b{font-size:18px;line-height:22px}.bats small{min-height:0}}
+/* Upright phones: a thumb-sized Play again, the stats on two lines above it,
+   and the total moved to the top corner to make room. */
+@media(pointer:coarse) and (orientation:portrait){
+ #replay{top:auto;bottom:max(3.5%,env(safe-area-inset-bottom));font-size:min(8vw,6.5vh);padding:.55em 1.5em;white-space:nowrap;min-width:min(68vw,340px)}
+ #tally{top:auto;bottom:calc(max(3.5%,env(safe-area-inset-bottom)) + min(8vw,6.5vh)*2.3 + 12px);box-sizing:border-box;padding:0 6vw;white-space:pre-wrap;line-height:1.35;font-size:3vw}
+ body.victory #damage{top:max(1.5%,env(safe-area-inset-top));bottom:auto;left:auto;right:0}
+}
