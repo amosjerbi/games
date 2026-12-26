@@ -68,10 +68,10 @@ Run through the glowing portraits to collect a helper. It waits in the boost met
 
 | | |
 |---|---|
-| ![Breakfast Rush](docs/screenshots/1-breakfast-rush.jpg) | ![Bakery Blitz](docs/screenshots/2-bakery-blitz.jpg) |
-| **1. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Target: ₪3,600 | **2. Bakery Blitz**<br>Cakes, bread and doughnuts. Flour sacks burst into clouds.<br>Target: ₪5,000 |
-| ![Toy Parade](docs/screenshots/3-toy-parade.jpg) | ![Retro Game](docs/screenshots/4-pixel-palace.jpg) |
-| **3. Toy Parade**<br>Teddies, robots, race cars and playsets.<br>Target: ₪15,000 | **4. Retro Game**<br>Retro consoles, cartridges and mini arcades, some behind glass. Golden arcades are worth ₪2,990 and add 40% boost.<br>Target: ₪110,000 |
+| ![Breakfast Rush](docs/screenshots/1-breakfast-rush.jpg) | ![Sweet Cake](docs/screenshots/2-bakery-blitz.jpg) |
+| **1. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Target: ₪3,600 | **2. Sweet Cake**<br>Cakes, bread and doughnuts. Flour sacks burst into clouds.<br>Target: ₪5,000 |
+| ![Toys R' Now](docs/screenshots/3-toy-parade.jpg) | ![Retro Game](docs/screenshots/4-pixel-palace.jpg) |
+| **3. Toys R' Now**<br>Teddies, robots, race cars and playsets.<br>Target: ₪15,000 | **4. Retro Game**<br>Retro consoles, cartridges and mini arcades, some behind glass. Golden arcades are worth ₪2,990 and add 40% boost.<br>Target: ₪110,000 |
 | ![Electro Store](docs/screenshots/5-gadget-lab.jpg) | ![TV Room](docs/screenshots/6-screen-storm.jpg) |
 | **5. Electro Store**<br>Laptops, phones, cameras and speakers.<br>Target: ₪170,000 | **6. TV Room**<br>Walls of glowing TVs.<br>Target: ₪300,000 |
 

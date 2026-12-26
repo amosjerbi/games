@@ -14,8 +14,8 @@ export const config={
 
 export const levels=[
  {name:'Breakfast Rush',type:'food',categories:['CEREAL','DAIRY'],colors:['#da242d','#0076cd'],length:80,speed:4.6,goal:3600,fog:'#fff4df',hint:'Full shelves'},
- {name:'Bakery Blitz',type:'bakery',colors:['#b8431f','#e08a2c'],length:90,speed:4.8,goal:5000,fog:'#ffe6c4',hint:'Burst the flour sacks'},
- {name:'Toy Parade',type:'toys',colors:['#fb326b','#136dff'],length:100,speed:5,goal:15000,fog:'#ffe9f1',hint:'Smash toys and playsets'},
+ {name:'Sweet Cake',type:'bakery',colors:['#b8431f','#e08a2c'],length:90,speed:4.8,goal:5000,fog:'#ffe6c4',hint:'Burst the flour sacks'},
+ {name:"Toys R' Now",type:'toys',colors:['#fb326b','#136dff'],length:100,speed:5,goal:15000,fog:'#ffe9f1',hint:'Smash toys and playsets'},
  {name:'Retro Game',type:'games',colors:['#5a22c8','#c01f77'],length:110,speed:5.2,goal:110000,fog:'#25125e',hint:'Hunt for golden arcades'},
  {name:'Electro Store',type:'tech',colors:['#075b63','#119ba5'],length:120,speed:5.4,goal:170000,fog:'#d7f2fb',hint:'Aim for laptops and phones'},
  {name:'TV Room',type:'tv',colors:['#3c1a80','#121859'],length:140,speed:6,goal:300000,fog:'#100e30',hint:'Break the glowing screens'}

@@ -85,7 +85,7 @@ export function department({level,L,span,products,paint,board,light,items,add}){
  const art=toys?stock.map((p,i)=>i>=3?toyBox(paint,p):null):[]
  const cyan=glow('#4ff8ff'),pink=glow('#ff29ab')
  const palette=['#ff375e','#ffcb22','#22cdb4','#2f75fe','#b955ff']
- const title=board(toys?'TOY PARADE':tv?'TV ROOM':'ELECTRO STORE',toys?'#e62561':tv?'#251154':'#06374a',toys?gold:white)
+ const title=board(toys?"TOYS R' NOW":tv?'TV ROOM':'ELECTRO STORE',toys?'#e62561':tv?'#251154':'#06374a',toys?gold:white)
  if(toys){
   add('#f8f5dc',0,-.085,0,12,.15,span)
   for(let n=-L-4;n<L+5;n++){
