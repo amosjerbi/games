@@ -8,7 +8,7 @@ import {floaters} from './floaters'
 import {DAD_POSE,GIRL_POSE,CAT_POSE,poseValues} from './title-poses'
 import {posePanel} from './pose-panel'
 import {stageMusic,swellMusic} from './music'
-import {audioReady,soundOn,letterSound,cueSound,stampSound} from './audio'
+import {audioReady,letterSound,cueSound,stampSound} from './audio'
 
 const NAME='DADESTRUCTION'
 // Seconds: the letters slam, then the subtitle is stamped.
@@ -277,7 +277,7 @@ export async function titleScreen(renderer,shop,family,reduced){
     e.preventDefault()
    }
    if(ready||replayed)finish()
-   else if(unheard&&soundOn()){
+   else if(unheard){
     unheard=false
     replayed=true
     replay()

@@ -23,7 +23,7 @@ The text uses the Rubik font from Google Fonts. Without internet, the game falls
 
 ## Controls
 
-Tap or click to start (Enter or Space also works). Doing so during the title animation skips to the end of it, and the next tap starts the game. If the browser blocked sound when the page opened, a tap during the animation replays it with sound instead.
+Tap or click to start (Enter or Space also works). Doing so during the title animation skips to the end of it, and the next tap starts the game. If the browser blocked sound when the page opened, a tap during the animation replays it with sound instead. The speaker button at the top left turns the background music off and on; the sound effects keep playing.
 
 | Action | Keys |
 |---|---|

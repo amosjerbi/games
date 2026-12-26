@@ -1,10 +1,10 @@
 // Live game feedback. The first user gesture unlocks browser audio.
 import {muteMusic,pauseMusic} from './music'
 
-let ctx,master,noise,muted=false,paused=false
+let ctx,master,noise,musicOff=false,paused=false
 const button=document.querySelector('#sound')
 function unlock(){
- if(!window.AudioContext||muted||paused)return
+ if(!window.AudioContext||paused)return
  if(!ctx){
   ctx=new AudioContext()
   master=ctx.createGain()
@@ -20,12 +20,11 @@ function unlock(){
  if(ctx.state==='suspended')ctx.resume().catch(()=>{})
 }
 for(const name of ['keydown','pointerdown'])window.addEventListener(name,unlock,{capture:true})
+// The speaker button silences the background music only; effects keep playing.
 button.onclick=()=>{
- muted=!muted
- button.setAttribute('aria-pressed',String(!muted))
- muteMusic(muted)
- if(!muted)unlock()
- if(master)master.gain.setTargetAtTime(muted?0:.45,ctx.currentTime,.01)
+ musicOff=!musicOff
+ button.setAttribute('aria-pressed',String(!musicOff))
+ muteMusic(musicOff)
  button.blur()
 }
 // Browsers keep audio locked until the first click or key press.
@@ -45,7 +44,7 @@ export function pauseAudio(value){
  else unlock()
 }
 // Sounds made while audio is locked are dropped; queued, they would all play at once.
-const audible=()=>ctx?.state==='running'&&!muted&&!paused
+const audible=()=>ctx?.state==='running'&&!paused
 function voice(kind,freq,end,seconds,gain,pan=0,delay=0){
  if(!audible())return
  const start=ctx.currentTime+delay,stop=start+seconds
@@ -138,7 +137,6 @@ export function glassSound(side){
   voice('triangle',f,f*.9,.07,.05,pan*(.6-i*.3),.3+i*.07+Math.random()*.04)
  }
 }
-export const soundOn=()=>!muted
 // Every title letter lands with a thud and its own bell note. DAD really is
 // D, A, D; the rest climbs a D major pentatonic scale.
 const SPELL=[146.8,220,293.7,293.7,329.6,370,440,493.9,587.3,659.3,740,880,1174.7]
