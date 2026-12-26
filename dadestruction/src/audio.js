@@ -122,6 +122,9 @@ export function batSound(id,side,streak){
  if(id==='pan'){
   voice('triangle',890,860,.22,.22,pan)
   voice('sine',1340,1300,.3,.12,pan)
+ }else if(id==='spoon'){
+  voice('sine',1650,1500,.09,.1,pan)
+  voice('noise',5200,2600,.12,.13,pan,.012)
  }else if(id==='baguette'){
   voice('noise',2600,900,.07,.3,pan)
  }else if(id==='chicken'&&streak%4===1){

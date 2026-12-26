@@ -1,4 +1,4 @@
-// The bats Dad can unlock with stars. Each is built along the same axis and
+// The bats Dad can unlock with stars, or by getting coated in sugar. Each is built along the same axis and
 // length as the wooden one, so the swing and aim work unchanged.
 import * as T from 'three'
 import {makeBat} from './character'
@@ -7,9 +7,10 @@ export const bats=[
  {id:'bat',name:'Slugger',icon:'BAT',stars:0},
  {id:'baguette',name:'Baguette',icon:'🥖',stars:3},
  {id:'pan',name:'Frying pan',icon:'🍳',stars:7},
- {id:'chicken',name:'Rubber chicken',icon:'🐔',stars:12}
+ {id:'chicken',name:'Rubber chicken',icon:'🐔',stars:12},
+ {id:'spoon',name:'Sugar spoon',icon:'🥄',stars:0,coat:true}
 ]
-export const unlocked=(bat,stars)=>stars>=bat.stars
+export const unlocked=(bat,stars,coated)=>bat.coat?!!coated:stars>=bat.stars
 
 const materials=new Map()
 function add(group,geometry,color,x,y,z){
@@ -23,6 +24,16 @@ const rod=(top,bottom,length)=>new T.CylinderGeometry(top,bottom,length,10)
 const ball=(radius)=>new T.SphereGeometry(radius,10,8)
 
 const builds={
+ spoon(g){
+  add(g,rod(.05,.058,.34),0xe2338a,0,.0,0)
+  add(g,rod(.04,.045,.6),0xaeb9cc,0,.46,0)
+  add(g,ball(.27),0xaeb9cc,0,.99,0).scale.set(1,1.22,.32)
+  // Heaped with sugar on both faces, so it shows from either side.
+  for(const s of [-1,1]){
+   add(g,ball(.2),0xffffff,0,.99,s*.055).scale.set(1,1.2,.42)
+   for(const [x,y] of [[-.08,.92],[.07,1.0],[-.02,1.11]])add(g,new T.BoxGeometry(.085,.085,.085),0xffffff,x,y,s*.14).rotation.set(.5,.6,.3)
+  }
+ },
  baguette(g){
   add(g,new T.CapsuleGeometry(.1,1.08,4,10),0xd9923f,0,.47,0)
   for(const y of [.22,.46,.7,.94])for(const z of [-.092,.092])add(g,new T.BoxGeometry(.13,.05,.03),0xffd995,0,y,z).rotation.z=.6

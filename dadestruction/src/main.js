@@ -48,16 +48,17 @@ let covered=0,column=0,levelStart=0,broken=0,introSeconds=cfg.introSeconds
 const player=dad.group,pos=player.position
 // Best stars across the aisles decide which bats are open.
 const totalStars=()=>save.stars.reduce((sum,n)=>sum+(n||0),0)
-const choice=bats.find(b=>b.id===save.bat&&unlocked(b,totalStars()))||bats[0]
+const isOpen=b=>unlocked(b,totalStars(),save.coated)
+const choice=bats.find(b=>b.id===save.bat&&isOpen(b))||bats[0]
 let weapon=choice.id
 function batPicker(box,fresh=[]){
  box.replaceChildren(...bats.map(b=>{
-  const open=unlocked(b,totalStars()),button=document.createElement('button')
+  const open=isOpen(b),need=b.coat?'ALL WHITE':'★ '+b.stars,button=document.createElement('button')
   button.type='button'
   button.disabled=!open
   button.setAttribute('aria-pressed',String(b.id===weapon))
-  button.setAttribute('aria-label',open?b.name:b.name+', needs '+b.stars+' stars')
-  button.innerHTML='<b>'+b.icon+'</b><small>'+(open?(fresh.includes(b.id)?'NEW!':b.name):'★ '+b.stars)+'</small>'
+  button.setAttribute('aria-label',open?b.name:b.name+(b.coat?', turn all white in Sugar Rush':', needs '+b.stars+' stars'))
+  button.innerHTML='<b>'+b.icon+'</b><small>'+(open?(fresh.includes(b.id)?'NEW!':b.name):need)+'</small>'
   button.onclick=()=>{
    weapon=save.bat=b.id
    dressTeam()
@@ -389,6 +390,7 @@ function complete(){
  // The finale and the next aisle start from Dad's usual size.
  bulk=0
  player.scale.setScalar(1)
+ const coated=sugared>=1
  sugared=frost.value=0
  // The full meter belongs to Sugar Rush and does not carry into the next aisle.
  if(level.freeBoost)boost=0
@@ -396,9 +398,10 @@ function complete(){
  releaseInput()
  const next=levels[levelIndex+1]
  const earned=starsFor(agorot-levelStart,level.goal)
- const had=bats.filter(b=>unlocked(b,totalStars())).map(b=>b.id)
+ const had=bats.filter(isOpen).map(b=>b.id)
+ if(coated)save.coated=true
  if(!practice)record(earned,next)
- const fresh=bats.filter(b=>unlocked(b,totalStars())&&!had.includes(b.id)).map(b=>b.id)
+ const fresh=bats.filter(b=>isOpen(b)&&!had.includes(b.id)).map(b=>b.id)
  document.body.classList.add('finished')
  if(!next){
   sumLabel.textContent='TOTAL DAMAGE'

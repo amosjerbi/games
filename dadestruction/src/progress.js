@@ -18,6 +18,8 @@ export function load(aisles){
   if(Array.isArray(data?.stars))save.stars=(older?[0,...data.stars]:data.stars).slice(0,aisles).map(n=>Math.min(3,Math.max(0,n|0)))
   if(data?.best>0)save.best=data.best
   if(typeof data?.bat==='string')save.bat=data.bat
+  // Set once Dad has been white all over; it opens the sugar spoon.
+  if(data?.coated)save.coated=true
   const run=data?.run
   const count=n=>Number.isFinite(n)&&n>=0
   if(run&&Array.isArray(run.aisles)&&run.aisles.length>0&&run.aisles.length<aisles&&
