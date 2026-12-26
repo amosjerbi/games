@@ -81,6 +81,8 @@ let agorot=0,sequence=0,chain=0,remaining=0
 const boostHUD=document.querySelector('#boost'),charge=document.querySelector('#charge'),percent=document.querySelector('#percent'),notice=document.querySelector('#notice')
 let boost=0,cooldown=0,boosting=false
 const crowd=await shoppers(scene,()=>{
+ // Sugar Rush is a free ride: a bump costs nothing and keeps the streak.
+ if(level.freeBoost)return
  cueSound("penalty")
  const lost=Math.min(boost,cfg.shopperPenalty)
  boost-=lost
@@ -367,6 +369,7 @@ function startAisle(){
  sugared=frost.value=0
  player.scale.setScalar(1)
  crowd.reset()
+ if(level.freeBoost)boost=100
  progress()
 }
 // Saved after each aisle, so closing the page only loses the aisle in progress.
@@ -387,6 +390,8 @@ function complete(){
  bulk=0
  player.scale.setScalar(1)
  sugared=frost.value=0
+ // The full meter belongs to Sugar Rush and does not carry into the next aisle.
+ if(level.freeBoost)boost=0
  results.push(recordAisle(shop,level,broken,agorot-levelStart,family.collected))
  releaseInput()
  const next=levels[levelIndex+1]
@@ -516,9 +521,10 @@ function animate(now){
  if(!cooldown)boostHUD.classList.remove('penalty')
  const held=keys.has('ShiftLeft')||keys.has('ShiftRight')||touchBoost
  const wasBoosting=boosting
+ if(level.freeBoost)boost=100
  boosting=held&&!cooldown&&boost>=(boosting?.01:5)
  if(boosting&&!wasBoosting)cueSound('boost')
- if(boosting)boost=Math.max(0,boost-dt*cfg.boostDrain)
+ if(boosting&&!level.freeBoost)boost=Math.max(0,boost-dt*cfg.boostDrain)
  const travel=Math.min(level.length-covered,dt*(boosting?cfg.boostSpeed:level.speed))
  covered+=travel
  pos.z=level.length/2-covered

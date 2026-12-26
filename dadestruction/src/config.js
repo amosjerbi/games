@@ -14,7 +14,7 @@ export const config={
 
 export const levels=[
  // duo: the girl runs beside Dad for the whole aisle.
- {name:'Sugar Rush',type:'sugar',duo:true,colors:['#2f6fd6','#e2338a'],length:90,speed:5,goal:2000,fog:'#8fb4e4',hint:'Plow through it together'},
+ {name:'Sugar Rush',type:'sugar',duo:true,freeBoost:true,colors:['#2f6fd6','#e2338a'],length:90,speed:5,goal:2000,fog:'#8fb4e4',hint:'Plow through it together'},
  {name:'Breakfast Rush',type:'food',categories:['CEREAL','DAIRY'],colors:['#da242d','#0076cd'],length:80,speed:4.6,goal:3600,fog:'#fff4df',hint:'Full shelves'},
  {name:'Sweet Cake',type:'bakery',colors:['#b8431f','#e08a2c'],length:90,speed:4.8,goal:5000,fog:'#ffe6c4',hint:'Burst the flour sacks'},
  {name:"Toys R' Now",type:'toys',colors:['#fb326b','#136dff'],length:100,speed:5,goal:15000,fog:'#ffe9f1',hint:'Smash toys and playsets'},
