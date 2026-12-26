@@ -72,7 +72,7 @@ world.createCollider(R.ColliderDesc.cuboid(6,.1,L).setTranslation(0,-.1,0))
 for(const side of [-1,1])world.createCollider(R.ColliderDesc.cuboid(.3,1.5,L).setTranslation(side*(W+.55),1.5,0))
 const shadow=new T.Mesh(new T.CircleGeometry(.52,24),new T.MeshBasicMaterial({color:0x482846,transparent:true,opacity:.24}))
 shadow.rotation.x=-Math.PI/2;shadow.position.y=.009;player.add(shadow)
-const sum=document.querySelector('#sum'),screen=new T.Vector3()
+const sum=document.querySelector('#sum'),sumLabel=sum.previousElementSibling,screen=new T.Vector3()
 const streak=document.querySelector('#streak'),hits=document.querySelector('#hits'),bar=document.querySelector('#bar')
 const money=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
 const shekels=value=>'₪'+money.format(value/100)
@@ -101,7 +101,7 @@ function pricePopup({x,y,z,p},quiet=false,counts=true){
  broken++
  if(counts)chain++
  remaining=cfg.streakSeconds
- sum.textContent=shekels(agorot)
+ sum.textContent=shekels(agorot-levelStart)
  hits.textContent=times>1?chain+' · ×'+times:chain
  streak.classList.add('active')
  if(quiet)return
@@ -345,6 +345,9 @@ function startAisle(){
  introSeconds=levelIndex?cfg.chargeSeconds:cfg.messageSeconds+cfg.introSeconds
  levelName.textContent=(levelIndex+1)+' / '+levels.length+'  '+level.name
  levelStart=agorot
+ // The counter starts over on every aisle; only the ending shows the whole run.
+ sumLabel.textContent='AISLE DAMAGE'
+ sum.textContent=shekels(0)
  covered=column=broken=0
  pos.set(0,0,level.length/2)
  row=Math.floor(shop.heights.length/2)
@@ -381,6 +384,8 @@ function complete(){
  const fresh=bats.filter(b=>unlocked(b,totalStars())&&!had.includes(b.id)).map(b=>b.id)
  document.body.classList.add('finished')
  if(!next){
+  sumLabel.textContent='TOTAL DAMAGE'
+  sum.textContent=shekels(agorot)
   celebration=finale(renderer,results,dad,family,shekels,reducedMotion)
   return
  }

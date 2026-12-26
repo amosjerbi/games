@@ -46,6 +46,7 @@ With a mouse or touch screen, press and hold on the side and height you want to 
 - **Unlockable bats:** collect stars to swap the wooden bat for a baguette (3), a frying pan (7) or a rubber chicken (12). Pick one after any aisle. The girl uses the same one as Dad.
 - **Progress is saved** in your browser after each aisle, so you can continue later.
 - **Each aisle has a damage target.** You move on to the next aisle even if you miss it.
+- **The damage counter** starts over on every aisle. The ending shows the total for the whole run.
 
 ![The end of an aisle: CLEAR!, with the number of items smashed and the target met](docs/screenshots/clear.jpg)
 
