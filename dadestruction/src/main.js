@@ -325,9 +325,22 @@ function progress(){
  if(objective.textContent!==detail)objective.textContent=detail
  objective.classList.toggle('met',met)
 }
+// Wifey texts before the first aisle only; Dad gets ready once it has shrunk away.
+const wifey=document.querySelector('#wifey')
+function message(time,hold){
+ const show=time>.2&&time<hold
+ if(show&&wifey.hidden)cueSound('collect')
+ wifey.hidden=!show
+ if(!show)return
+ const enter=reducedMotion.matches?1:T.MathUtils.smoothstep(time,.2,.45)
+ const leave=T.MathUtils.smoothstep(time,hold-.4,hold)
+ wifey.style.opacity=reducedMotion.matches?1-leave:1
+ wifey.style.transform=reducedMotion.matches?'':`translateY(${-30*(1-enter)-40*leave}px) scale(${1-leave})`
+}
 function startAisle(){
+ wifey.hidden=true
  // Only the first aisle gets the full wind-up.
- introSeconds=levelIndex?cfg.chargeSeconds:cfg.introSeconds
+ introSeconds=levelIndex?cfg.chargeSeconds:cfg.messageSeconds+cfg.introSeconds
  levelName.textContent=(levelIndex+1)+' / '+levels.length+'  '+level.name
  levelStart=agorot
  covered=column=broken=0
@@ -431,7 +444,9 @@ function chargeUp(t){
 function intro(dt){
  if(document.hidden)return
  introTime+=dt
- const t=Math.min(1,introTime/introSeconds)
+ const hold=levelIndex?0:cfg.messageSeconds
+ message(introTime,hold)
+ const t=clamp((introTime-hold)/(introSeconds-hold),0,1)
  if(t<1&&levelIndex){
   chargeUp(t)
  }else if(t<1){

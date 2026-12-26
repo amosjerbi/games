@@ -50,6 +50,11 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 #boost.penalty #charge{background:#ff334b}
 #boost.penalty #percent{float:right;color:#ff7b79}
 .intro :is(#boost,#damage,#streak){visibility:hidden}
+#wifey{position:absolute;z-index:3;top:max(64px,13%);left:0;right:0;margin:auto;width:min(340px,92vw);box-sizing:border-box;display:flex;gap:12px;align-items:center;padding:14px;border-radius:22px;background:#fffffff2;color:#14142a;box-shadow:0 10px 30px #0006;pointer-events:none;transform-origin:50% 0}
+#wifey[hidden]{display:none}
+#wifey i{flex:none;width:46px;height:46px;border-radius:14px;background:#ff4f87;color:#fff;font-size:22px;font-weight:900;line-height:46px;font-style:normal;text-align:center}
+#wifey b{display:block;font-weight:900;font-size:16px}
+#wifey span{font-size:17px;font-weight:500}
 #go{display:none;position:absolute;z-index:3;pointer-events:none;top:31%;left:50%;width:min(58vw,85vh);height:min(20vw,29vh);place-items:center}
 #go.play{display:grid;animation:launch .93s both}
 #go:before,#go:after{content:'';position:absolute;inset:0;background:#122044;clip-path:polygon(0 66%,21% 46%,6% 31%,31% 30%,23% 1%,46% 23%,68% 2%,65% 24%,98% 15%,79% 42%,100% 54%,78% 63%,92% 90%,62% 76%,56% 100%,44% 80%,17% 96%,24% 72%)}

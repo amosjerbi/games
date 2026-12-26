@@ -37,6 +37,7 @@ With a mouse or touch screen, press and hold on the side and height you want to 
 
 ## How it works
 
+- **Wifey texts first.** Before the first aisle a message asks Dad to get just milk. The later aisles start straight away.
 - **Dad runs by himself.** You steer, pick a side and aim at a shelf.
 - **Smashing fills the boost meter.** Expensive items fill it faster. Boosting makes Dad sprint.
 - **Avoid the shoppers.** Bumping into one, or catching one with a low swing, costs up to 35% boost.
