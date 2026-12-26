@@ -152,7 +152,7 @@ function removeBit(){
 }
 function breakBox(item,quiet=false,counts=true){
  shop.show(item,false)
- if(level.type==='sugar'&&counts)sugared=Math.min(.56,sugared+.004)
+ if(level.type==='sugar'&&counts)sugared=Math.min(1,sugared+1/50)
  pricePopup(item,quiet,counts)
  if(quiet){
   if(item.p.kind==='gold'&&!boosting)boost=Math.min(100,boost+cfg.goldBoost)
@@ -194,7 +194,7 @@ const family=await familyPowers(renderer,scene,foreground)
 function dressTeam(){for(const bat of [dad.bat,family.girl.bat])dressBat(bat,weapon)}
 dressTeam()
 for(const runner of [dad,family.girl])frosted(runner.group,runner.bat)
-// How much sugar has landed on them: one box at a time, up to a full coat.
+// How much sugar has landed on them: white all over after 50 packs.
 let sugared=0
 let runPhase=0,duoView=0,bulk=0
 const keys=new Set()

@@ -69,7 +69,7 @@ Run through the glowing portraits to collect a helper. It waits in the boost met
 | | |
 |---|---|
 | ![Sugar Rush](docs/screenshots/sugar-rush.jpg) | ![Breakfast Rush](docs/screenshots/1-breakfast-rush.jpg) |
-| **1. Sugar Rush**<br>White sugar from end to end, ₪5 a pack. The girl runs with Dad the whole way and both get coated.<br>Target: ₪2,000 | **2. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Target: ₪3,600 |
+| **1. Sugar Rush**<br>White sugar from end to end, ₪5 a pack. The girl runs with Dad the whole way and both are white all over after 50 packs.<br>Target: ₪2,000 | **2. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Target: ₪3,600 |
 | ![Sweet Cake](docs/screenshots/2-bakery-blitz.jpg) | ![Toys R' Now](docs/screenshots/3-toy-parade.jpg) |
 | **3. Sweet Cake**<br>Cakes, bread and doughnuts. Flour sacks burst into clouds.<br>Target: ₪5,000 | **4. Toys R' Now**<br>Teddies, robots, race cars and playsets.<br>Target: ₪15,000 |
 | ![Retro Game](docs/screenshots/4-pixel-palace.jpg) | ![Electro Store](docs/screenshots/5-gadget-lab.jpg) |
