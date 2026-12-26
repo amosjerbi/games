@@ -122,6 +122,7 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 #finale h1{margin:0;position:absolute;top:2vh;width:100%;font-size:min(4.7vw,8vh);letter-spacing:-.045em;transform:skew(-9deg) rotate(-2deg);color:#ffdf39;paint-order:stroke fill;-webkit-text-stroke:.12em #091b38;text-shadow:0 .09em #ec4731,0 .16em #091b38}
 #pile{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #tally,#replay{visibility:hidden}
+#swipe{display:none}
 .party :is(#tally,#replay){visibility:visible}
 #tally{position:absolute;top:83.2vh;width:100%;font-size:min(2.3vw,3vh);white-space:pre;color:#ffeb89;text-shadow:0 .14em #06152c}
 #replay{position:absolute;top:89vh;left:50%;transform:translateX(-50%) skew(-7deg);font:inherit;font-size:min(4vw,3.6vh);color:#091931;background:#ffdb30;border:none;box-shadow:0 .16em #df4f22;padding:.36em 1.38em;cursor:pointer}
@@ -288,4 +289,13 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
  #tally{top:auto;bottom:calc(max(3.5%,env(safe-area-inset-bottom)) + min(8vw,6.5vh)*2.3 + 12px);box-sizing:border-box;padding:0 6vw;white-space:pre-wrap;line-height:1.35;font-size:3vw}
  body.victory #damage{top:max(1.5%,env(safe-area-inset-top));bottom:auto;left:auto;right:0;font-size:7.6vw;text-align:right;padding:.22em .4em .25em 1.1em;clip-path:polygon(var(--slant) 0,100% 0,100% 100%,0 100%)}
  body.victory #damage::before,body.victory #damage::after{display:none}
+ /* The pyramid scrolls under the title and the stats, so both get a dark backing. */
+ #finale{touch-action:none}
+ #finale h1{top:11dvh;font-size:11.2vw;white-space:nowrap;z-index:1}
+ .party::before,.party::after{content:'';position:absolute;left:0;right:0;pointer-events:none}
+ .party::before{top:0;height:26%;background:linear-gradient(#091931 58%,#09193100)}
+ .party::after{bottom:0;height:26%;background:linear-gradient(#09193100,#091931 45%)}
+ #tally,#replay{z-index:1}
+ .party #swipe{display:block;position:absolute;z-index:1;margin:0;width:100%;bottom:calc(max(3.5%,env(safe-area-inset-bottom)) + min(8vw,6.5vh)*2.3 + 58px);font-size:3.4vw;color:#fff;text-shadow:0 .14em #06152c}
+ .scrolled #swipe{visibility:hidden}
 }

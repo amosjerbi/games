@@ -47,6 +47,7 @@ With a mouse or touch screen, press and hold on the side and height you want to 
 - **Progress is saved** in your browser after each aisle, so you can continue later.
 - **Each aisle has a damage target.** You move on to the next aisle even if you miss it.
 - **The damage counter** starts over on every aisle. The ending shows the total for the whole run.
+- **On an upright phone** the ending moves in on the dancing family, and you swipe up to read each aisle's damage.
 
 ![The end of an aisle: CLEAR!, with the number of items smashed and the target met](docs/screenshots/clear.jpg)
 

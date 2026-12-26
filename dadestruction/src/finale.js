@@ -164,6 +164,34 @@ export function finale(renderer,results,dad,family,shekels,reduced){
  }
  resize();addEventListener('resize',resize)
 
+ // Upright phones move in on the family once the pyramid is built, and a swipe
+ // travels down it to read each aisle. scroll runs from 0 (summit) to 1 (floor).
+ const upright=matchMedia('(pointer: coarse) and (orientation: portrait)')
+ let scroll=0,glide=0,near=0,grip=null,travel=1
+ const press=e=>{
+  if(!upright.matches||!party||e.target===replay)return
+  grip={id:e.pointerId,y:e.clientY,time:performance.now()}
+  glide=0
+  panel.setPointerCapture(e.pointerId)
+ }
+ const drag=e=>{
+  if(grip?.id!==e.pointerId)return
+  const now=performance.now(),step=(grip.y-e.clientY)/travel
+  glide=step/Math.max(.016,(now-grip.time)/1000)
+  scroll=T.MathUtils.clamp(scroll+step,0,1)
+  grip.y=e.clientY;grip.time=now
+  if(scroll>.04)panel.classList.add('scrolled')
+ }
+ const release=e=>{
+  if(grip?.id!==e.pointerId)return
+  if(performance.now()-grip.time>90)glide=0
+  grip=null
+ }
+ panel.addEventListener('pointerdown',press)
+ panel.addEventListener('pointermove',drag)
+ panel.addEventListener('pointerup',release)
+ panel.addEventListener('pointercancel',release)
+
  const random=(a,b)=>a+Math.random()*(b-a)
  const bodies=()=>tiers.flatMap(t=>t.batches.flatMap(b=>b.bodies))
  let shake=0,clack=0
@@ -263,12 +291,25 @@ export function finale(renderer,results,dad,family,shekels,reduced){
   const target=still?1:T.MathUtils.lerp(.78,1,Math.max(done,Math.min(1,age/(finished+.01))*.7))
   zoom=still?1:T.MathUtils.damp(zoom,target,5,dt)
   shake=still?0:shake*Math.exp(-dt*9)
-  const view=viewHeight*zoom
+  const close=upright.matches&&party
+  near=!close?0:still?1:T.MathUtils.damp(near,1,3.2,dt)
+  if(!grip&&glide){
+   scroll=T.MathUtils.clamp(scroll+glide*dt,0,1)
+   glide=Math.abs(glide)<.02?0:glide*Math.exp(-dt*5)
+  }
+  const lerp=T.MathUtils.lerp
+  // Close up, the screen is only as wide as the trio; a little wider further down.
+  const tight=(6.3+1.5*scroll)/camera.aspect
+  const view=lerp(viewHeight*zoom,tight,near)
+  // The family's feet start mid screen, and the floor ends just above the stats.
+  const summitY=summit+.02*tight,floorY=Math.min(summitY,.31*tight)
+  travel=Math.max(1,(summitY-floorY)/tight*innerHeight)
+  const x=-.35*(1-scroll)*near
   const distance=view/2/Math.tan(T.MathUtils.degToRad(camera.fov/2))+DEPTH/2
   const orbit=still?0:.075*Math.sin(age*.6)
-  const y=.31*view+shake*.13*Math.sin(age*75)
-  camera.position.set(Math.sin(orbit)*distance,y+distance*.09,Math.cos(orbit)*distance)
-  camera.lookAt(0,y,0)
+  const y=lerp(.31*view,lerp(summitY,floorY,scroll),near)+shake*.13*Math.sin(age*75)
+  camera.position.set(x+Math.sin(orbit)*distance*(1-.6*near),y+distance*.09,Math.cos(orbit)*distance)
+  camera.lookAt(x,y,0)
  }
 
  let frame,age=0,last=performance.now(),acc=0,party=false
@@ -328,8 +369,12 @@ export function finale(renderer,results,dad,family,shekels,reduced){
  return {stop(){
   cancelAnimationFrame(frame)
   removeEventListener('resize',resize)
+  panel.removeEventListener('pointerdown',press)
+  panel.removeEventListener('pointermove',drag)
+  panel.removeEventListener('pointerup',release)
+  panel.removeEventListener('pointercancel',release)
   panel.hidden=true
-  panel.classList.remove('party')
+  panel.classList.remove('party','scrolled')
   document.body.classList.remove('victory')
   pile.replaceChildren()
   renderer.setClearColor(color,alpha)
