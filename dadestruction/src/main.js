@@ -129,7 +129,7 @@ function pricePopup({x,y,z,p},quiet=false,counts=true){
  document.body.append(tag)
  tag.onanimationend=()=>tag.remove()
 }
-const flour=puffs(scene),dust=dustTrail(foreground),heel=new T.Vector3()
+const flour=puffs(scene),powder=puffs(scene,70),dust=dustTrail(foreground),heel=new T.Vector3()
 let rush=0,rushClock=0,dustIn=0
 // Upright phones see only a narrow slice, so the running camera widens its lens
 // and steps back to fit the bat and both shelves. 0 in landscape, 1 on a tall phone.
@@ -166,7 +166,11 @@ function breakBox(item,quiet=false,counts=true){
   fragments({...item,p:{color:'#d9f8ff',accent:'#92dfff'}},6)
  }
  if(item.p.kind==='flour')flour.burst(item)
- if(level.type==='sugar'&&Math.random()<.12)flour.burst(item)
+ // Every sugar hit puffs at the shelf and leaves fog behind whoever swung.
+ if(level.type==='sugar'){
+  powder.burst(item)
+  for(let i=0;i<2;i++)powder.trail(Math.sign(item.x)*.86,pos.z,level.speed)
+ }
  if(item.p.kind==='gold'){
   cueSound('gold')
   if(!boosting)boost=Math.min(100,boost+cfg.goldBoost)
@@ -429,6 +433,7 @@ advance.onclick=()=>{
  shop=shelves(scene,level)
  while(bits.length)removeBit()
  flour.clear()
+ powder.clear()
  dust.clear()
  rush=dustIn=0
  setLens(60)
@@ -558,6 +563,7 @@ function animate(now){
  progress()
  updateBits(dt)
  flour.update(dt)
+ powder.update(dt)
  if(remaining>0){
   remaining=Math.max(0,remaining-dt)
   bar.style.transform='scaleX('+remaining/cfg.streakSeconds+')'
