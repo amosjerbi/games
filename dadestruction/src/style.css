@@ -302,3 +302,4 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
  .party #swipe{display:block;position:absolute;z-index:1;margin:0;width:100%;bottom:calc(max(3.5%,env(safe-area-inset-bottom)) + min(8vw,6.5vh)*2.3 + 58px);font-size:3.4vw;color:#fff;text-shadow:0 .14em #06152c}
  .scrolled #swipe{visibility:hidden}
 }
+.bats b svg{display:block}

@@ -3,8 +3,10 @@
 import * as T from 'three'
 import {makeBat} from './character'
 
+// No emoji shows a wooden bat like Dad's, so it is drawn here.
+const wooden='<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><g transform="rotate(45 14 14)"><path d="M10.4 3.6C10.4.6 17.6.6 17.6 3.6L15.3 19v5h-2.6v-5Z" fill="#f0a23c"/><path d="M10.7 5.6h6.6l-.3 2h-6Zm.6 3.8h5.4l-.2 1.3h-5Z" fill="#d8362f"/><path d="M12.7 19h2.6v5h-2.6Z" fill="#7a2f4a"/><rect x="11.6" y="23.6" width="4.8" height="2.8" rx="1.2" fill="#f0a23c"/></g></svg>'
 export const bats=[
- {id:'bat',name:'Slugger',icon:'BAT',stars:0},
+ {id:'bat',name:'Slugger',icon:wooden,stars:0},
  {id:'baguette',name:'Baguette',icon:'🥖',stars:3},
  {id:'pan',name:'Frying pan',icon:'🍳',stars:7},
  {id:'chicken',name:'Rubber chicken',icon:'🐔',stars:12},
