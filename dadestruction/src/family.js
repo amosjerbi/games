@@ -75,7 +75,7 @@ export async function familyPowers(renderer,scene,foreground){
  const ring=new T.Mesh(new T.RingGeometry(.38,.425,32),new T.MeshBasicMaterial({color:0xff4bad,side:T.DoubleSide}))
  ring.rotation.x=-Math.PI/2;ring.position.y=.016
  runner.add(ring)
- let forever=false,stored=null,active=null,left=0,next=0,at=0,elapsed=0,clock=0,limit=0
+ let forever=false,duo=false,stored=null,active=null,left=0,next=0,at=0,elapsed=0,clock=0,limit=0
  let index=0
  const collected={girl:0,cat:0,giant:0}
  function display(){
@@ -99,16 +99,17 @@ export async function familyPowers(renderer,scene,foreground){
   limit=level.length
   next=0;at=rules.firstPickup
   const stayed=forever
-  forever=!!level.duo
-  stored=forever?null:stored
-  active=forever?'girl':stayed?null:active
-  if(forever){elapsed=0;left=rules.girl.seconds}
+  duo=!!level.duo
+  forever=false
+  if(stayed)active=null
   display()
  }
  function activate(){
   if(active||!stored)return
   active=stored
   stored=null
+  // In a duo aisle, once the girl joins she stays to the end.
+  forever=duo&&active==='girl'
   left=rules[active].seconds
   elapsed=0
   cueSound(active==='girl'?'double':active)
@@ -118,7 +119,6 @@ export async function familyPowers(renderer,scene,foreground){
  }
  function collect(dt,covered,x){
   clock+=dt
-  if(forever){pickup.visible=false;return}
   if(stored||active){pickup.visible=false;at=Math.max(at,covered+rules.firstPickup);return}
   const kind=kinds[index%kinds.length]
   if(at-covered<-.6)at=covered+rules.firstPickup
