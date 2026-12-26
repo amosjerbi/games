@@ -69,7 +69,7 @@ Run through the glowing portraits to collect a helper. It waits in the boost met
 | | |
 |---|---|
 | ![Sugar Rush](docs/screenshots/sugar-rush.jpg) | ![Coffee Shop](docs/screenshots/coffee-shop.jpg) |
-| **1. Sugar Rush**<br>White sugar from end to end, ₪5 a pack. Grab the girl's bubble and call her in, and she stays to the end of the aisle. You are white all over after 50 packs. Boost stays full here, and bumping a shopper costs nothing.<br>Target: ₪2,000 | **2. Coffee Shop**<br>Beans, mugs, tins, capsules, moka pots and espresso machines.<br>Target: ₪235,000 |
+| **1. Sugar Rush**<br>White sugar from end to end, ₪2 a pack. Grab the girl's bubble and call her in, and she stays to the end of the aisle. You are white all over after 50 packs. Boost stays full here, and bumping a shopper costs nothing.<br>Target: ₪800 | **2. Coffee Shop**<br>Beans, mugs, tins, capsules, moka pots and espresso machines.<br>Target: ₪235,000 |
 | ![Breakfast Rush](docs/screenshots/1-breakfast-rush.jpg) | ![Sweet Cake](docs/screenshots/2-bakery-blitz.jpg) |
 | **3. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Target: ₪3,600 | **4. Sweet Cake**<br>Cakes, bread and doughnuts. Flour sacks burst into clouds.<br>Target: ₪5,000 |
 | ![Toys R' Now](docs/screenshots/3-toy-parade.jpg) | ![Retro Game](docs/screenshots/4-pixel-palace.jpg) |

@@ -44,7 +44,7 @@ const world=new R.World({x:0,y:-13,z:0})
 let levelIndex=Number(new URLSearchParams(location.search).get('level'))-1
 if(!levels[levelIndex])levelIndex=0
 let level=levels[levelIndex],shop=shelves(scene,level)
-let covered=0,column=0,levelStart=0,broken=0,introSeconds=cfg.introSeconds
+let covered=0,column=0,levelStart=0,boostStart=0,broken=0,introSeconds=cfg.introSeconds
 const player=dad.group,pos=player.position
 // Best stars across the aisles decide which bats are open.
 const totalStars=()=>save.stars.reduce((sum,n)=>sum+(n||0),0)
@@ -358,6 +358,7 @@ function startAisle(){
  introSeconds=levelIndex?cfg.chargeSeconds:cfg.messageSeconds+cfg.introSeconds
  levelName.textContent=(levelIndex+1)+' / '+levels.length+'  '+level.name
  levelStart=agorot
+ boostStart=boost
  // The counter starts over on every aisle; only the ending shows the whole run.
  sumLabel.textContent='AISLE DAMAGE'
  sum.textContent=shekels(0)
@@ -426,13 +427,30 @@ function complete(){
 }
 advance.onclick=()=>{
  if(!finished)return
+ leave((levelIndex+1)%levels.length)
+}
+// Play the aisle just cleared again. Its damage comes off the run, and so does
+// its place in the saved progress; stars and unlocks already earned stay.
+document.querySelector('#retry').onclick=()=>{
+ if(!finished||celebration)return
+ results.pop()
+ agorot=levelStart
+ boost=boostStart
+ if(!practice){
+  save.run=levelIndex?{total:agorot,boost,aisles:results.map(({broken,damage,girl,cat,giant})=>({broken,damage,girl,cat,giant}))}:null
+  keep(save)
+ }
+ leave(levelIndex)
+}
+function leave(target){
  if(celebration){celebration.stop();celebration=null;results.length=0;resize()}
  finished=false
  finish.hidden=true
  document.body.classList.remove('finished')
  document.body.classList.add('intro')
- levelIndex=(levelIndex+1)%levels.length
- if(levelIndex===0){
+ const again=target===levelIndex
+ levelIndex=target
+ if(levelIndex===0&&!again){
   agorot=boost=0
   sum.textContent=shekels(0)
  }

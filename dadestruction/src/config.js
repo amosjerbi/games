@@ -14,7 +14,7 @@ export const config={
 
 export const levels=[
  // duo: once called in, the girl runs beside Dad to the end of the aisle.
- {name:'Sugar Rush',type:'sugar',duo:true,freeBoost:true,colors:['#2f6fd6','#e2338a'],length:90,speed:5,goal:2000,fog:'#8fb4e4',hint:'Grab the bubble and plow together'},
+ {name:'Sugar Rush',type:'sugar',duo:true,freeBoost:true,colors:['#2f6fd6','#e2338a'],length:90,speed:5,goal:800,fog:'#8fb4e4',hint:'Grab the bubble and plow together'},
  {name:'Coffee Shop',type:'coffee',colors:['#6b3418','#14594a'],length:90,speed:4.8,goal:235000,fog:'#f6e3c8',hint:'Go for the espresso machines'},
  {name:'Breakfast Rush',type:'food',categories:['CEREAL','DAIRY'],colors:['#da242d','#0076cd'],length:80,speed:4.6,goal:3600,fog:'#fff4df',hint:'Full shelves'},
  {name:'Sweet Cake',type:'bakery',colors:['#b8431f','#e08a2c'],length:90,speed:4.8,goal:5000,fog:'#ffe6c4',hint:'Burst the flour sacks'},

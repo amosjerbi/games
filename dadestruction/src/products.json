@@ -51,10 +51,10 @@
  {"category": "COFFEE", "name": "קפסולות", "kind": "capsules", "price": 45, "color": "#2b2e4a", "accent": "#e8a838"},
  {"category": "COFFEE", "name": "מקינטה", "kind": "moka", "price": 149, "color": "#b9c0c9", "accent": "#22242c"},
  {"category": "COFFEE", "name": "מכונת אספרסו", "kind": "espresso", "price": 5990, "color": "#c8262c", "accent": "#d9dde3"},
- {"category": "SUGAR", "name": "סוכר לבן", "kind": "sack", "price": 5, "color": "#ffffff", "accent": "#2f6fd6"},
- {"category": "SUGAR", "name": "קוביות סוכר", "kind": "cubes", "price": 5, "color": "#ffffff", "accent": "#e2483d"},
- {"category": "SUGAR", "name": "שק סוכר", "kind": "big", "price": 5, "color": "#ffffff", "accent": "#1f8a6c"},
- {"category": "SUGAR", "name": "אבקת סוכר", "kind": "icing", "price": 5, "color": "#ffffff", "accent": "#d94f9a"},
- {"category": "SUGAR", "name": "שקיות סוכר", "kind": "sachets", "price": 5, "color": "#ffffff", "accent": "#7a52d1"},
- {"category": "SUGAR", "name": "מגדל סוכר", "kind": "stack", "price": 5, "color": "#ffffff", "accent": "#e8952c"}
+ {"category": "SUGAR", "name": "סוכר לבן", "kind": "sack", "price": 2, "color": "#ffffff", "accent": "#2f6fd6"},
+ {"category": "SUGAR", "name": "קוביות סוכר", "kind": "cubes", "price": 2, "color": "#ffffff", "accent": "#e2483d"},
+ {"category": "SUGAR", "name": "שק סוכר", "kind": "big", "price": 2, "color": "#ffffff", "accent": "#1f8a6c"},
+ {"category": "SUGAR", "name": "אבקת סוכר", "kind": "icing", "price": 2, "color": "#ffffff", "accent": "#d94f9a"},
+ {"category": "SUGAR", "name": "שקיות סוכר", "kind": "sachets", "price": 2, "color": "#ffffff", "accent": "#7a52d1"},
+ {"category": "SUGAR", "name": "מגדל סוכר", "kind": "stack", "price": 2, "color": "#ffffff", "accent": "#e8952c"}
 ]
