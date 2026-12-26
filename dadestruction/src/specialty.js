@@ -488,7 +488,7 @@ export function arcade({level,L,span,products,paint,board,light,items,add}){
   add(neon[k%4],0,4.78,z+3,5,.06,.07)
   for(const s of [-1,1])add(neon[k%4],s*2.02,3.98,z+3,.06,1.6,.07)
  }
- const banners=[board('PIXEL PALACE','#ff2d78','#fff36b',100),board('MINI ARCADES','#3b22b5','#7df3ff',92),board('CARTRIDGES','#0a7f8f','#f5ff8a',100)]
+ const banners=[board('RETRO GAME','#ff2d78','#fff36b',100),board('MINI ARCADES','#3b22b5','#7df3ff',92),board('CARTRIDGES','#0a7f8f','#f5ff8a',100)]
  for(const s of [-1,1]){
   const a=-s*Math.PI/2
   put('#2c1a70',s*2.75,2.4,0,.16,4.8,span)

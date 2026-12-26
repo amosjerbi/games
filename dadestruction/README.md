@@ -10,7 +10,7 @@ DADESTRUCTION is a cartoonish 3D browser game built with Three.js, Rapier physic
 |---|---|
 | ![The opening: a fireball throws cereal and milk boxes in every direction](docs/screenshots/smash.jpg) | ![Dad sprinting with speed lines and dust, and a helper ready in the boost meter](docs/screenshots/boost.jpg) |
 | **Things explode** | **Dad sprints** |
-| ![Dad smashing retro consoles in Pixel Palace](docs/screenshots/4-pixel-palace.jpg) | ![The girl flossing beside Dad and the cat on the finished pyramid](docs/screenshots/pyramid.jpg) |
+| ![Dad smashing retro consoles in Retro Game](docs/screenshots/4-pixel-palace.jpg) | ![The girl flossing beside Dad and the cat on the finished pyramid](docs/screenshots/pyramid.jpg) |
 | **Shelves empty** | **The girl flosses** |
 
 ## Play
@@ -70,10 +70,10 @@ Run through the glowing portraits to collect a helper. It waits in the boost met
 |---|---|
 | ![Breakfast Rush](docs/screenshots/1-breakfast-rush.jpg) | ![Bakery Blitz](docs/screenshots/2-bakery-blitz.jpg) |
 | **1. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Target: ₪3,600 | **2. Bakery Blitz**<br>Cakes, bread and doughnuts. Flour sacks burst into clouds.<br>Target: ₪5,000 |
-| ![Toy Parade](docs/screenshots/3-toy-parade.jpg) | ![Pixel Palace](docs/screenshots/4-pixel-palace.jpg) |
-| **3. Toy Parade**<br>Teddies, robots, race cars and playsets.<br>Target: ₪15,000 | **4. Pixel Palace**<br>Retro consoles, cartridges and mini arcades, some behind glass. Golden arcades are worth ₪2,990 and add 40% boost.<br>Target: ₪110,000 |
-| ![Gadget Lab](docs/screenshots/5-gadget-lab.jpg) | ![Screen Storm](docs/screenshots/6-screen-storm.jpg) |
-| **5. Gadget Lab**<br>Laptops, phones, cameras and speakers.<br>Target: ₪170,000 | **6. Screen Storm**<br>Walls of glowing TVs.<br>Target: ₪300,000 |
+| ![Toy Parade](docs/screenshots/3-toy-parade.jpg) | ![Retro Game](docs/screenshots/4-pixel-palace.jpg) |
+| **3. Toy Parade**<br>Teddies, robots, race cars and playsets.<br>Target: ₪15,000 | **4. Retro Game**<br>Retro consoles, cartridges and mini arcades, some behind glass. Golden arcades are worth ₪2,990 and add 40% boost.<br>Target: ₪110,000 |
+| ![Electro Store](docs/screenshots/5-gadget-lab.jpg) | ![TV Room](docs/screenshots/6-screen-storm.jpg) |
+| **5. Electro Store**<br>Laptops, phones, cameras and speakers.<br>Target: ₪170,000 | **6. TV Room**<br>Walls of glowing TVs.<br>Target: ₪300,000 |
 
 ## The grand finale
 
@@ -102,7 +102,7 @@ To start at a specific aisle, add `?level=4` (1 to 6) to the address. This also 
 | Aisle order, length, speed and targets | `levels` in `src/config.js` |
 | Boost, streak, helpers and penalties | `config` in `src/config.js` |
 | Product names, prices and colours | `src/products.json` |
-| Bakery and Pixel Palace shelves | `src/specialty.js` |
+| Bakery and Retro Game shelves | `src/specialty.js` |
 | Toy, gadget and TV shelves | `src/departments.js` |
 | Cereal and dairy shelves | `src/store.js` |
 | Title screen | `src/title.js` |
