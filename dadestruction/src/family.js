@@ -79,9 +79,10 @@ export async function familyPowers(renderer,scene,foreground){
   runner.visible=cat.group.visible=pickup.visible=false
   limit=level.length
   next=0;at=rules.firstPickup
+  const stayed=forever
   forever=!!level.duo
   stored=forever?null:stored
-  active=forever?'girl':active
+  active=forever?'girl':stayed?null:active
   if(forever){elapsed=0;left=rules.girl.seconds}
   display()
  }

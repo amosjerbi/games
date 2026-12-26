@@ -644,7 +644,12 @@ function restore(run){
 document.querySelector('#loading').remove()
 // Links to a specific aisle skip straight to the action.
 if(!practice){
+ // The title keeps its cereal boxes, whichever aisle the run opens on.
+ shop.dispose()
+ shop=shelves(scene,levels.find(l=>l.type==='food'))
  await titleScreen(renderer,shop,family,reducedMotion)
+ shop.dispose()
+ shop=shelves(scene,level)
  if(save.run&&await askContinue(save.run))restore(save.run)
  else if(save.run){save.run=null;keep(save)}
 }
