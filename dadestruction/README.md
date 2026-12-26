@@ -1,4 +1,4 @@
-# DADESTRUCTION: Don't tell mom
+# DADESTRUCTION: Don't tell wifey
 
 ![The intro screen: the DADESTRUCTION title with cereal and milk boxes flying out from it, beside Dad, the girl and the cat on her head](docs/screenshots/title.jpg)
 
