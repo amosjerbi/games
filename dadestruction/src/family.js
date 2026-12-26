@@ -21,7 +21,7 @@ function portrait(renderer,runner,kind){
  icon.width=icon.height=384
  const g=icon.getContext('2d')
  const aura=g.createRadialGradient(192,192,98,192,192,192)
- aura.addColorStop(0,'#ffed75');aura.addColorStop(.42,{cat:'#09ffffcc',girl:'#ff3facbb',giant:'#6dff3fcc'}[kind]);aura.addColorStop(1,'#ff299000')
+ aura.addColorStop(0,'#ffed7540');aura.addColorStop(.42,{cat:'#09ffff33',girl:'#ff3fac33',giant:'#6dff3f33'}[kind]);aura.addColorStop(1,'#ff299000')
  g.fillStyle=aura;g.fillRect(0,0,384,384)
  for(const [r,fill] of [[126,'white'],[119,'#ffdf31'],[107,'#b51978'],[100,{cat:'#59e3ff',girl:'#fc80c8',giant:'#8be85a'}[kind]]]){
   g.beginPath();g.arc(192,192,r,0,Math.PI*2);g.fillStyle=fill;g.fill()
