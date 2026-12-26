@@ -10,14 +10,16 @@ const rules=config.family
 // Draw the pickup and HUD icon from the same runner, including GLB replacements.
 function portrait(renderer,runner,kind){
  const n=256,stage=new T.Scene(),camera=new T.OrthographicCamera(-.65,.65,.65,-.65,.1,8)
- // The whole runner floats in the bubble, so frame head to feet.
- const half=rules[kind].height*.58
+ // Only the face floats in the bubble: where each head sits and how far to frame
+ // around it, as shares of the runner's height.
+ const [middle,reach]={girl:[.725,.375],cat:[.69,.46],giant:[.75,.31]}[kind]
+ const half=rules[kind].height*reach
  Object.assign(camera,{left:-half,right:half,top:half,bottom:-half});camera.updateProjectionMatrix()
  const sun=new T.DirectionalLight(0xfff6dd,1.95)
  sun.position.set(2,4,4)
  stage.add(runner.group,sun,new T.HemisphereLight(0xffffff,0xffdda6,2.05))
  if(runner.bat)runner.bat.visible=false
- camera.position.set(0,rules[kind].height*.5,3)
+ camera.position.set(0,rules[kind].height*middle,3)
  const face=snapshot(renderer,stage,camera,n)
  if(runner.bat)runner.bat.visible=true
  const icon=document.createElement('canvas')
@@ -28,7 +30,14 @@ function portrait(renderer,runner,kind){
  const shade=g.createRadialGradient(192,192,0,192,192,r)
  shade.addColorStop(0,'#35b8ff14');shade.addColorStop(.62,'#35b8ff30');shade.addColorStop(1,'#1e9bffb0')
  g.fillStyle=shade;g.beginPath();g.arc(192,192,r,0,Math.PI*2);g.fill()
- g.drawImage(face,86,86,212,212)
+ g.save();g.beginPath();g.arc(192,192,r-8,0,Math.PI*2);g.clip()
+ // Stop at the chin, so no shoulders or hands come along.
+ const chin={girl:272,cat:263,giant:275}[kind]
+ g.beginPath()
+ for(const [x,y] of [[0,0],[384,0],[384,248],[268,248],[268,chin],[114,chin],[114,248],[0,248]])g.lineTo(x,y)
+ g.clip()
+ g.drawImage(face,82,82,220,220)
+ g.restore()
  g.lineCap='round'
  const arc=(radius,from,to,width,color)=>{
   g.lineWidth=width;g.strokeStyle=color;g.beginPath();g.arc(192,192,radius,from*Math.PI,to*Math.PI);g.stroke()
