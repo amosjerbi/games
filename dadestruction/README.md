@@ -74,7 +74,7 @@ Run through the glowing portraits to collect a helper. It waits in the boost met
 
 ## The grand finale
 
-After the last aisle, the things you smashed rain down and pile up on a pyramid with one tier per aisle. The family lands on top to celebrate, and the girl does the floss.
+After the last aisle, the things you smashed rain down and pile up on a pyramid with one tier per aisle. The family lands on top to celebrate: the girl does the floss, and the cat twerks and wags her tail.
 
 | | |
 |---|---|
