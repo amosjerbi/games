@@ -31,7 +31,8 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 #track{grid-column:1/-1;overflow:hidden;height:.13em;background:#354362;transform:skew(-18deg);position:relative}
 #bar{height:100%;transform-origin:left;background:linear-gradient(90deg,#ff7823,#ffe126,#fff894);box-shadow:0 0 .3em #ff9728}
 #track:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 3.5%,#0d193988 3.5% 4%)}
-.price{color:#ffeb44;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:.19em #13203a;text-shadow:0 .13em #13203a;animation:pop .64s linear forwards}
+/* Fixed, so a tag flying past the edge can never widen a phone's layout viewport. */
+.price{position:fixed;color:#ffeb44;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:.19em #13203a;text-shadow:0 .13em #13203a;animation:pop .64s linear forwards}
 @keyframes pop{
  0%{transform:translate(-50%,-50%) scale(.45)}
  24%{transform:translate(calc(-50% + var(--dx)),calc(-50% - var(--rise) * .25)) scale(1.08)}
