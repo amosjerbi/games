@@ -127,6 +127,10 @@ window.__buttons=()=>{
 }
 window.__layout=()=>{
  const screen=__screen(),all=__buttons(),size=innerWidth+'x'+innerHeight
+ // Anything spilling past a phone's edge widens innerWidth, which upsets touch steering.
+ // The finale's slanted heading bleeds a few pixels on purpose, with no steering there.
+ if(screen!=='finale'&&screen!=='party'&&Math.abs(innerWidth-visualViewport.width*visualViewport.scale)>1)
+  found('page wider than screen','innerWidth '+innerWidth+', screen '+Math.round(visualViewport.width)+' on '+screen)
  for(const b of all){
   // A modal screen covers the buttons under it on purpose.
   const modal={paused:['resume','sound'],saved:['continue','restart','sound','bat '],results:['advance','sound','bat ']}[screen]
