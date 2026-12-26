@@ -85,28 +85,7 @@ function shopper(style,walk){
  const shadow=new T.Mesh(new T.CircleGeometry(.41,16),new T.MeshBasicMaterial({color:dark,transparent:true,opacity:.22}))
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.008
  root.add(shadow)
- const marker=new T.Group()
- root.add(marker)
- part(marker,dark,0,0,0,.36,.36,.035).rotation.z=Math.PI/4
- part(marker,0xffb600,0,0,.025,.305,.305,.025).rotation.z=Math.PI/4
- part(marker,dark,0,.04,.05,.055,.15,.02)
- part(marker,dark,0,-.087,.05,.055,.055,.02)
- return {root,body,walkCycle,marker}
-}
-
-// What shoppers say as the streak climbs, or after Dad bumps into them.
-function bubble(text,fill,ink){
- const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
- canvas.width=256;canvas.height=128
- g.fillStyle=fill;g.strokeStyle='#17123a';g.lineWidth=9;g.lineJoin='round'
- g.beginPath();g.roundRect(8,8,240,86,30);g.fill();g.stroke()
- g.beginPath();g.moveTo(108,92);g.lineTo(128,120);g.lineTo(150,92);g.fill();g.stroke()
- g.fillRect(112,84,34,8)
- g.font='900 46px Rubik, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle'
- g.fillStyle=ink;g.fillText(text,128,54,216)
- const map=new T.CanvasTexture(canvas)
- map.colorSpace=T.SRGBColorSpace
- return new T.SpriteMaterial({map,transparent:true,depthWrite:false,fog:false})
+ return {root,body,walkCycle}
 }
 
 export async function shoppers(scene,onContact,onFling){
@@ -114,34 +93,20 @@ export async function shoppers(scene,onContact,onFling){
  const people=styles.map((_,i)=>shopper(i,walk))
  await Promise.all(loading)
  let time=0
- const says={omg:bubble('OMG!','#fff','#17123a'),film:bubble('📸 WOW','#8fe6ff','#17123a'),cheer:bubble('GO DAD!','#ffdb30','#d81f3c'),hey:bubble('HEY!','#e5324c','#fff')}
- for(const p of people){
-  scene.add(p.root)
-  p.talk=new T.Sprite(says.omg)
-  p.talk.position.y=2.95
-  // A phone held up to film, with a blinking flash.
-  p.phone=new T.Group()
-  p.phone.position.set(.3,1.42,.5)
-  part(p.phone,0x17123a,0,0,0,.2,.34,.05)
-  p.flash=part(p.phone,0xffffff,.04,.11,-.04,.09,.09,.03)
-  p.flash2=part(p.phone,0x8fe6ff,0,-.02,.03,.15,.24,.01)
-  p.root.add(p.talk,p.phone)
- }
+ for(const p of people)scene.add(p.root)
  function reset(){
   people.forEach((p,i)=>{
    p.distance=9+i*11
    p.lane=i%2===0?1:-1
    p.passed=false
    p.flung=0
-   p.bumped=false
-   p.talk.visible=p.phone.visible=false
    p.root.visible=false
    p.root.rotation.set(0,0,0)
    p.body.position.x=0
   })
  }
  reset()
- function update(dt,pos,travel,side,aimY,left,giant,hype=0){
+ function update(dt,pos,travel,side,aimY,left,giant){
   time+=dt
   for(const p of people){
    p.distance-=travel+dt*.62
@@ -150,18 +115,14 @@ export async function shoppers(scene,onContact,onFling){
     p.lane=Math.random()<.5?-1:1
     p.passed=false
     p.flung=0
-    p.bumped=false
     p.root.rotation.set(0,0,0)
     p.body.position.x=0
    }
-   const {distance,lane,body,root,walkCycle,marker}=p
+   const {distance,lane,body,root,walkCycle}=p
    root.visible=distance<left
    if(!root.visible)continue
    root.position.set(lane*.96,0,pos.z-distance)
-   const step=Math.sin(time*6+lane)
    walkCycle(time,dt)
-   marker.position.y=2.32+.045*step
-   marker.visible=!p.passed
    // Giant Dad sends everyone near him flying, and it costs nothing.
    if(giant&&!p.flung&&distance<3.2&&distance>-.5){
     p.flung=.001
@@ -175,34 +136,20 @@ export async function shoppers(scene,onContact,onFling){
     root.position.y=Math.max(0,6.5*t-7*t*t)
     root.position.z-=t*7
     root.rotation.set(-t*9,0,-lane*t*7)
-    marker.visible=false
     root.visible=t<.85
-    p.talk.visible=p.phone.visible=false
     continue
    }
    if(!p.passed&&distance<.67){
     const gap=root.position.x-pos.x
     const bump=Math.abs(gap)<.62
     const bat=gap*side>0&&Math.abs(gap)<1.81&&aimY<1.9
-    if(bump||bat){p.bumped=true;onContact()}
+    if(bump||bat)onContact()
     p.passed=true
    }
    if(p.passed){
     body.position.x=T.MathUtils.damp(body.position.x,lane*.64,19,dt)
     body.rotation.y=T.MathUtils.damp(body.rotation.y,lane*.8,16,dt)
    }else body.rotation.y=0
-   const mood=p.bumped?'hey':[null,'omg','film','cheer'][hype]
-   p.talk.visible=!!mood&&distance<15
-   p.phone.visible=mood==='film'&&distance<15
-   if(p.talk.visible){
-    p.talk.material=says[mood]
-    // Far bubbles grow so they can still be read.
-    const pulse=(1+.07*Math.sin(time*10+lane))*(1+Math.max(0,distance-3)*.15)
-    p.talk.scale.set(1.15*pulse,.575*pulse,1)
-    p.talk.position.y=2.66+.29*pulse
-   }
-   p.flash.visible=Math.sin(time*9+lane*2)>.55
-   if(mood==='cheer')root.position.y=Math.abs(Math.sin(time*9+lane))*.22
   }
  }
  return {reset,update,visible:value=>people.forEach(p=>{p.root.visible=value})}

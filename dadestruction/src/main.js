@@ -490,7 +490,7 @@ function animate(now){
  family.collect(dt,covered,pos.x)
  const vertical=Number(keys.has('ArrowUp')||keys.has('KeyW'))-Number(keys.has('ArrowDown')||keys.has('KeyS'))
  if(vertical&&(repeatIn-=dt)<=0){aim(vertical);repeatIn=.14}
- crowd.update(dt,pos,travel,side,shop.heights[row],level.length-covered,giant,chain>=150?3:chain>=75?2:chain>=25?1:0)
+ crowd.update(dt,pos,travel,side,shop.heights[row],level.length-covered,giant)
  bulk=T.MathUtils.damp(bulk,giant?1:0,9,dt)
  player.scale.setScalar(1+(cfg.family.giant.size-1)*bulk)
  const stride=travel/cfg.speed
