@@ -2,12 +2,12 @@ import * as T from 'three'
 import R from '@dimforge/rapier3d-compat'
 import {pileSound,dropSound,cueSound} from './audio'
 
-const SIZE={food:.66,bakery:.7,games:.8,toys:.7,tech:.76,tv:1.12}
-const TONE={food:['#1973c8','#69edff'],bakery:['#b8521f','#ffc56b'],games:['#4527b8','#c6ff5a'],toys:['#c91d68','#ff89cc'],tech:['#008475','#64ffca'],tv:['#7136ca','#d9a0ff']}
+const SIZE={food:.66,bakery:.7,games:.8,toys:.7,tech:.76,tv:1.12,coffee:.74,sugar:.72}
+const TONE={food:['#1973c8','#69edff'],bakery:['#b8521f','#ffc56b'],games:['#4527b8','#c6ff5a'],toys:['#c91d68','#ff89cc'],tech:['#008475','#64ffca'],tv:['#7136ca','#d9a0ff'],coffee:['#7a4020','#ffd9a0'],sugar:['#2f6fd6','#ffffff']}
 const DEPTH=2.4,SUMMIT=6
 // The family is drawn larger on the summit so the dancing reads on a phone.
 const STAR=1.6,TOP=3.75
-const RAIN=[50,38,32,28,22,18]
+const RAIN=[50,38,32,28,22,18,16,16]
 const EVERY=1.15,FALL=.34,POUR=.9
 
 // Keep one model of each broken product. Textures live in canvases, so they
@@ -78,8 +78,8 @@ export function finale(renderer,results,dad,family,shekels,reduced){
  // The heap takes the screen's shape: wide in landscape, narrow and tall on a phone.
  const aspect=innerWidth/innerHeight
  const wide=T.MathUtils.clamp((aspect-.5)/.7,0,1),blend=(tall,flat)=>T.MathUtils.lerp(tall,flat,wide)
- const STEP=blend(.9,2.1),margin=blend(.9,2.25),air=blend(.8,1.6),band=blend(.65,.69)
- const base=blend(SUMMIT+.9*(count-1),Math.max(11.5,SUMMIT+2.1*(count-1))),edge=base/2+margin
+ const STEP=blend(.9,1.75),margin=blend(.9,2.25),air=blend(.8,1.6),band=blend(.65,.69)
+ const base=blend(SUMMIT+.9*(count-1),Math.max(11.5,SUMMIT+1.75*(count-1))),edge=base/2+margin
  const H=T.MathUtils.clamp((band*(edge*2+air)/aspect-TOP)/count,1,2.2),summit=count*H
  const width=i=>base-STEP*i
  const stage=new T.Scene(),camera=new T.PerspectiveCamera(26,1,1,120)

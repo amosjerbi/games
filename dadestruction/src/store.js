@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {department} from './departments'
-import {bakery,arcade} from './specialty'
+import {bakery,arcade,coffee,sugar} from './specialty'
 import {entrance} from './entrance'
 import products from './products.json'
 import {config} from './config'
@@ -121,7 +121,7 @@ export function store(scene,level){
   }
  }
  }else{
-  heights=({bakery,games:arcade}[level.type]||department)({level,L,span,products,paint,board,light,items,
+  heights=({bakery,coffee,sugar,games:arcade}[level.type]||department)({level,L,span,products,paint,board,light,items,
    add(material,...args){
     const id=box(material,...args)
     return {list:batches.get(material),id}

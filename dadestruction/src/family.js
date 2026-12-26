@@ -56,14 +56,15 @@ export async function familyPowers(renderer,scene,foreground){
  const ring=new T.Mesh(new T.RingGeometry(.38,.425,32),new T.MeshBasicMaterial({color:0xff4bad,side:T.DoubleSide}))
  ring.rotation.x=-Math.PI/2;ring.position.y=.016
  runner.add(ring)
- let stored=null,active=null,left=0,next=0,at=0,elapsed=0,clock=0,limit=0
+ let forever=false,stored=null,active=null,left=0,next=0,at=0,elapsed=0,clock=0,limit=0
  let index=0
  const collected={girl:0,cat:0,giant:0}
  function display(){
   const kind=active||stored
   const state=active?'active':kind?'ready':'empty'
-  slot.hidden=!kind
-  meter.classList.toggle('powered',!!kind)
+  // A girl who stays the whole aisle needs no button or countdown.
+  slot.hidden=!kind||forever
+  meter.classList.toggle('powered',!!kind&&!forever)
   slot.dataset.state=state
   if(!kind)return
   slot.dataset.kind=kind
@@ -78,6 +79,10 @@ export async function familyPowers(renderer,scene,foreground){
   runner.visible=cat.group.visible=pickup.visible=false
   limit=level.length
   next=0;at=rules.firstPickup
+  forever=!!level.duo
+  stored=forever?null:stored
+  active=forever?'girl':active
+  if(forever){elapsed=0;left=rules.girl.seconds}
   display()
  }
  function activate(){
@@ -93,6 +98,7 @@ export async function familyPowers(renderer,scene,foreground){
  }
  function collect(dt,covered,x){
   clock+=dt
+  if(forever){pickup.visible=false;return}
   if(stored||active){pickup.visible=false;at=Math.max(at,covered+rules.firstPickup);return}
   const kind=kinds[index%kinds.length]
   if(at-covered<-.6)at=covered+rules.firstPickup
@@ -116,6 +122,7 @@ export async function familyPowers(renderer,scene,foreground){
  function tick(dt){
   if(!active)return
   elapsed+=dt
+  if(forever)return
   left=Math.max(0,rules[active].seconds-elapsed)
   if(left<1e-7){
    active=null;left=0

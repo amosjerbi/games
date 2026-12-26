@@ -2,7 +2,7 @@
 
 ![The intro screen: the DADESTRUCTION title with cereal and milk boxes flying out from it, beside Dad, the girl and the cat on her head](docs/screenshots/title.jpg)
 
-A dad, a bat and a supermarket full of breakable things. Run down six aisles, smash everything on the shelves and rack up as much damage (in ₪) as you can.
+A dad, a bat and a supermarket full of breakable things. Run down eight aisles, smash everything on the shelves and rack up as much damage (in ₪) as you can.
 
 DADESTRUCTION is a cartoonish 3D browser game built with Three.js, Rapier physics and Vite.
 
@@ -74,6 +74,7 @@ Run through the glowing portraits to collect a helper. It waits in the boost met
 | **3. Toys R' Now**<br>Teddies, robots, race cars and playsets.<br>Target: ₪15,000 | **4. Retro Game**<br>Retro consoles, cartridges and mini arcades, some behind glass. Golden arcades are worth ₪2,990 and add 40% boost.<br>Target: ₪110,000 |
 | ![Electro Store](docs/screenshots/5-gadget-lab.jpg) | ![TV Room](docs/screenshots/6-screen-storm.jpg) |
 | **5. Electro Store**<br>Laptops, phones, cameras and speakers.<br>Target: ₪170,000 | **6. TV Room**<br>Walls of glowing TVs.<br>Target: ₪300,000 |
+| **7. Coffee Shop**<br>Beans, mugs, tins, capsules, moka pots and espresso machines.<br>Target: ₪340,000 | **8. Sugar Rush**<br>White sugar from end to end, ₪5 a pack. The girl runs with Dad the whole way and both get coated.<br>Target: ₪3,000 |
 
 ## The grand finale
 

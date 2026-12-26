@@ -14,6 +14,7 @@ import {multiplier,starsFor,starText,load,store as keep} from './progress'
 import {dustTrail} from './dust'
 import {titleScreen} from './title'
 import {config as cfg,levels} from './config'
+import {frost,frosted} from './frost'
 
 const canvas=document.querySelector('#game')
 let opening=true,paused=false,finished=false,celebration=null
@@ -151,6 +152,7 @@ function removeBit(){
 }
 function breakBox(item,quiet=false,counts=true){
  shop.show(item,false)
+ if(level.type==='sugar'&&counts)sugared=Math.min(.56,sugared+.004)
  pricePopup(item,quiet,counts)
  if(quiet){
   if(item.p.kind==='gold'&&!boosting)boost=Math.min(100,boost+cfg.goldBoost)
@@ -158,12 +160,13 @@ function breakBox(item,quiet=false,counts=true){
  }
  impact(level.type,Math.sign(item.x),item.row,chain)
  batSound(weapon,Math.sign(item.x),chain)
- fragments(item,item.p.kind==='gold'?16:{food:2,bakery:3,toys:4,games:6,tech:6,tv:10}[level.type])
+ fragments(item,item.p.kind==='gold'?16:{food:2,bakery:3,toys:4,games:6,tech:6,tv:10,coffee:5,sugar:5}[level.type])
  if(item.glass){
   glassSound(Math.sign(item.x))
   fragments({...item,p:{color:'#d9f8ff',accent:'#92dfff'}},6)
  }
  if(item.p.kind==='flour')flour.burst(item)
+ if(level.type==='sugar'&&Math.random()<.12)flour.burst(item)
  if(item.p.kind==='gold'){
   cueSound('gold')
   if(!boosting)boost=Math.min(100,boost+cfg.goldBoost)
@@ -190,6 +193,9 @@ const family=await familyPowers(renderer,scene,foreground)
 // The girl always carries the same bat as Dad.
 function dressTeam(){for(const bat of [dad.bat,family.girl.bat])dressBat(bat,weapon)}
 dressTeam()
+for(const runner of [dad,family.girl])frosted(runner.group,runner.bat)
+// How much sugar has landed on them: one box at a time, up to a full coat.
+let sugared=0
 let runPhase=0,duoView=0,bulk=0
 const keys=new Set()
 let side=1,steer=0,row=2,repeatIn=0
@@ -354,6 +360,7 @@ function startAisle(){
  side=1
  family.start(level,levelIndex===0)
  duoView=bulk=0
+ sugared=frost.value=0
  player.scale.setScalar(1)
  crowd.reset()
  progress()
@@ -375,6 +382,7 @@ function complete(){
  // The finale and the next aisle start from Dad's usual size.
  bulk=0
  player.scale.setScalar(1)
+ sugared=frost.value=0
  results.push(recordAisle(shop,level,broken,agorot-levelStart,family.collected))
  releaseInput()
  const next=levels[levelIndex+1]
@@ -544,6 +552,7 @@ function animate(now){
   column++
  }
  family.tick(dt)
+ frost.value=T.MathUtils.damp(frost.value,sugared,5,dt)
  // The streak can't run out while he is giant.
  if(giant)remaining=cfg.streakSeconds
  progress()

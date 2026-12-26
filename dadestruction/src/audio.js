@@ -87,6 +87,15 @@ export function impact(type,side,row,streak){
  }else if(type==='games'){
   // Chiptune arpeggio over the crunch.
   ;[523,784,1047].forEach((f,i)=>voice('square',f*pitch,f*pitch,.055,.07,pan,.01+i*.042))
+ }else if(type==='coffee'){
+  // Ceramic clink, then beans scattering.
+  voice('sine',2100*pitch,1900,.09,.14,pan,.006)
+  voice('sine',3150*pitch,2900,.06,.08,pan,.03)
+  voice('noise',2400*pitch,800,.13,.24,pan,.028)
+ }else if(type==='sugar'){
+  // A soft poof and a fine hiss of grains.
+  voice('noise',1100*pitch,300,.14,.27,pan,.008)
+  voice('noise',6200*pitch,3400,.2,.15,pan,.03)
  }else if(type==='tech'){
   voice('square',890*pitch,83,.16,.078,pan)
   voice('noise',5600,1100,.2,.39,pan,.04)
@@ -259,7 +268,7 @@ export function cueSound(event){
 }
 
 export function pileSound(layer,delay){
- const f=[390,470,550,655,755,1060][layer]
+ const f=[390,470,550,655,755,880,990,1175][layer]
  voice('noise',680,95,.18,.51,0,delay)
  voice('sine',160,48,.21,.45,0,delay)
  voice('triangle',f*.8,f,.13,.23,0,delay+.04)

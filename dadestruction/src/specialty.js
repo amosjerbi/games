@@ -521,3 +521,193 @@ export function arcade({level,L,span,products,paint,board,light,items,add}){
  }
  return heights
 }
+
+// Coffee shop stock: beans, mugs, tins, capsules, moka pots and machines.
+function mug(b,x,v,d,color){
+ b.drum(color,x,v,d,.15,.17)
+ b.drum('#4a2614',x,v+.087,d,.12,.008)
+ b.ring(color,x+.09,v,d,.1,.06)
+}
+const brews={
+ beans(b,p){
+  b.box(p.color,0,-.04,0,.34,.38,.2)
+  b.oval(p.color,0,-.09,0,.44,.3,.26)
+  b.box('#2f170d',0,.18,0,.36,.07,.12)
+  b.box(p.accent,0,-.04,.125,.26,.17,.016)
+  b.oval('#4a2614',0,-.04,.14,.09,.13,.03);b.box(p.accent,0,-.04,.158,.012,.11,.006)
+  for(const [x,d] of [[-.24,.08],[.23,.12],[.27,-.02]])b.oval('#4a2614',x,-.21,d,.07,.05,.05)
+ },
+ mugs(b,p){
+  b.box('#c98b4e',0,-.215,0,.62,.035,.3)
+  mug(b,-.2,-.11,.02,p.color);mug(b,.11,-.11,-.02,white)
+  mug(b,-.04,.075,0,p.accent)
+  b.box('#c98b4e',-.04,-.016,0,.3,.016,.2)
+ },
+ tin(b,p){
+  for(const [x,d] of [[-.14,.02],[.15,-.02]]){
+   b.drum('#cfd4dc',x,-.215,d,.26,.035);b.drum(p.color,x,-.055,d,.25,.3)
+   b.drum(p.accent,x,-.055,d,.257,.11);b.drum('#cfd4dc',x,.11,d,.26,.035)
+   b.disc('#4a2614',x,-.055,d+.13,.08,.012)
+  }
+ },
+ capsules(b,p){
+  b.box(p.color,-.09,-.02,-.05,.38,.42,.16)
+  b.box(p.accent,-.09,.08,.034,.3,.1,.012)
+  const foil=['#e8a838','#c8262c','#2fa8a0','#8a4fd0']
+  for(let i=0;i<4;i++)b.disc(foil[i],-.21+i*.08,-.09,.036,.065,.02)
+  for(let i=0;i<5;i++){
+   const x=.17+(i%2)*.1,v=-.19+Math.floor(i/2)*.085
+   b.drum(foil[(i+1)%4],x,v,.07,.085,.07)
+  }
+ },
+ moka(b,p){
+  b.drum(p.color,0,-.14,0,.3,.18)
+  b.drum(p.accent,0,-.035,0,.22,.04)
+  b.drum(p.color,0,.07,0,.27,.18)
+  b.oval(p.color,0,.17,0,.24,.09,.24);b.oval(p.accent,0,.235,0,.08)
+  b.box(p.accent,.19,.09,0,.12,.045,.05);b.box(p.accent,.23,.02,0,.045,.17,.05)
+  b.box(p.color,-.16,.12,0,.08,.04,.06)
+  mug(b,-.26,-.15,.08,'#e2483d')
+ },
+ espresso(b,p){
+  b.box('#2a2c34',0,-.205,.04,.54,.06,.34)
+  b.box(p.color,0,.01,-.09,.5,.4,.16)
+  b.box(p.color,0,.17,.03,.52,.14,.3)
+  b.box(p.accent,0,.25,.03,.54,.025,.32)
+  for(const s of [-1,1])b.disc(white,s*.16,.17,.19,.085,.02)
+  b.disc('#22242c',0,.17,.19,.05,.03)
+  b.drum(p.accent,0,.075,.08,.14,.055)
+  b.box('#22242c',0,.055,.19,.05,.035,.14)
+  mug(b,0,-.12,.08,white)
+  b.box(p.accent,.22,0,.06,.022,.18,.022)
+ }
+}
+
+export function coffee({level,L,span,products,paint,board,light,items,add}){
+ const {put,brush}=toolkit({add})
+ const stock=products.filter(p=>p.category==='COFFEE')
+ const heights=[.5,1.09,1.68,2.27]
+ const tags=stock.map(p=>board(p.name+'  \u2066₪'+p.price+'\u2069','#f3e2c4','#3a1f12',117))
+ const signs=[board('COFFEE SHOP','#2f170d','#ffd9a0',104),board('FRESH ROAST','#14594a','#fff1d6',104)]
+ // Dark roast floorboards under a warm ceiling.
+ put('#3a2114',0,-.09,0,12,.1,span)
+ for(let x=-4;x<=4;x++)for(let n=-L-4;n<L+5;n+=2)put((x+Math.round(n/2))%2?'#8a5533':'#9c643d',x*.55,-.035,n+(x%2)*.5,.53,.07,1.97)
+ put('#e9d3b0',0,4.9,0,12,.16,span)
+ for(let z=-L-2;z<=L+4;z+=2.5)put('#4a2a1a',0,4.68,z,9,.24,.22)
+ for(let z=-L+1;z<=L;z+=5){
+  for(const s of [-1,1]){
+   put('#22140c',s*1.25,4.25,z,.03,.8,.03)
+   put('#14594a',s*1.25,3.8,z,.5,.24,.5,0,drum)
+   add(light,s*1.25,3.66,z,.3,.05,.3)
+  }
+  // Giant steaming cups hang over the middle of the aisle.
+  if(Math.round((z+L)/5)%2===0){
+   const c=['#e2483d','#f3e2c4','#2fa8a0'][Math.round((z+L)/10)%3]
+   put('#22140c',0,4.55,z+2,.03,.6,.03)
+   put(c,0,3.6,z+2,.9,.8,.9,0,drum)
+   put('#4a2614',0,4.01,z+2,.76,.03,.76,0,drum)
+   put(c,.52,3.6,z+2,.62,.62,.6,0,ring)
+   put(white,0,3.16,z+2,1.25,.08,1.25,0,drum)
+   for(let i=0;i<3;i++)put(white,(i-1)*.18,4.2+.07*(i%2),z+2,.09,.22,.06,0,ball)
+  }
+ }
+ for(const s of [-1,1]){
+  const a=-s*Math.PI/2
+  put('#6b3f27',s*2.75,2.2,0,.16,4.4,span)
+  for(let z=-L-3;z<L+3;z+=.8)put('#57321f',s*2.66,2.2,z,.02,4.4,.03)
+  put('#2f170d',s*2.36,.1,0,.68,.2,span)
+  for(const y of heights){
+   put('#c98b4e',s*2.34,y-.26,0,.7,.065,span)
+   put('#ffd9a0',s*1.985,y-.26,0,.02,.03,span)
+  }
+  put('#14594a',s*2.32,2.95,0,.62,.22,span)
+  for(let z=-L+2.5;z<L;z+=5)add(signs[(Math.round((z+L)/5)+(s>0?1:0))%2],s*2.2,3.46,z,2.5,.5,.05,a)
+  const spacing=.7
+  for(let i=0;i<Math.floor(level.length/spacing);i++){
+   const z=L-(i+.5)*spacing
+   heights.forEach((y,row)=>{
+    const k=(i+row*2+(s>0?3:0)+Math.floor(i/6))%6,p=stock[k],parts=[]
+    brews[p.kind](brush(s,y,z,parts),p)
+    add(tags[k],s*1.97,y-.26,z,.4,.085,.018,a)
+    items.push({x:s*2.25,y,z,p,row,parts})
+   })
+  }
+ }
+ return heights
+}
+
+// Sugar Rush: nothing but white sugar. A coloured band tells the packs apart.
+const sweets={
+ sack(b,p){
+  for(const x of [-.15,.15]){
+   b.box(white,x,-.04,0,.27,.38,.2);b.box('#eef1f6',x,.175,0,.25,.06,.11)
+   b.box(p.accent,x,-.05,.105,.25,.13,.012);b.box(white,x,-.05,.114,.13,.05,.008)
+  }
+ },
+ cubes(b,p){
+  b.box(white,-.06,-.1,0,.46,.26,.26);b.box(p.accent,-.06,-.1,.136,.46,.08,.012)
+  for(const [x,v] of [[-.14,.07],[-.02,.07],[.1,.07],[-.08,.17],[.04,.17],[.26,-.19],[.25,-.09]])b.box(white,x,v,.04,.095,.085,.095)
+ },
+ big(b,p){
+  b.box(white,0,-.04,0,.48,.38,.26);b.oval(white,0,-.07,0,.6,.34,.3)
+  b.box('#e7ebf2',0,.19,0,.26,.09,.13);b.box(p.accent,0,.15,0,.3,.028,.17)
+  b.box(p.accent,0,-.05,.162,.3,.16,.012);b.box(white,0,-.05,.172,.18,.06,.008)
+ },
+ icing(b,p){
+  b.drum(white,-.12,-.07,0,.3,.33);b.drum(p.accent,-.12,-.07,0,.307,.12);b.drum(p.accent,-.12,.11,0,.31,.03)
+  b.drum(white,.19,-.13,.02,.22,.21);b.drum(p.accent,.19,-.13,.02,.227,.07)
+  b.oval(white,.02,-.2,.13,.16,.08,.12)
+ },
+ sachets(b,p){
+  b.box(p.accent,0,-.16,0,.5,.14,.28)
+  for(let i=0;i<6;i++){
+   const x=-.19+i*.076,v=-.02+(i%2)*.04
+   b.box(white,x,v,(i%3-1)*.04,.064,.24,.03);b.box(p.accent,x,v+.03,(i%3-1)*.04+.018,.064,.04,.008)
+  }
+ },
+ stack(b,p){
+  for(const [x,v] of [[-.16,-.15],[.16,-.15],[0,.04]]){
+   b.box(white,x,v,0,.3,.17,.22);b.box(p.accent,x,v,.116,.3,.05,.012)
+  }
+  b.box(white,0,.18,0,.18,.11,.18)
+ }
+}
+
+export function sugar({level,L,span,products,paint,board,light,items,add}){
+ const {put,brush}=toolkit({add})
+ const stock=products.filter(p=>p.category==='SUGAR')
+ const heights=[.5,1.09,1.68,2.27]
+ const tags=stock.map(p=>board(p.name+'  \u2066₪'+p.price+'\u2069','#2f6fd6','#ffffff',117))
+ const signs=[board('SUGAR RUSH','#e2338a','#ffffff',112),board('PURE WHITE','#2f6fd6','#ffffff',104)]
+ put('#3d6aa8',0,-.09,0,12,.1,span)
+ for(let n=-L-4;n<L+5;n++)for(let x=-2;x<=2;x++)put((x+n)%2?'#4f7fbe':'#6f9ad2',x,-.035,n,.985,.07,.985)
+ put('#a9c6ea',0,4.9,0,12,.16,span)
+ for(let z=-L+1;z<=L;z+=5){
+  for(const s of [-1,1])add(light,s*1.25,4.78,z,.7,.06,1.6)
+  // Giant sugar cubes tumble overhead.
+  const k=Math.round((z+L)/5)
+  for(let i=0;i<3;i++)put(white,(i-1)*.85,3.95+((k+i)%2)*.34,z+2+i*.3,.42,.42,.42,(k+i)*.6)
+ }
+ for(const s of [-1,1]){
+  const a=-s*Math.PI/2
+  put('#7fb0e0',s*2.75,2.2,0,.16,4.4,span)
+  put('#5b8fc9',s*2.36,.1,0,.68,.2,span)
+  for(const y of heights){
+   put('#4f86c6',s*2.34,y-.26,0,.7,.065,span)
+   put('#ff5fae',s*1.985,y-.26,0,.02,.03,span)
+  }
+  put('#e2338a',s*2.32,2.95,0,.62,.2,span)
+  for(let z=-L+2.5;z<L;z+=5)add(signs[(Math.round((z+L)/5)+(s>0?1:0))%2],s*2.2,3.46,z,2.5,.5,.05,a)
+  const spacing=.7
+  for(let i=0;i<Math.floor(level.length/spacing);i++){
+   const z=L-(i+.5)*spacing
+   heights.forEach((y,row)=>{
+    const k=(i+row*2+(s>0?3:0)+Math.floor(i/6))%6,p=stock[k],parts=[]
+    sweets[p.kind](brush(s,y,z,parts),p)
+    add(tags[k],s*1.97,y-.26,z,.4,.085,.018,a)
+    items.push({x:s*2.25,y,z,p,row,parts})
+   })
+  }
+ }
+ return heights
+}

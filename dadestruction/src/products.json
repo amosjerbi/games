@@ -44,5 +44,17 @@
  {"category": "TV", "name": "אור הצפון", "kind": "aurora", "price": 3490, "color": "#132234", "accent": "#71f6d0"},
  {"category": "TV", "name": "שקיעה", "kind": "sunset", "price": 2790, "color": "#191526", "accent": "#ff554c"},
  {"category": "TV", "name": "חלל", "kind": "space", "price": 4250, "color": "#271948", "accent": "#945fff"},
- {"category": "TV", "name": "איים", "kind": "island", "price": 3190, "color": "#021d48", "accent": "#33cfff"}
+ {"category": "TV", "name": "איים", "kind": "island", "price": 3190, "color": "#021d48", "accent": "#33cfff"},
+ {"category": "COFFEE", "name": "פולי קפה", "kind": "beans", "price": 79, "color": "#5b2f1c", "accent": "#f2c078"},
+ {"category": "COFFEE", "name": "ספלים", "kind": "mugs", "price": 89, "color": "#e2483d", "accent": "#2fa8a0"},
+ {"category": "COFFEE", "name": "קפה טחון", "kind": "tin", "price": 39, "color": "#1f6f5c", "accent": "#f4d06f"},
+ {"category": "COFFEE", "name": "קפסולות", "kind": "capsules", "price": 45, "color": "#2b2e4a", "accent": "#e8a838"},
+ {"category": "COFFEE", "name": "מקינטה", "kind": "moka", "price": 149, "color": "#b9c0c9", "accent": "#22242c"},
+ {"category": "COFFEE", "name": "מכונת אספרסו", "kind": "espresso", "price": 5990, "color": "#c8262c", "accent": "#d9dde3"},
+ {"category": "SUGAR", "name": "סוכר לבן", "kind": "sack", "price": 5, "color": "#ffffff", "accent": "#2f6fd6"},
+ {"category": "SUGAR", "name": "קוביות סוכר", "kind": "cubes", "price": 5, "color": "#ffffff", "accent": "#e2483d"},
+ {"category": "SUGAR", "name": "שק סוכר", "kind": "big", "price": 5, "color": "#ffffff", "accent": "#1f8a6c"},
+ {"category": "SUGAR", "name": "אבקת סוכר", "kind": "icing", "price": 5, "color": "#ffffff", "accent": "#d94f9a"},
+ {"category": "SUGAR", "name": "שקיות סוכר", "kind": "sachets", "price": 5, "color": "#ffffff", "accent": "#7a52d1"},
+ {"category": "SUGAR", "name": "מגדל סוכר", "kind": "stack", "price": 5, "color": "#ffffff", "accent": "#e8952c"}
 ]
