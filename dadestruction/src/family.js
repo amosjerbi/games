@@ -10,23 +10,33 @@ const rules=config.family
 // Draw the pickup and HUD icon from the same runner, including GLB replacements.
 function portrait(renderer,runner,kind){
  const n=256,stage=new T.Scene(),camera=new T.OrthographicCamera(-.65,.65,.65,-.65,.1,8)
+ // The whole runner floats in the bubble, so frame head to feet.
+ const half=rules[kind].height*.58
+ Object.assign(camera,{left:-half,right:half,top:half,bottom:-half});camera.updateProjectionMatrix()
  const sun=new T.DirectionalLight(0xfff6dd,1.95)
  sun.position.set(2,4,4)
  stage.add(runner.group,sun,new T.HemisphereLight(0xffffff,0xffdda6,2.05))
  if(runner.bat)runner.bat.visible=false
- camera.position.set(0,rules[kind].height*.71,3)
+ camera.position.set(0,rules[kind].height*.5,3)
  const face=snapshot(renderer,stage,camera,n)
  if(runner.bat)runner.bat.visible=true
  const icon=document.createElement('canvas')
  icon.width=icon.height=384
  const g=icon.getContext('2d')
- const aura=g.createRadialGradient(192,192,98,192,192,192)
- aura.addColorStop(0,'#ffed7540');aura.addColorStop(.42,{cat:'#09ffff33',girl:'#ff3fac33',giant:'#6dff3f33'}[kind]);aura.addColorStop(1,'#ff299000')
- g.fillStyle=aura;g.fillRect(0,0,384,384)
- for(const [r,fill] of [[126,'white'],[119,'#ffdf31'],[107,'#b51978'],[100,{cat:'#59e3ff',girl:'#fc80c8',giant:'#8be85a'}[kind]]]){
-  g.beginPath();g.arc(192,192,r,0,Math.PI*2);g.fillStyle=fill;g.fill()
+ // One blue bubble for every helper: only the runner inside it changes.
+ const r=124
+ const shade=g.createRadialGradient(192,192,0,192,192,r)
+ shade.addColorStop(0,'#35b8ff14');shade.addColorStop(.62,'#35b8ff30');shade.addColorStop(1,'#1e9bffb0')
+ g.fillStyle=shade;g.beginPath();g.arc(192,192,r,0,Math.PI*2);g.fill()
+ g.drawImage(face,86,86,212,212)
+ g.lineCap='round'
+ const arc=(radius,from,to,width,color)=>{
+  g.lineWidth=width;g.strokeStyle=color;g.beginPath();g.arc(192,192,radius,from*Math.PI,to*Math.PI);g.stroke()
  }
- g.clip();g.drawImage(face,78,78,228,228)
+ arc(r-2,0,2,4,'#bfeaffcc')
+ arc(r-12,.72,1.28,14,'#5fd0ffd0') // thick glassy sides
+ arc(r-12,-.28,.28,14,'#5fd0ffd0')
+ arc(r-18,1.17,1.4,9,'#ffffffd9') // shine
  return icon
 }
 
