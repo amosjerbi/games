@@ -186,18 +186,15 @@ export async function catModel(){
    leg.rotation.set(deg(tuck),0,s*deg(spread))
   }
  }
- // The end-of-run cuddle: leaning into Dad's leg, which is on its left, with
- // its cheek rubbing against it, eyes shut, tail swaying and a purr all through.
- function nuzzle(time){
-  const rub=Math.sin(time*2.4),purr=Math.sin(time*48)
-  body.rotation.set(0,0,.2+.05*rub)
-  body.scale.set(1+.012*purr,1+.018*purr,1)
-  head.position.set(-.07-.04*rub,.91,.435)
-  head.rotation.set(.06*Math.sin(time*4.8),-.25-.12*rub,.38+.14*rub)
-  tail.rotation.set(.12,0,.5+.22*Math.sin(time*2.4+1.2))
-  for(const {leg,s,end} of legs)leg.rotation.set(s*end*.13*rub,0,-.2)
-  face.lids(1)
-  look(0,0)
+ // The end-of-run dance, kept small: a bob and sway on the spot, front paws
+ // tapping in turn and the tail swinging along.
+ function dance(time){
+  const beat=Math.sin(time*7),sway=Math.sin(time*3.5)
+  body.position.y=.035*Math.abs(beat)
+  body.rotation.set(0,0,.07*sway)
+  head.rotation.set(.05*beat,.12*sway,.16*sway)
+  tail.rotation.set(0,0,.42*sway)
+  for(const {leg,s,end} of legs)leg.rotation.x=end===1?-.5*Math.max(0,s*beat):0
  }
  function rest(){
   face.lids(0)
@@ -213,5 +210,5 @@ export async function catModel(){
    leg.rotation.set(0,0,0)
   }
  }
- return {group,update,loaf,look,blink,rest,nuzzle}
+ return {group,update,loaf,look,blink,rest,dance}
 }

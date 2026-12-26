@@ -194,6 +194,18 @@ export function finale(renderer,results,dad,family,shekels,reduced){
    body.setLinvel({x:s*(hard?1:7),y:hard?1:4,z:0},true)
   }
  }
+ // Nothing may come to rest on the summit, where it would stand in front of the
+ // family: whatever bounces up there is flicked off to the nearer side.
+ function sweepSummit(hard){
+  const rim=width(count-1)/2
+  for(const body of bodies()){
+   const p=body.translation()
+   if(p.y<summit-.15||p.y>summit+2.5||Math.abs(p.x)>rim+.3)continue
+   const s=Math.sign(p.x)||1
+   if(hard)body.setTranslation({x:s*(rim+.6),y:p.y+.3,z:p.z},true)
+   body.setLinvel({x:s*(hard?1:7),y:hard?1:3,z:0},true)
+  }
+ }
  function land(tier,i){
   tier.landed=true
   tier.slab.visible=true
@@ -259,14 +271,14 @@ export function finale(renderer,results,dad,family,shekels,reduced){
   camera.lookAt(0,y,0)
  }
 
- let frame,age=0,last=performance.now(),acc=0,party=false,purred=0
+ let frame,age=0,last=performance.now(),acc=0,party=false
  // Phones still watch the pyramid go up with Reduce Motion on; desktops get it built.
  const built=reduced.matches&&!matchMedia('(pointer: coarse)').matches
  if(built){
   // Settle the whole heap up front and show it at rest.
   tiers.forEach(land)
   tiers.forEach((tier,i)=>{while(tier.dropped<tier.total)drop(tier,i,(i+1)*H+.2+Math.floor(tier.dropped/2)*.45)})
-  for(let i=0;i<300;i++)world.step()
+  for(let i=0;i<300;i++){if(i===120||i===200)sweepSummit(true);world.step()}
   age=finished
  }
  function render(now){
@@ -275,6 +287,8 @@ export function finale(renderer,results,dad,family,shekels,reduced){
   age+=dt
   if(!built){
    build()
+   // Only once the top slab is down, so falling stock is not flung in mid-air.
+   if(tiers[count-1].landed)sweepSummit(false)
    acc+=dt
    while(acc>=1/60){world.step();acc-=1/60}
   }
@@ -293,14 +307,13 @@ export function finale(renderer,results,dad,family,shekels,reduced){
    const enter=(delay)=>reduced.matches?0:viewHeight*.6*(1-Math.min(1,Math.max(0,t-delay)/.4)**2)
    dad.cheer(t)
    girl.floss?.(t+.24)
-   // Beside Dad's leg, sliding back and forth along it.
-   if(cat.nuzzle){
-    const slide=Math.sin(t*2.4)
-    cat.group.rotation.y=-.55+.18*slide
-    cat.group.position.x=(.66+.05*slide)*STAR
-    cat.group.position.z=.55+.22*slide
-    cat.nuzzle(t)
-    if(t>=purred){purred=t+2.4;cueSound('purr')}
+   // Beside Dad, facing us.
+   if(cat.dance){
+    cat.group.rotation.y=-.3
+    cat.group.position.x=.86*STAR
+    cat.group.position.z=.35
+    cat.dance(t)
+    cat.blink(dt)
    }else cat.update(dt,t,false,false)
    dad.group.position.y=summit+enter(0)
    girl.group.position.y=summit+enter(.14)

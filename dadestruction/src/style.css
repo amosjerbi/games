@@ -286,5 +286,6 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 @media(pointer:coarse) and (orientation:portrait){
  #replay{top:auto;bottom:max(3.5%,env(safe-area-inset-bottom));font-size:min(8vw,6.5vh);padding:.55em 1.5em;white-space:nowrap;min-width:min(68vw,340px)}
  #tally{top:auto;bottom:calc(max(3.5%,env(safe-area-inset-bottom)) + min(8vw,6.5vh)*2.3 + 12px);box-sizing:border-box;padding:0 6vw;white-space:pre-wrap;line-height:1.35;font-size:3vw}
- body.victory #damage{top:max(1.5%,env(safe-area-inset-top));bottom:auto;left:auto;right:0}
+ body.victory #damage{top:max(1.5%,env(safe-area-inset-top));bottom:auto;left:auto;right:0;font-size:7.6vw;text-align:right;padding:.22em .4em .25em 1.1em;clip-path:polygon(var(--slant) 0,100% 0,100% 100%,0 100%)}
+ body.victory #damage::before,body.victory #damage::after{display:none}
 }

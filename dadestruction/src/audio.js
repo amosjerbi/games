@@ -227,14 +227,6 @@ export function cueSound(event){
    voice('triangle',480,1450,.18,.34)
    voice('sawtooth',870,240,.36,.065,0,.115)
    break
-  case 'purr':
-   // A low flutter in quick pulses, swelling and fading like a breath.
-   for(let i=0;i<44;i++){
-    const swell=.35+.65*Math.sin(Math.PI*i/43)
-    voice('triangle',92,68,.034,.3*swell,.25,i*.038)
-    voice('noise',320,160,.028,.34*swell,.25,i*.038)
-   }
-   break
   case 'giant':
    // A rising swell that lands on a heavy stomp.
    voice('sawtooth',55,220,.45,.16)
