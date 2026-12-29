@@ -10,7 +10,7 @@ import {store as shelves} from './store'
 import {stageMusic,duckMusic} from './music'
 import {puffs} from './puffs'
 import {bats,unlocked,dressBat} from './bats'
-import {multiplier,starsFor,starText,load,store as keep} from './progress'
+import {multiplier,starsFor,MAX_STARS,load,store as keep} from './progress'
 import {dustTrail} from './dust'
 import {titleScreen} from './title'
 import {config as cfg,levels} from './config'
@@ -48,7 +48,7 @@ let covered=0,column=0,levelStart=0,boostStart=0,broken=0,introSeconds=cfg.intro
 const player=dad.group,pos=player.position
 // Best stars across the aisles decide which bats are open.
 const totalStars=()=>save.stars.reduce((sum,n)=>sum+(n||0),0)
-const isOpen=b=>unlocked(b,totalStars(),save.coated)
+const isOpen=b=>unlocked(b,totalStars(),save.coated,save.kept)
 const choice=bats.find(b=>b.id===save.bat&&isOpen(b))||bats[0]
 let weapon=choice.id
 function batPicker(box,fresh=[]){
@@ -385,6 +385,10 @@ function record(earned,next){
  }
  keep(save)
 }
+// Five-point star on a 24 by 24 grid.
+const STAR='M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2l-6.1 3.4 1.4-6.8L2.2 9.1l6.9-.8z'
+// Shared by every filled star: light at the top, orange at the bottom.
+const GOLD='<defs><linearGradient id="starGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset=".45" stop-color="#ffd21f"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs>'
 function complete(){
  finished=true
  duckMusic()
@@ -414,13 +418,14 @@ function complete(){
  document.querySelector('#resultName').textContent='AISLE '+(levelIndex+1)+' / '+levels.length+'  •  '+level.name
  document.querySelector('#resultTitle').textContent='CLEAR!'
  const rating=document.querySelector('#resultStars')
- // Unearned stars are greyed: the outline glyph looks solid at this size.
- rating.innerHTML=[0,1,2].map(i=>i<earned?'<span>★</span>':'<span class="off">★</span>').join('')
- rating.setAttribute('aria-label',earned+' of 3 stars')
+ // All the outlines draw in white first, then the earned ones fill one by one and lose their outline.
+ rating.innerHTML=Array.from({length:MAX_STARS},(_,i)=>'<svg viewBox="0 0 24 24" aria-hidden="true" style="--i:'+i+'">'+
+  (i?'':GOLD)+(i<earned?'<path class="fill" d="'+STAR+'"/>':'')+
+  '<path class="line'+(i<earned?' earned':'')+'" pathLength="1" d="'+STAR+'"/></svg>').join('')
+ rating.setAttribute('aria-label',earned+' of '+MAX_STARS+' stars')
  const met=agorot-levelStart>=level.goal*100
- document.querySelector('#resultStats').textContent=broken+' items smashed  •  ₪'+level.goal.toLocaleString('en-US')+' target '+(met?'met!':'missed')+'  •  best '+starText(Math.max(earned,save.stars[levelIndex]||0))
- document.querySelector('#nextName').textContent='NEXT   /   '+next.name+'  •  '+next.length+' m — '+next.hint
- advance.textContent='NEXT AISLE  ›'
+ document.querySelector('#resultStats').textContent=broken+' items smashed  •  ₪'+level.goal.toLocaleString('en-US')+' target '+(met?'met!':'missed')
+ advance.textContent=next.name.toUpperCase()+'  ›'
  batPicker(document.querySelector('#bats'),fresh)
  finish.hidden=false
  advance.focus({preventScroll:true})

@@ -43,8 +43,8 @@ With a mouse or touch screen, press and hold on the side and height you want to 
 - **Smashing fills the boost meter.** Expensive items fill it faster. Boosting makes Dad sprint.
 - **Avoid the shoppers.** Bumping into one, or catching one with a low swing, costs up to 35% boost.
 - **Keep hitting** to build your streak. It pays ×2 at 25 hits, ×3 at 75 and ×5 at 150, and ends after 1.5 seconds without a smash or when you bump a shopper.
-- **Stars:** one for meeting the aisle target, two for 1.4 times it, three for 1.8 times.
-- **Unlockable bats:** collect stars to swap the wooden bat for a baguette (3), a frying pan (7) or a rubber chicken (12). Turn all white in Sugar Rush to unlock the big sugar spoon. Pick one after any aisle. The girl uses the same one as Dad.
+- **Stars:** up to five per aisle. One for meeting the target, then one more at 1.2, 1.4, 1.6 and 1.8 times it.
+- **Unlockable bats:** collect stars to swap the wooden bat for a baguette (5), a frying pan (12) or a rubber chicken (20). Turn all white in Sugar Rush to unlock the big sugar spoon. Pick one after any aisle. The girl uses the same one as Dad.
 - **Progress is saved** in your browser after each aisle, so you can continue later.
 - **Each aisle has a damage target.** You move on to the next aisle even if you miss it.
 - **The damage counter** starts over on every aisle. The ending shows the total for the whole run.
