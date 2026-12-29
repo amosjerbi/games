@@ -349,11 +349,30 @@ function message(time,hold){
  if(!show)return
  const enter=reducedMotion.matches?1:T.MathUtils.smoothstep(time,.2,.45)
  const leave=T.MathUtils.smoothstep(time,hold-.4,hold)
- wifey.style.opacity=reducedMotion.matches?1-leave:1
- wifey.style.transform=reducedMotion.matches?'':`translateY(${-30*(1-enter)-40*leave}px) scale(${1-leave})`
+ if(reducedMotion.matches){
+  wifey.style.opacity=1-leave
+  wifey.style.transform=''
+  return
+ }
+ // It leaves by shrinking into Dad's chest, wherever he stands on this screen.
+ screen.set(pos.x,.6,pos.z).project(camera)
+ const dx=(screen.x+1)*innerWidth/2-wifey.offsetLeft-wifey.offsetWidth/2
+ const dy=(1-screen.y)*innerHeight/2-wifey.offsetTop-wifey.offsetHeight/2
+ wifey.style.opacity=1-T.MathUtils.smoothstep(leave,.8,1)
+ wifey.style.transform=`translate(${dx*leave}px,${dy*leave-30*(1-enter)}px) scale(${1-.95*leave})`
+}
+// Once the text has sunk in, Dad answers it from above his head.
+const say=document.querySelector('#say')
+function reply(show){
+ say.hidden=!show
+ if(!show)return
+ screen.set(pos.x,1.8,pos.z).project(camera)
+ say.style.left=(screen.x+1)*innerWidth/2+'px'
+ say.style.top=(1-screen.y)*innerHeight/2+'px'
 }
 function startAisle(){
  wifey.hidden=true
+ reply(false)
  // Only the first aisle gets the full wind-up.
  introSeconds=levelIndex?cfg.chargeSeconds:cfg.messageSeconds+cfg.introSeconds
  levelName.textContent=(levelIndex+1)+' / '+levels.length+'  '+level.name
@@ -508,7 +527,10 @@ function intro(dt){
   camera.position.set(-.36+.4*push,.95+.19*push,pos.z-distance)
   camera.lookAt(pos.x,1.02+.19*push,pos.z)
   draw(scene,foreground,camera,0)
+  // After the draw, so the bubble follows where the camera is now.
+  reply(!levelIndex&&introTime>=hold)
  }else{
+  reply(false)
   if(levelIndex){
    player.scale.set(1,1,1)
    pos.z=level.length/2

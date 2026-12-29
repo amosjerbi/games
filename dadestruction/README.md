@@ -37,7 +37,7 @@ With a mouse or touch screen, press and hold on the side and height you want to 
 
 ## How it works
 
-- **Wifey texts first.** Before the first aisle a message asks Dad to get just milk. The later aisles start straight away.
+- **Wifey texts first.** Before the first aisle a message asks Dad to get just sugar. The later aisles start straight away.
 - **Dad runs by himself.** You steer, pick a side and aim at a shelf.
 - **Shelves have gaps.** Each side stocks only some heights, and they change every few metres, so hunt for the products with your bat.
 - **Smashing fills the boost meter.** Expensive items fill it faster. Boosting makes Dad sprint.
