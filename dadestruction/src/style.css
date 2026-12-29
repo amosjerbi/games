@@ -274,11 +274,10 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 #resultStars small{font:900 11px Rubik,Arial,sans-serif;color:#8ea3c4;white-space:nowrap}
 #resultStars .yours small{color:#ffdb27}
 #resultStars path{stroke-linejoin:round;stroke-linecap:round}
-#resultStars .line{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:1;animation:star-line .5s ease-out both}
+#resultStars .line{fill:none;stroke:#fff;stroke-width:1.6}
 #resultStars .fill{fill:url(#starGold);stroke:url(#starGold);stroke-width:1.6;transform-origin:12px 12px;animation:star-fill .4s cubic-bezier(.3,1.6,.5,1) calc(.6s + var(--i)*.28s) both}
-#resultStars .line.earned{animation:star-line .5s ease-out both,star-out .2s linear calc(.65s + var(--i)*.28s) forwards}
+#resultStars .line.earned{animation:star-out .2s linear calc(.65s + var(--i)*.28s) forwards}
 @keyframes star-out{to{opacity:0}}
-@keyframes star-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes star-fill{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){#resultStars path,#resultStars .line.earned{animation:none}#resultStars .line.earned{opacity:0}}
 #saved:not([hidden]){position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#08142bdd;text-align:center}
