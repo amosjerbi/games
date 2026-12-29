@@ -427,12 +427,6 @@ function complete(){
  if(!practice)record(earned,next)
  const fresh=bats.filter(b=>isOpen(b)&&!had.includes(b.id)).map(b=>b.id)
  document.body.classList.add('finished')
- if(!next){
-  sumLabel.textContent='TOTAL DAMAGE'
-  sum.textContent=shekels(agorot)
-  celebration=finale(renderer,results,dad,family,shekels,reducedMotion)
-  return
- }
  cueSound('finish')
  document.querySelector('#resultTitle').textContent='CLEAR!'
  const rating=document.querySelector('#resultStars')
@@ -445,13 +439,22 @@ function complete(){
  // Timed to the fill delays in style.css.
  for(let i=0;i<earned;i++)starSound(i,1.3+i*.28)
  rating.setAttribute('aria-label',earned+' of '+MAX_STARS+' stars. Items for each star: '+ranges.join(', '))
- advance.textContent=next.name.toUpperCase()+'  ›'
+ advance.textContent=(next?next.name.toUpperCase():'SCOREBOARD')+'  ›'
  batPicker(document.querySelector('#bats'),fresh)
  finish.hidden=false
  advance.focus({preventScroll:true})
 }
+// The run's ending: every aisle's damage, and the family on the pyramid.
+function scoreboard(){
+ finish.hidden=true
+ sumLabel.textContent='TOTAL DAMAGE'
+ sum.textContent=shekels(agorot)
+ celebration=finale(renderer,results,dad,family,shekels,reducedMotion)
+}
 advance.onclick=()=>{
  if(!finished)return
+ // After the last aisle its card leads to the scoreboard, whose button starts over.
+ if(!levels[levelIndex+1]&&!celebration)return scoreboard()
  leave((levelIndex+1)%levels.length)
 }
 // Play the aisle just cleared again. Its damage comes off the run, and so does

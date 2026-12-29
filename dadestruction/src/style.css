@@ -313,7 +313,7 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
  body.victory #damage::before,body.victory #damage::after{display:none}
  /* The pyramid scrolls under the title and the stats, so both get a dark backing. */
  #finale{touch-action:none}
- #finale h1{top:11dvh;font-size:11.2vw;white-space:nowrap;z-index:1}
+ #finale h1{top:max(11dvh,calc(52dvh - 65vw));font-size:11.2vw;white-space:nowrap;z-index:1}
  .party::before,.party::after{content:'';position:absolute;left:0;right:0;pointer-events:none}
  .party::before{top:0;height:26%;background:linear-gradient(#091931 58%,#09193100)}
  .party::after{bottom:0;height:26%;background:linear-gradient(#09193100,#091931 45%)}
