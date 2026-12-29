@@ -138,7 +138,7 @@ export function finale(renderer,results,dad,family,shekels,reduced){
  cast.forEach(({group},i)=>{
   stage.add(group)
   group.visible=false
-  group.position.set([0,-1.45,1.31][i]*STAR,summit,.25)
+  group.position.set([0,-1.13,1.1][i]*STAR,summit,.25)
   group.scale.multiplyScalar(STAR)
   group.rotation.set(0,[0,.08,-.39][i],0)
   group.traverse(part=>{if(part.isMesh)part.castShadow=true})
@@ -304,12 +304,11 @@ export function finale(renderer,results,dad,family,shekels,reduced){
   // The family's feet start mid screen, and the floor ends just above the stats.
   const summitY=summit+.02*tight,floorY=Math.min(summitY,.31*tight)
   travel=Math.max(1,(summitY-floorY)/tight*innerHeight)
-  const x=-.35*(1-scroll)*near
   const distance=view/2/Math.tan(T.MathUtils.degToRad(camera.fov/2))+DEPTH/2
   const orbit=still?0:.075*Math.sin(age*.6)
   const y=lerp(.31*view,lerp(summitY,floorY,scroll),near)+shake*.13*Math.sin(age*75)
-  camera.position.set(x+Math.sin(orbit)*distance*(1-.6*near),y+distance*.09,Math.cos(orbit)*distance)
-  camera.lookAt(x,y,0)
+  camera.position.set(Math.sin(orbit)*distance*(1-.6*near),y+distance*.09,Math.cos(orbit)*distance)
+  camera.lookAt(0,y,0)
  }
 
  let frame,age=0,last=performance.now(),acc=0,party=false
@@ -351,7 +350,7 @@ export function finale(renderer,results,dad,family,shekels,reduced){
    // Beside Dad, facing us.
    if(cat.dance){
     cat.group.rotation.y=-.3
-    cat.group.position.x=.86*STAR
+    cat.group.position.x=1.1*STAR
     cat.group.position.z=.35
     cat.dance(t)
     cat.blink(dt)
