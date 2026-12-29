@@ -10,7 +10,7 @@ import {store as shelves} from './store'
 import {stageMusic,duckMusic} from './music'
 import {puffs} from './puffs'
 import {bats,unlocked,dressBat} from './bats'
-import {multiplier,starsFor,MAX_STARS,load,store as keep} from './progress'
+import {multiplier,starsFor,starRanges,MAX_STARS,load,store as keep} from './progress'
 import {dustTrail} from './dust'
 import {titleScreen} from './title'
 import {config as cfg,levels} from './config'
@@ -333,12 +333,12 @@ const distance=document.querySelector('#distance'),finish=document.querySelector
 const advance=document.querySelector('#advance')
 function progress(){
  const metres=Math.ceil(level.length-covered)
- const met=agorot-levelStart>=level.goal*100
+ const earned=starsFor(broken,level.stars),next=level.stars[earned-1]
  distance.style.transform='scaleX('+covered/level.length+')'
- const text=met?'TARGET MET':('TARGET ₪'+level.goal.toLocaleString('en-US'))
- const detail=metres+' M LEFT  •  '+text
+ const text=next?'★'.repeat(earned+1)+' AT '+next:'★★★★★'
+ const detail=metres+' M LEFT  •  '+broken+' SMASHED  •  '+text
  if(objective.textContent!==detail)objective.textContent=detail
- objective.classList.toggle('met',met)
+ objective.classList.toggle('met',!next)
 }
 // Wifey texts before the first aisle only; Dad gets ready once it has shrunk away.
 const wifey=document.querySelector('#wifey')
@@ -402,7 +402,7 @@ function complete(){
  results.push(recordAisle(shop,level,broken,agorot-levelStart,family.collected))
  releaseInput()
  const next=levels[levelIndex+1]
- const earned=starsFor(agorot-levelStart,level.goal)
+ const earned=starsFor(broken,level.stars)
  const had=bats.filter(isOpen).map(b=>b.id)
  if(coated)save.coated=true
  if(!practice)record(earned,next)
@@ -419,12 +419,14 @@ function complete(){
  document.querySelector('#resultTitle').textContent='CLEAR!'
  const rating=document.querySelector('#resultStars')
  // All the outlines draw in white first, then the earned ones fill one by one and lose their outline.
- rating.innerHTML=Array.from({length:MAX_STARS},(_,i)=>'<svg viewBox="0 0 24 24" aria-hidden="true" style="--i:'+i+'">'+
+ // Under each star, the number of demolished products that earns it.
+ const ranges=starRanges(level.stars)
+ rating.innerHTML=Array.from({length:MAX_STARS},(_,i)=>'<span'+(i===earned-1?' class="yours"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true" style="--i:'+i+'">'+
   (i?'':GOLD)+(i<earned?'<path class="fill" d="'+STAR+'"/>':'')+
-  '<path class="line'+(i<earned?' earned':'')+'" pathLength="1" d="'+STAR+'"/></svg>').join('')
- rating.setAttribute('aria-label',earned+' of '+MAX_STARS+' stars')
- const met=agorot-levelStart>=level.goal*100
- document.querySelector('#resultStats').textContent=broken+' items smashed  •  ₪'+level.goal.toLocaleString('en-US')+' target '+(met?'met!':'missed')
+  '<path class="line'+(i<earned?' earned':'')+'" pathLength="1" d="'+STAR+'"/></svg><small>'+ranges[i]+'</small></span>').join('')
+ rating.setAttribute('aria-label',earned+' of '+MAX_STARS+' stars. Items for each star: '+ranges.join(', '))
+ const more=level.stars[earned-1]-broken
+ document.querySelector('#resultStats').textContent=broken+' items smashed  •  '+(earned<MAX_STARS?more+' more for '+(earned+1)+' stars':'top rating!')
  advance.textContent=next.name.toUpperCase()+'  ›'
  batPicker(document.querySelector('#bats'),fresh)
  finish.hidden=false

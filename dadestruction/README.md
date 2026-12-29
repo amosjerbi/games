@@ -43,10 +43,9 @@ With a mouse or touch screen, press and hold on the side and height you want to 
 - **Smashing fills the boost meter.** Expensive items fill it faster. Boosting makes Dad sprint.
 - **Avoid the shoppers.** Bumping into one, or catching one with a low swing, costs up to 35% boost.
 - **Keep hitting** to build your streak. It pays ×2 at 25 hits, ×3 at 75 and ×5 at 150, and ends after 1.5 seconds without a smash or when you bump a shopper.
-- **Stars:** up to five per aisle. One for meeting the target, then one more at 1.2, 1.4, 1.6 and 1.8 times it.
+- **Stars:** one to five per aisle. Finishing gives one, and demolishing more products earns the rest. The results card shows the range for each.
 - **Unlockable bats:** collect stars to swap the wooden bat for a baguette (5), a frying pan (12) or a rubber chicken (20). Turn all white in Sugar Rush to unlock the big sugar spoon. Pick one after any aisle. The girl uses the same one as Dad.
 - **Progress is saved** in your browser after each aisle, so you can continue later.
-- **Each aisle has a damage target.** You move on to the next aisle even if you miss it.
 - **The damage counter** starts over on every aisle. The ending shows the total for the whole run.
 - **On an upright phone** the ending moves in on the dancing family, and you swipe up to read each aisle's damage.
 
@@ -70,13 +69,13 @@ Run through the glowing portraits to collect a helper. It waits in the boost met
 | | |
 |---|---|
 | ![Sugar Rush](docs/screenshots/sugar-rush.jpg) | ![Coffee Shop](docs/screenshots/coffee-shop.jpg) |
-| **1. Sugar Rush**<br>White sugar from end to end, ₪2 a pack. Grab the girl's bubble and call her in, and she stays to the end of the aisle. You are white all over after 50 packs. Boost stays full here, and bumping a shopper costs nothing.<br>Target: ₪480 | **2. Coffee Shop**<br>Beans, mugs, tins, capsules, moka pots and espresso machines.<br>Target: ₪158,000 |
+| **1. Sugar Rush**<br>White sugar from end to end, ₪2 a pack. Grab the girl's bubble and call her in, and she stays to the end of the aisle. You are white all over after 50 packs. Boost stays full here, and bumping a shopper costs nothing.<br>Stars 2 to 5: 40, 70, 100 and 130 items | **2. Coffee Shop**<br>Beans, mugs, tins, capsules, moka pots and espresso machines.<br>Stars 2 to 5: 30, 50, 65 and 80 items |
 | ![Breakfast Rush](docs/screenshots/1-breakfast-rush.jpg) | ![Sweet Cake](docs/screenshots/2-bakery-blitz.jpg) |
-| **3. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Target: ₪2,100 | **4. Sweet Cake**<br>Cakes, bread and doughnuts. Flour sacks burst into clouds.<br>Target: ₪3,500 |
+| **3. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Stars 2 to 5: 60, 95, 130 and 155 items | **4. Sweet Cake**<br>Cakes, bread and doughnuts. Flour sacks burst into clouds.<br>Stars 2 to 5: 30, 50, 70 and 85 items |
 | ![Toys R' Now](docs/screenshots/3-toy-parade.jpg) | ![Retro Game](docs/screenshots/4-pixel-palace.jpg) |
-| **5. Toys R' Now**<br>Teddies, robots, race cars and playsets.<br>Target: ₪9,300 | **6. Retro Game**<br>Retro consoles, cartridges and mini arcades, some behind glass. Golden arcades are worth ₪2,990 and add 40% boost.<br>Target: ₪49,000 |
+| **5. Toys R' Now**<br>Teddies, robots, race cars and playsets.<br>Stars 2 to 5: 40, 65, 85 and 105 items | **6. Retro Game**<br>Retro consoles, cartridges and mini arcades, some behind glass. Golden arcades are worth ₪2,990 and add 40% boost.<br>Stars 2 to 5: 15, 25, 35 and 45 items |
 | ![Electro Store](docs/screenshots/5-gadget-lab.jpg) | ![TV Room](docs/screenshots/6-screen-storm.jpg) |
-| **7. Electro Store**<br>Laptops, phones, cameras and speakers.<br>Target: ₪50,000 | **8. TV Room**<br>Walls of glowing TVs.<br>Target: ₪115,000 |
+| **7. Electro Store**<br>Laptops, phones, cameras and speakers.<br>Stars 2 to 5: 15, 25, 32 and 40 items | **8. TV Room**<br>Walls of glowing TVs.<br>Stars 2 to 5: 15, 20, 28 and 35 items |
 
 ## The grand finale
 
@@ -102,7 +101,7 @@ To start at a specific aisle, add `?level=4` (1 to 6) to the address. This also 
 
 | To change | Edit |
 |---|---|
-| Aisle order, length, speed and targets | `levels` in `src/config.js` |
+| Aisle order, length, speed and star ranges | `levels` in `src/config.js` |
 | Boost, streak, helpers and penalties | `config` in `src/config.js` |
 | Gaps on the shelves | `stockedShare` and `stockStretch` in `src/config.js` |
 | Product names, prices and colours | `src/products.json` |

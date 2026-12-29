@@ -271,6 +271,9 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 /* Stars after each aisle, and the offer to continue a saved run. */
 #resultStars{display:flex;justify-content:center;gap:.08em;margin:.06em 0 .14em;font-size:min(3.6em,12vw);line-height:1}
 #resultStars svg{width:1em;height:1em;overflow:visible}
+#resultStars span{display:grid;justify-items:center;gap:4px;min-width:44px}
+#resultStars small{font:900 11px Rubik,Arial,sans-serif;color:#8ea3c4;white-space:nowrap}
+#resultStars .yours small{color:#ffdb27}
 #resultStars path{stroke-linejoin:round;stroke-linecap:round}
 #resultStars .line{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:1;animation:star-line .5s ease-out both}
 #resultStars .fill{fill:url(#starGold);stroke:url(#starGold);stroke-width:1.6;transform-origin:12px 12px;animation:star-fill .4s cubic-bezier(.3,1.6,.5,1) calc(.6s + var(--i)*.28s) both}

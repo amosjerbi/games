@@ -16,9 +16,11 @@ function reorder(list,from,blank){
 
 // The streak pays: longer runs multiply what each smash is worth.
 export const multiplier=hits=>hits>=150?5:hits>=75?3:hits>=25?2:1
-// One star for the target, then one more for each further 0.2 times it, up to five at 1.8 times.
+// Finishing an aisle is one star. Each further step of demolished products adds one.
 export const MAX_STARS=5
-export const starsFor=(damage,goal)=>[1,1.2,1.4,1.6,1.8].filter(step=>damage>=goal*100*step).length
+export const starsFor=(broken,steps)=>1+steps.filter(step=>broken>=step).length
+// The counts that earn each rating: '0–39', '40–69' and so on up to '130+'.
+export const starRanges=steps=>[0,...steps].map((from,i)=>i<steps.length?from+'–'+(steps[i]-1):from+'+')
 
 // Saves from the three-star days: each rating moves to the five-star one with the
 // same damage threshold, and bats already open stay open.
