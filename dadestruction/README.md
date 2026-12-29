@@ -39,6 +39,7 @@ With a mouse or touch screen, press and hold on the side and height you want to 
 
 - **Wifey texts first.** Before the first aisle a message asks Dad to get just milk. The later aisles start straight away.
 - **Dad runs by himself.** You steer, pick a side and aim at a shelf.
+- **Shelves have gaps.** Each side stocks only some heights, and they change every few metres, so hunt for the products with your bat.
 - **Smashing fills the boost meter.** Expensive items fill it faster. Boosting makes Dad sprint.
 - **Avoid the shoppers.** Bumping into one, or catching one with a low swing, costs up to 35% boost.
 - **Keep hitting** to build your streak. It pays ×2 at 25 hits, ×3 at 75 and ×5 at 150, and ends after 1.5 seconds without a smash or when you bump a shopper.
@@ -69,13 +70,13 @@ Run through the glowing portraits to collect a helper. It waits in the boost met
 | | |
 |---|---|
 | ![Sugar Rush](docs/screenshots/sugar-rush.jpg) | ![Coffee Shop](docs/screenshots/coffee-shop.jpg) |
-| **1. Sugar Rush**<br>White sugar from end to end, ₪2 a pack. Grab the girl's bubble and call her in, and she stays to the end of the aisle. You are white all over after 50 packs. Boost stays full here, and bumping a shopper costs nothing.<br>Target: ₪800 | **2. Coffee Shop**<br>Beans, mugs, tins, capsules, moka pots and espresso machines.<br>Target: ₪235,000 |
+| **1. Sugar Rush**<br>White sugar from end to end, ₪2 a pack. Grab the girl's bubble and call her in, and she stays to the end of the aisle. You are white all over after 50 packs. Boost stays full here, and bumping a shopper costs nothing.<br>Target: ₪480 | **2. Coffee Shop**<br>Beans, mugs, tins, capsules, moka pots and espresso machines.<br>Target: ₪158,000 |
 | ![Breakfast Rush](docs/screenshots/1-breakfast-rush.jpg) | ![Sweet Cake](docs/screenshots/2-bakery-blitz.jpg) |
-| **3. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Target: ₪3,600 | **4. Sweet Cake**<br>Cakes, bread and doughnuts. Flour sacks burst into clouds.<br>Target: ₪5,000 |
+| **3. Breakfast Rush**<br>Cereal and dairy, packed tight.<br>Target: ₪2,100 | **4. Sweet Cake**<br>Cakes, bread and doughnuts. Flour sacks burst into clouds.<br>Target: ₪3,500 |
 | ![Toys R' Now](docs/screenshots/3-toy-parade.jpg) | ![Retro Game](docs/screenshots/4-pixel-palace.jpg) |
-| **5. Toys R' Now**<br>Teddies, robots, race cars and playsets.<br>Target: ₪15,000 | **6. Retro Game**<br>Retro consoles, cartridges and mini arcades, some behind glass. Golden arcades are worth ₪2,990 and add 40% boost.<br>Target: ₪110,000 |
+| **5. Toys R' Now**<br>Teddies, robots, race cars and playsets.<br>Target: ₪9,300 | **6. Retro Game**<br>Retro consoles, cartridges and mini arcades, some behind glass. Golden arcades are worth ₪2,990 and add 40% boost.<br>Target: ₪49,000 |
 | ![Electro Store](docs/screenshots/5-gadget-lab.jpg) | ![TV Room](docs/screenshots/6-screen-storm.jpg) |
-| **7. Electro Store**<br>Laptops, phones, cameras and speakers.<br>Target: ₪170,000 | **8. TV Room**<br>Walls of glowing TVs.<br>Target: ₪300,000 |
+| **7. Electro Store**<br>Laptops, phones, cameras and speakers.<br>Target: ₪50,000 | **8. TV Room**<br>Walls of glowing TVs.<br>Target: ₪115,000 |
 
 ## The grand finale
 
@@ -103,6 +104,7 @@ To start at a specific aisle, add `?level=4` (1 to 6) to the address. This also 
 |---|---|
 | Aisle order, length, speed and targets | `levels` in `src/config.js` |
 | Boost, streak, helpers and penalties | `config` in `src/config.js` |
+| Gaps on the shelves | `stockedShare` and `stockStretch` in `src/config.js` |
 | Product names, prices and colours | `src/products.json` |
 | Bakery and Retro Game shelves | `src/specialty.js` |
 | Toy, gadget and TV shelves | `src/departments.js` |

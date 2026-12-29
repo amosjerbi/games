@@ -397,8 +397,8 @@ const collectables={
 
 const consoles=new Set(['ps1','megadrive','snes','n64','nes','gameboy','gamegear'])
 // The frame is a fixture and stays behind; the returned panes shatter.
-function cabinetGlass(brush,s,y,z,glass){
- const frame=brush(s,y,z,[]),panes=[],pane=brush(s,y,z,panes)
+function cabinetGlass(brush,s,y,z,glass,fixtures){
+ const frame=brush(s,y,z,fixtures),panes=[],pane=brush(s,y,z,panes)
  for(const side of [-1,1]){
   for(const d of [-.24,.25])frame.box('#d5d9ee',side*.382,.0,d,.024,.68,.024)
   frame.box('#d5d9ee',0,side*.332,.25,.76,.022,.024)
@@ -514,8 +514,9 @@ export function arcade({level,L,span,products,paint,board,light,items,add}){
     const p=rare?treasure:pick,parts=[]
     const cased=rare||(consoles.has(p.kind)&&(bay*7+row*3+(s>0?1:0))%5<3)
     collectables[p.kind](brush(s,y,z,parts),p,art)
+    const fixtures=[]
     add(tags.get(p),s*1.965,y-.37,z,.52,.095,.018,a)
-    items.push({x:s*2.25,y,z,p,row,parts,glass:cased&&cabinetGlass(brush,s,y,z,glass)})
+    items.push({x:s*2.25,y,z,p,row,parts,glass:cased&&cabinetGlass(brush,s,y,z,glass,fixtures),fixtures})
    })
   }
  }

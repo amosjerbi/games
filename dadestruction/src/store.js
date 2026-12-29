@@ -2,6 +2,7 @@ import * as T from 'three'
 import {department} from './departments'
 import {bakery,arcade,coffee,sugar} from './specialty'
 import {entrance} from './entrance'
+import {pick} from './stock'
 import products from './products.json'
 import {config} from './config'
 const W=config.aisleHalfWidth
@@ -47,7 +48,8 @@ function label(p){
   g.strokeText(p.name,0,0,224);text(p.name,0,0,62,'white',224)
  })
 }
-export function store(scene,level){
+// full leaves every shelf stocked, for the title screen.
+export function store(scene,level,{full=false}={}){
  const L=level.length/2, span=level.length+12
  const group=new T.Group()
  scene.add(group)
@@ -148,6 +150,10 @@ export function store(scene,level){
   }
   for(const mat of materials){mat.map?.dispose();mat.dispose()}
  }
+ function hide({list,id}){
+  list.mesh.setMatrixAt(id,matrix.makeScale(0,0,0))
+  list.mesh.instanceMatrix.needsUpdate=true
+ }
  function show(item,on){
   for(const part of [...(item.parts||[item]),...(item.glass||[])]){
    const {list,id}=part
@@ -156,7 +162,18 @@ export function store(scene,level){
   }
   item.broken=!on
  }
+ // Thin the shelves so the player has to hunt. Removed products never reach the
+ // columns, so nothing can hit them or count them as broken.
+ const stocked=full?items:pick(items,L,heights.length)
+ if(!full){
+  const kept=new Set(stocked)
+  for(const item of items){
+   if(kept.has(item))continue
+   // Fixtures go too: glass case frames, and the cracked screen behind a TV.
+   for(const part of [...(item.parts||[item]),...(item.glass||[]),...(item.fixtures||[])])hide(part)
+  }
+ }
  const columns=Array.from({length:level.length*3},()=>[])
- for(const item of items)columns[Math.floor((L-item.z)*3)].push(item)
+ for(const item of stocked)columns[Math.floor((L-item.z)*3)].push(item)
  return {columns,dispose,show,heights}
 }

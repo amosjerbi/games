@@ -187,6 +187,7 @@ export function department({level,L,span,products,paint,board,light,items,add}){
     const y=heights[row]
     const k=toys?(i+row*2+1+s)%6:(i+row+1+s)%4
     const p=stock[k],parts=[]
+    const fixtures=[]
     // Local x runs along the shelf and positive depth faces the aisle.
     function part(mat,x,v,d,w,h,depth,geo){
      const material=geo?shape(geo,mat):mat
@@ -228,7 +229,7 @@ export function department({level,L,span,products,paint,board,light,items,add}){
      part(screens[k],0,.009,.059,1.57,.87,.019)
      part(light,0,-.451,.059,.065,.01,.012)
      part(tags[k],.579,-.361,.08,.34,.084,.016)
-     add(cracked,s*2.26,y,z,1.57,.87,.023,a)
+     fixtures.push(add(cracked,s*2.26,y,z,1.57,.87,.023,a))
     }else if(k===0){
      part(c,0,-.239,0,.8,.052,.47)
      part(black,0,-.207,.03,.68,.011,.21)
@@ -255,7 +256,7 @@ export function department({level,L,span,products,paint,board,light,items,add}){
      }
     }
     if(!tv)add(tags[k],s*1.979,y-(toys?.257:.32),z,toys?.31:.48,toys?.067:.099,.018,a)
-    items.push({x:s*2.25,y,z,p,row,parts})
+    items.push({x:s*2.25,y,z,p,row,parts,fixtures})
    }
   }
  }

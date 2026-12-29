@@ -679,7 +679,7 @@ document.querySelector('#loading').remove()
 if(!practice){
  // The title keeps its cereal boxes, whichever aisle the run opens on.
  shop.dispose()
- shop=shelves(scene,levels.find(l=>l.type==='food'))
+ shop=shelves(scene,levels.find(l=>l.type==='food'),{full:true})
  await titleScreen(renderer,shop,family,reducedMotion)
  shop.dispose()
  shop=shelves(scene,level)
