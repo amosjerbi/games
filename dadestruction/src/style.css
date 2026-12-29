@@ -280,11 +280,9 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 #resultStars .yours small{color:#ffdb27}
 #resultStars path{stroke-linejoin:round;stroke-linecap:round}
 #resultStars .line{fill:none;stroke:#fff;stroke-width:1.6}
-#resultStars .fill{fill:url(#starGold);stroke:url(#starGold);stroke-width:1.6;transform-origin:12px 12px;animation:star-fill .4s cubic-bezier(.3,1.6,.5,1) calc(.6s + var(--i)*.28s) both}
-#resultStars .line.earned{animation:star-out .2s linear calc(.65s + var(--i)*.28s) forwards}
-@keyframes star-out{to{opacity:0}}
+#resultStars .fill{fill:url(#starGold);stroke:url(#starGold);stroke-width:2;transform-origin:12px 12px;animation:star-fill .4s cubic-bezier(.3,1.6,.5,1) calc(1.2s + var(--i)*.28s) both}
 @keyframes star-fill{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){#resultStars path,#resultStars .line.earned{animation:none}#resultStars .line.earned{opacity:0}}
+@media(prefers-reduced-motion:reduce){#resultStars path{animation:none}}
 #saved:not([hidden]){position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#08142bdd;text-align:center}
 #saved article{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center;padding:24px;max-width:94vw;background:#10203b;border-block:5px solid #368cee}
 #saved h1{margin:0;color:#ffdb27;font-size:30px;font-weight:900}

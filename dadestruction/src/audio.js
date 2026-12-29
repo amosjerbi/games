@@ -116,6 +116,14 @@ export function swooshSound(side){
  voice('noise',900,1800,.18,1,side*.3,.02)
  voice('triangle',520,150,.16,.4,side*.35)
 }
+// A bright chime as each star lands, one step higher every time. The fifth adds a sparkle.
+export function starSound(i,delay){
+ const note=[784,988,1175,1319,1568][i]
+ voice('triangle',note,note,.28,.26,0,delay)
+ voice('sine',note*2,note*2,.4,.12,0,delay)
+ voice('noise',7000,5200,.07,.1,0,delay)
+ if(i===4)[2093,2637,3136].forEach((f,k)=>voice('sine',f,f,.3,.09,0,delay+.09+k*.07))
+}
 // Each unlocked bat has its own voice on top of the crash.
 export function batSound(id,side,streak){
  const pan=side*.4

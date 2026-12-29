@@ -1,6 +1,6 @@
 import * as T from 'three'
 import R from '@dimforge/rapier3d-compat'
-import {impact,glassSound,swooshSound,flingSound,batSound,cueSound,pauseAudio} from './audio'
+import {impact,glassSound,swooshSound,flingSound,batSound,starSound,cueSound,pauseAudio} from './audio'
 import {familyPowers} from './family'
 import {finale,recordAisle} from './finale'
 import {character} from './character'
@@ -436,12 +436,14 @@ function complete(){
  cueSound('finish')
  document.querySelector('#resultTitle').textContent='CLEAR!'
  const rating=document.querySelector('#resultStars')
- // All five white outlines are there from the start. The earned ones then pop in yellow, one by one.
+ // All five white outlines are there from the start. The earned ones then pop in yellow on top, one by one.
  // Under each star, the number of demolished products that earns it.
  const ranges=starRanges(level.stars)
  rating.innerHTML=Array.from({length:MAX_STARS},(_,i)=>'<span'+(i===earned-1?' class="yours"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true" style="--i:'+i+'">'+
-  (i?'':GOLD)+(i<earned?'<path class="fill" d="'+STAR+'"/>':'')+
-  '<path class="line'+(i<earned?' earned':'')+'" d="'+STAR+'"/></svg><small>'+ranges[i]+'</small></span>').join('')
+  (i?'':GOLD)+'<path class="line" d="'+STAR+'"/>'+
+  (i<earned?'<path class="fill" d="'+STAR+'"/>':'')+'</svg><small>'+ranges[i]+'</small></span>').join('')
+ // Timed to the fill delays in style.css.
+ for(let i=0;i<earned;i++)starSound(i,1.3+i*.28)
  rating.setAttribute('aria-label',earned+' of '+MAX_STARS+' stars. Items for each star: '+ranges.join(', '))
  advance.textContent=next.name.toUpperCase()+'  ›'
  batPicker(document.querySelector('#bats'),fresh)
