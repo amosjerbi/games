@@ -3,8 +3,8 @@ import R from '@dimforge/rapier3d-compat'
 import {pileSound,dropSound,cueSound} from './audio'
 
 const SIZE={food:.66,bakery:.7,games:.8,toys:.7,tech:.76,tv:1.12,coffee:.74,sugar:.72}
-// Every tier is purple; the aisle with the highest damage is yellow.
-const ROW=['#7136ca','#d9a0ff'],BEST=['#c79300','#ffdf39']
+// Every tier is dark blue; the aisle with the highest damage is yellow.
+const ROW=['#1d3f91','#7fb0ff'],BEST=['#c79300','#ffdf39']
 const DEPTH=2.4,SUMMIT=6
 // The family is drawn larger on the summit so the dancing reads on a phone.
 const STAR=1.6,TOP=3.75
