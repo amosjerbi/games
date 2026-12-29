@@ -415,7 +415,6 @@ function complete(){
   return
  }
  cueSound('finish')
- document.querySelector('#resultName').textContent='AISLE '+(levelIndex+1)+' / '+levels.length+'  •  '+level.name
  document.querySelector('#resultTitle').textContent='CLEAR!'
  const rating=document.querySelector('#resultStars')
  // All the outlines draw in white first, then the earned ones fill one by one and lose their outline.
@@ -425,8 +424,6 @@ function complete(){
   (i?'':GOLD)+(i<earned?'<path class="fill" d="'+STAR+'"/>':'')+
   '<path class="line'+(i<earned?' earned':'')+'" pathLength="1" d="'+STAR+'"/></svg><small>'+ranges[i]+'</small></span>').join('')
  rating.setAttribute('aria-label',earned+' of '+MAX_STARS+' stars. Items for each star: '+ranges.join(', '))
- const more=level.stars[earned-1]-broken
- document.querySelector('#resultStats').textContent=broken+' items smashed  •  '+(earned<MAX_STARS?more+' more for '+(earned+1)+' stars':'top rating!')
  advance.textContent=next.name.toUpperCase()+'  ›'
  batPicker(document.querySelector('#bats'),fresh)
  finish.hidden=false
