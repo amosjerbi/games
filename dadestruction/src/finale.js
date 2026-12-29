@@ -3,7 +3,8 @@ import R from '@dimforge/rapier3d-compat'
 import {pileSound,dropSound,cueSound} from './audio'
 
 const SIZE={food:.66,bakery:.7,games:.8,toys:.7,tech:.76,tv:1.12,coffee:.74,sugar:.72}
-const TONE={food:['#1973c8','#69edff'],bakery:['#b8521f','#ffc56b'],games:['#4527b8','#c6ff5a'],toys:['#c91d68','#ff89cc'],tech:['#008475','#64ffca'],tv:['#7136ca','#d9a0ff'],coffee:['#7a4020','#ffd9a0'],sugar:['#2f6fd6','#ffffff']}
+// Every tier is purple; the aisle with the highest damage is yellow.
+const ROW=['#7136ca','#d9a0ff'],BEST=['#c79300','#ffdf39']
 const DEPTH=2.4,SUMMIT=6
 // The family is drawn larger on the summit so the dancing reads on a phone.
 const STAR=1.6,TOP=3.75
@@ -41,8 +42,8 @@ export function recordAisle(shop,level,broken,damage,collected){
  return {level,broken,damage,...collected,models,order:order.map(p=>kinds.indexOf(p))}
 }
 
-function makeSlab(result,w,h,stats){
- const [tone,rim]=TONE[result.level.type]
+function makeSlab(result,w,h,stats,best){
+ const [tone,rim]=best?BEST:ROW
  const face=document.createElement('canvas')
  face.width=Math.round(w*200);face.height=Math.round(h*200)
  const g=face.getContext('2d'),mid=face.width/2
@@ -104,8 +105,10 @@ export function finale(renderer,results,dad,family,shekels,reduced){
  }
 
  const describe=({broken,damage,girl,cat,giant=0})=>broken+' smashed · '+(girl+cat+giant)+' collected · '+shekels(damage)
+ const top=Math.max(...results.map(r=>r.damage))
  const tiers=results.map((result,i)=>{
-  const slab=makeSlab(result,width(i),H,result.broken+' smashed · '+shekels(result.damage))
+  const best=top>0&&result.damage===top
+  const slab=makeSlab(result,width(i),H,(best?'★ top score · ':result.broken+' smashed · ')+shekels(result.damage),best)
   stage.add(slab)
   // Sample the whole aisle evenly so the heap keeps its real mix.
   const {order}=result,total=Math.min(order.length,RAIN[i])
