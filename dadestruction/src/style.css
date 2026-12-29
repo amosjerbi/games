@@ -288,6 +288,8 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 
 /* Bats to pick between aisles. */
 .bats{display:flex;justify-content:center;gap:6px;margin-top:10px}
+#finish .bats{margin-top:28px}
+@media(pointer:fine) and (min-height:501px){#finish .bats{margin-top:52px}#finish #resultStars{font-size:2.6em}}
 /* On the narrowest phones the four bats shrink to fit the saved-run panel. */
 #saved .bats{max-width:100%}
 #finish .bats button,#saved .bats button{min-width:0;width:68px;padding:5px 2px;display:grid;justify-items:center;gap:2px;border:2px solid #455b7b;border-radius:10px;background:#182a4b;color:#fff;font:900 11px Rubik,Arial,sans-serif;cursor:pointer}
@@ -295,7 +297,7 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 .bats small{font-size:10px;line-height:1.1;min-height:22px}
 #finish .bats button[aria-pressed=true],#saved .bats button[aria-pressed=true]{border-color:#ffdb27;background:#31446b}
 #finish .bats button:disabled,#saved .bats button:disabled{opacity:.45;cursor:default}
-@media(max-height:500px){#finish article{padding:.6em 1.4em}#finish #resultStars{font-size:2.3em}#finish #advance{margin-top:1.4em}.bats{margin-top:4px}.bats b{font-size:18px;line-height:22px}.bats small{min-height:0}}
+@media(max-height:500px){#finish article{padding:.6em 1.4em}#finish #resultStars{font-size:2.3em}#finish #advance{margin-top:1.4em}.bats{margin-top:4px}#finish .bats{margin-top:16px}.bats b{font-size:18px;line-height:22px}.bats small{min-height:0}}
 @media(pointer:coarse){#advance{margin-top:1.6em;font-size:1.75em;width:100%;padding:.7em .5em;box-shadow:0 .18em #dd5920}}
 @media(pointer:coarse) and (max-height:500px){#finish article{padding-top:.6em}#advance{font-size:1.4em;padding:.4em .5em}}
 /* Upright phones: a thumb-sized Play again, the stats on two lines above it,
