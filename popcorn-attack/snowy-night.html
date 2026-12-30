@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snowy Night</title>
+<style>
+body{margin:0;background:#020509;height:100vh;height:100dvh;display:grid;place-items:center}
+canvas{width:min(100vw,238.806vh);width:min(100vw,238.806dvh);image-rendering:pixelated}
+</style>
+<canvas width="480" height="201" aria-label="A sedan in a snowbound quarry at night. Drive with WASD or arrow keys. R resets. Tap or press Space to toggle snowfall."></canvas>
+<script>
+const W=480,H=201, pixels=new Uint32Array(W*H);
+let seed=73;
+const rand=()=> (seed= Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
+const pick=a=>a[Math.floor(rand()*a.length)];
+const rgb=(r,g,b)=>0xff000000|(b<<16)|(g<<8)|r;
+const ink=h=>rgb(h>>16,h>>8&255,h&255);
+
+function box(c,x,y,w,h){
+
+  const col=ink(c),left=Math.max(0,Math.round(x)),right=Math.min(W,Math.round(x+w));
+  if(left>=right)return;
+  for(let j=Math.max(0,Math.round(y));j<Math.min(H,Math.round(y+h));j++) pixels.fill(col,j*W+left,j*W+right);
+}
+function poly(c,...p){
+  let low=H,high=0;
+  for(let i=1;i<p.length;i+=2){low=Math.min(low,p[i]);high=Math.max(high,p[i])}
+  for(let y=Math.max(0,Math.ceil(low));y<Math.min(H,high);y++){
+    const hits=[];
+    for(let i=0,k=p.length-2;i<p.length;k=i,i+=2){
+      const a=p[i+1],b=p[k+1];
+      if((a>y)!=(b>y))hits.push(p[i]+(y-a)*(p[k]-p[i])/(b-a));
+    }
+    hits.sort((a,b)=>a-b);
+    for(let i=0;i<hits.length;i+=2)box(c,hits[i],y,hits[i+1]-hits[i],1);
+  }
+}
+function line(c,x,y,u,v,w=1){
+  let steps=Math.ceil(Math.max(Math.abs(u-x),Math.abs(v-y)))||1;
+  for(let i=0;i<=steps;i++)box(c,x+(u-x)*i/steps,y+(v-y)*i/steps,w,w);
+}
+const black=0x060d13, steel=0x122631, rim=0x30474d, snow=0x2d535c;
+box(0x0a1820,0,0,W,H);
+// Distant spruce line
+for(let i=0;i<360;i++){
+  let x=rand()*W,y=12+Math.sin(x/68)*14+rand()*14;
+  for(let k=0;k<4;k++)poly(0x060f16,x,y-42+k*10,x-6-k*2,y-21+k*10,x+7+k*2,y-21+k*10);
+}
+function bank(x,y,w,h,a,b,c){
+  const m=x+w*(.35+rand()*.3),t=y-h;
+  const l=m-w*.12,r=m+w*.1;
+  poly(b,x,y,x+w*.2,y-h*.48,l,t,r,t+h*.06,x+w*.81,y-h*.44,x+w,y);
+  poly(a,x,y,x+w*.2,y-h*.48,l,t,m-w*.09,y-h*.4,x+w*.29,y-h*.1);
+  poly(c,l,t,r,t+h*.06,x+w*.81,y-h*.44,m+w*.12,t+h*.29,m-w*.02,t+h*.22,x+w*.2,y-h*.48);
+  poly(a,m-w*.09,y-h*.4,m+w*.12,t+h*.29,x+w*.91,y,x+w*.62,y);
+}
+for(let i=0;i<36;i++)bank(rand()*890-130,63+rand()*22,100+rand()*130,18+rand()*45,0x162f38,0x112630,0x1b3540);
+box(0x19353e,0,73,800,260);
+function shed(x,y,w,h,d){
+  box(0x0b1720,x,y,w,h);
+  poly(steel,x+w,y,x+w+d,y-6,x+w+d,y+h-7,x+w,y+h);
+  for(let j=3;j<w;j+=5)box(0x101e27,x+j,y+2,1,h-3);
+  box(black,x+6,y+5,w*.29,h-5);
+  for(let j=5;j<h-4;j+=3)box(steel,x+7,y+j,w*.27,1);
+  for(let j=w*.5;j<w-8;j+=9)box(0x1e363e,x+j,y+5,7,4);
+  poly(0x294952,x-3,y,x+d,y-7,x+w+d+1,y-7,x+w+2,y);
+  box(0x36535a,x-2,y,w+3,1);
+}
+shed(42,46,53,22,14);shed(408,53,65,25,23);shed(317,105,89,28,18);
+for(let i=0;i<13;i++){
+  let x=170+rand()*122,y=22+rand()*36;
+  box(0x09141b,x,y,55,6);box(0x203b44,x,y,55,1);
+  for(let k=0;k<4;k++)box(0x152732,x+k*14,y+1,2,4);
+}
+for(let i=0;i<46;i++)bank(rand()*870-80,90+rand()*65,42+rand()*96,8+rand()*21,0x20414a,0x142e38,0x294852);
+for(let x=220;x<650;x+=26){
+  line(steel,x,84,x,102);line(steel,x,85,x+26,85);line(steel,x,91,x+26,91);
+}
+for(let x of [274,613,677]){
+  box(black,x,44,3,89);box(black,x-6,48,15,2);
+  for(let i=0;i<100;i++)box(black,x+i,48+i*(100-i)*.003,1,1);
+}
+for(let i=0;i<20;i++)bank(rand()*850-100,177+rand()*12,96+rand()*74,18+rand()*32,0x254650,0x183642,0x30525b);
+// Windblown snow and icy ruts
+poly(0x264b54,0,191,182,181,340,192,548,172,800,190,800,335,0,335);
+poly(0x22434d,0,201,236,217,421,267,587,296,800,305,800,335,0,335);
+poly(0x20404a,0,230,220,236,298,276,421,304,614,335,0,335);
+for(let i=0;i<1250;i++){
+  const x=rand()*800,y=178+rand()*157;
+  line(pick([0x244750,0x284c54,0x21424d]),x,y,x+rand()*14,y+rand()*2);
+}
+for(let i=0;i<650;i++){
+  let x=rand()*500+30,y=178+rand()*38+Math.sin(x/70)*5;
+  line(pick([0x142e39,0x193744,0x31545c,0x1f414b]),x,y,x+rand()*51,y+rand()*3-1,1+Math.floor(rand()*2));
+}
+for(let k of [0,20])for(let i=0;i<125;i++){
+  const t=rand()*2.36-1.2;
+  box(pick([0x183944,0x20434c,0x32535b]),494+(71+k)*Math.sin(t),226+(31+k*.45)*Math.cos(t),rand()*7+1,2);
+}
+// Conveyor trusses
+function belt(x,y,u,v,n){
+  const slope=(v-y)/(u-x),at=a=>y+slope*(a-x);
+  for(let i=0;i<n;i++){
+    let a=x+i*(u-x)/n,b=a+(u-x)/n;
+    line(black,a,at(a),b,at(b)+9);line(black,b,at(b),a,at(a)+9);
+    line(steel,a,at(a)-4,a,at(a)+6);
+  }
+  line(black,x,y,u,v,5);line(black,x,y+9,u,v+9,2);
+  line(rim,x,y-1,u,v-1);line(steel,x,y-4,u,v-4);
+}
+for(let x of [477,502]){
+  line(black,x,140,552+x-477,191,2);line(black,x+97,124,x+36,191,2);
+}
+line(black,528,187,578,131,2);line(black,535,134,555,186);
+belt(446,145,683,85,24);
+box(black,451,150,15,25);
+for(let i=0;i<9;i++)bank(557+rand()*218,189+rand()*34,140,40+rand()*42,0x244952,0x1c3d48,0x2e525b);
+bank(589,233,283,81,0x234650,0x1c3d48,0x2b515a);
+// Crusher, hopper, maintenance platforms and ladders
+belt(96,126,249,77,17);
+poly(black,164,122,192,99,251,85,252,143,182,157);
+poly(0x10212a,188,107,240,91,240,127,188,143);
+for(let i=0;i<6;i++)line(black,193+i*8,106-i*2.6,193+i*8,139-i*2.6,2);
+belt(225,143,328,121,10);
+belt(55,103,161,145,13);
+poly(black,52,83,93,83,86,107,67,109);
+poly(0x182630,52,84,79,85,80,103,67,106);
+line(rim,52,82,92,82,2);
+for(let x of [61,88,125,174,185,249,269,289]){
+  box(black,x,123,3,44);line(black,x,132,x+16,163);
+}
+for(let x of [22,114,201,266,302]){
+  box(black,x,144,45,16);box(steel,x,144,45,4);box(rim,x,143,42,1);
+  for(let k=0;k<5;k++)box(black,x+k*11,134,1,10);
+  box(black,x,134,45,1);
+}
+for(let y=114;y<158;y+=4)box(rim,179,y,7,1);
+for(let x of [178,186])box(black,x,111,1,49);
+for(let i=0;i<12;i++)bank(rand()*360-20,170+rand()*20,56+rand()*51,11+rand()*19,0x294b56,0x193541,0x32515c);
+// Dim the distant yard before painting the lit foreground.
+for(let i=0;i<pixels.length;i++){
+  const c=pixels[i];
+  pixels[i]=rgb((c&255)*.44,(c>>8&255)*.48,(c>>16&255)*.5);
+}
+// Extend the yard across the driving lane.
+poly(0x132b34,196,150,262,145,340,150,414,142,480,146,480,201,220,201);
+poly(0x19343e,237,158,318,160,440,152,480,155,480,171,349,181,287,179);
+poly(0x203d47,207,146,287,151,342,172,375,201,214,201);
+for(let i=0;i<150;i++){
+  const x=242+rand()*238,y=151+rand()*50;
+  line(pick([0x142e36,0x1e3b45]),x,y,x+rand()*17,y+1);
+}
+// Snow-covered apron in front of the crusher
+poly(0x294953,57,146,154,136,237,146,313,190,233,201,110,198);
+poly(0x35545b,74,149,137,142,194,146,235,166,150,176);
+for(let i=0;i<155;i++){
+  let x=96+rand()*145,y=148+rand()*39;
+  line(pick([0x284851,0x36545a]),x,y,x+rand()*8,y+1);
+}
+for(let x of [183,210])line(0x1e3943,x,173,x+39,201,2);
+light(146,160,102,34,65,41,12,.12);
+light(138,158,58,18,143,96,39,.12);
+poly(0x695440,138,164,145,160,164,173,156,172);
+belt(58,105,131,132,9);
+box(black,141,33,3,131);box(0x826c50,141,33,1,128);
+box(black,139,155,7,10);box(0x54483b,139,155,2,9);
+box(0x989080,138,164,9,1);
+line(black,142,38,137,29,2);box(black,132,27,10,3);
+line(black,141,57,35,69);line(rim,141,58,46,68);
+bank(-148,262,385,105,0x224550,0x183640,0x2a4b54);
+poly(0x1b3943,0,161,74,158,152,205,245,247,335,335,0,335);
+poly(0x183641,0,178,76,171,145,230,233,268,292,335,0,335);
+// Parked loader
+poly(0x18343d,489,222,555,212,622,226,607,251,558,243);
+poly(black,502,221,511,205,520,206,531,223,511,228);
+line(rim,507,217,513,205,2);line(black,521,218,545,198,7);
+line(0x3c3730,521,214,543,198,2);
+box(black,540,197,54,27);box(0x282a26,548,201,41,9);
+poly(black,550,203,553,184,583,182,586,204);
+poly(0x1c3540,553,198,555,186,562,186,561,198);
+poly(steel,565,198,566,186,580,185,580,197);
+box(black,572,185,2,13);box(rim,552,182,31,2);
+box(black,590,189,3,21);
+poly(black,584,205,601,207,610,214,610,227,584,227);
+line(0x3b3930,585,205,602,208,2);
+for(let x of [537,580,599]){
+  const y=x===537?217:226,r=x===599?10:15;
+  for(let k of [r,r*.61,r*.4]){
+    let pts=[];
+    for(let i=0;i<12;i++)pts.push(x+k*Math.cos(i*Math.PI/6),y+k*Math.sin(i*Math.PI/6));
+    poly(k===r?black:k===r*.61?steel:0x10191b,...pts);
+  }
+}
+// Foreground rubble
+for(let i=0;i<44;i++){
+  let x=485+rand()*320,y=345-rand()*22-(x-485)*.054;
+  bank(x,y,18+rand()*49,6+rand()*17,0x19333c,0x0e222b,0x29444d);
+}
+// Additive light with quantized falloff
+function light(x,y,w,h,r,g,b,slope=0){
+  for(let j=Math.max(0,Math.floor(y-h*2-w*2*Math.abs(slope)));j<Math.min(H,y+h*2+w*2*Math.abs(slope));j++)for(let i=Math.max(0,Math.floor(x-w*2));i<Math.min(W,x+w*2);i++){
+    let d=((i-x)/w)**2+((j-y-(i-x)*slope)/h)**2;
+    if(d>4)continue;
+    let a=Math.floor(24*Math.exp(-d*1.65)+rand()*.75)/24;
+    let k=j*W+i,c=pixels[k];
+    pixels[k]=rgb(Math.min(255,(c&255)+r*a),Math.min(255,(c>>8&255)+g*a),Math.min(255,(c>>16&255)+b*a));
+  }
+}
+
+light(137,34,32,47,39,30,13);
+light(137,30,12,13,105,78,28);
+light(137,30,6,6,211,167,63);
+box(0xfffcd4,135,29,5,3);
+line(0xeab971,139,32,140,43);
+const yard=pixels.slice();
+// Second fixed camera, looking across the flooded paddies.
+function buildValley(){
+  for(let y=0;y<100;y++)box((12+(y>>2))<<16|(28+(y>>1))<<8|46+Math.floor(y*.56),0,y,W,1);
+  for(let i=0;i<116;i++)box(pick([0x628391,0x859eab,0x415a71]),rand()*W,rand()*61,1,1);
+  light(248,29,42,34,34,46,47);
+  for(let y=-6;y<=6;y++){
+    const r=Math.round(Math.sqrt(40-y*y));
+    box(0xc6e1df,248-r,29+y,2*r+1,1);
+  }
+  for(let i=0;i<22;i++)box(pick([0x425c70,0x526b7e]),221+rand()*42,35+rand()*4,5+rand()*17,1);
+  function ridge(path,colors){
+    for(let i=2;i<path.length;i+=2){
+      let a=path[i-2],b=path[i-1],x=path[i],y=path[i+1];
+      poly(colors[0],a,b,x,y,x,96,a,96);
+      poly(colors[1],a,b,x,y,(a+x)/2+9,94);
+      poly(colors[2],a,b,x,y,(a+x)/2,y+12,a,b+7);
+      for(let u=a;u<x;u+=2){
+        let top=b+(y-b)*(u-a)/(x-a);
+        for(let j=0;j<6;j++){
+          const v=top+rand()*(93-top),h=3+rand()*7;
+          poly(pick(colors),u-3,v+h,u,v-2,u+4,v+h);
+        }
+      }
+    }
+  }
+  ridge([0,27,103,19,176,49,200,52,231,43,259,44,284,36,320,34,391,9,480,14],
+    [0x1b3648,0x132c40,0x345267]);
+  ridge([0,39,31,27,69,5,87,1,115,14,147,33,181,49,212,57,243,74,271,61,312,33,345,20,365,24,389,9,421,1,480,0],
+    [0x0b1e2a,0x102936,0x1f3c4b]);
+  for(let i=0;i<470;i++){
+    const x=rand()*W,y=83+rand()*10,h=5+rand()*18;
+    poly(pick([0x06131b,0x091a23,0x102531]),x-4,y,x,y-h,x+4,y);
+  }
+  box(0x345162,0,89,W,19);
+  for(let i=0;i<320;i++)box(pick([0x1d3948,0x436274,0x274452]),rand()*W,88+rand()*11,rand()*23,1);
+  function house(x,y,w,h){
+    const top=y-h;
+    box(pick([0x182835,0x273945,0x263443]),x,top,w,h);
+    box(0x0b1621,x+w-6,top,6,h);
+    box(black,x-3,top-1,w+6,3);
+    poly(0x496373,x-4,top,x+4,top-6,x+w-5,top-6,x+w+4,top);
+    line(0x76909b,x+4,top-6,x+w-5,top-6);
+    poly(0x192c39,x+w-5,top-6,x+w+4,top,x+w-10,top);
+    for(let u=x+2;u<x+w-7;u+=6){
+      const lit=rand()<.42;
+      box(lit?0xfabe76:0x091723,u,y-6,4,4);
+      box(0x1c242a,u+2,y-6,1,4);
+      if(lit)light(u+2,y-4,8,7,55,27,6);
+    }
+    box(black,x+w-5,y-7,4,7);
+  }
+  for(const x of [5,46,95,114,136,245,268,312,335,367,401,441,463])
+    house(x,89+Math.floor(rand()*4),15+Math.floor(rand()*17),6+Math.floor(rand()*7));
+  for(let x of [31,153,213,274,390,435]){
+    const h=x===435?29:18;
+    box(black,x,94-h,1,h);box(steel,x-3,67+29-h,7,1);
+    for(let j=0;j<61;j++)box(steel,x+j,69+29-h+j*(61-j)*.003,1,1);
+  }
+  box(0x13232d,0,99,W,10);
+  box(0x476474,0,98,W,2);
+  box(0x253e4a,0,101,W,5);
+  box(0x547082,0,106,W,1);
+  // Broken reflections under a thin skin of ice.
+  for(let y=109;y<H;y++){
+    const src=Math.floor(94-(y-109)*.91);
+    const wave=Math.round((rand()-.5)*(2+(y-109)*.12));
+    for(let x=0;x<W;x++){
+      const col=pixels[src*W+Math.max(0,Math.min(W-1,x+wave+Math.round(rand()*2)))];
+      const f=.35+rand()*.08;
+      pixels[y*W+x]=rgb(17+(col&255)*f,35+(col>>8&255)*f,47+(col>>16&255)*f);
+    }
+  }
+  for(let i=0;i<430;i++)box(pick([0x294352,0x1a303f,0x314d5b]),rand()*W,110+rand()*91,rand()*14,1);
+  for(const [x,y,u,v] of [[189,108,0,128],[367,108,480,172]]){
+    poly(0x0b1d28,x,y,u,v,u,v+7,x,y+1);
+    line(0x405e6d,x,y,u,v,2);
+  }
+  return pixels.slice();
+}
+const valley=buildValley();
+// The road runs across each shot. Positions along it survive camera cuts.
+const shots=[
+  {name:'Quarry',image:yard,y:171,slope:0,width:13,scale:1,depth:.45,lamp:[137,48]},
+  {name:'Paddies',image:valley,y:102.5,slope:0,width:2.5,scale:.52,depth:.45},
+  {name:'Cedar pass',y:146,slope:-.18,width:16,scale:.84,depth:.85,bend:28},
+  {name:'River bridge',y:124,slope:.045,width:6,scale:.62,depth:.32},
+  {name:'Filling station',y:112,slope:.098,width:14,scale:1.17,depth:.52,lamp:[301,63]},
+  {name:'Headland',y:179,slope:-.082,width:8,scale:.72,depth:.39},
+  {name:'Harbor crossing',y:0,slope:0,width:15,scale:.92,depth:.68,lamp:[264,44],harbor:true}
+];
+const road=(view,x)=>view.y+view.slope*x+(view.bend||0)*Math.sin(x*Math.PI/240);
+const tangent=(view,x)=>(road(view,x+1)-road(view,x-1))/2;
+function sky(){
+  for(let y=0;y<H;y++)box((Math.floor(5+y*.19)<<16)|(Math.floor(13+y*.32)<<8)|Math.floor(22+y*.32),0,y,W,1);
+  for(let i=0;i<144;i++)box(pick([0x70929e,0x385969,0x273f50]),rand()*W,rand()*78,1,1);
+}
+function pine(x,y,h){
+  box(0x08131a,x-1,y-h,2,h);
+  const shade=pick([0x081c25,0x0b222a,0x0c202c]);
+  for(let i=3;i>=0;i--){
+    let t=y-h+i*h*.17,w=h*(.09+i*.05);
+    poly(shade,x-w,t+h*.38,x,t,x+w,t+h*.38);
+    poly(0x193641,x-w,t+h*.38,x,t,x-1,t+h*.32);
+    poly(0x375461,x-w*.72,t+h*.27,x,t,x+w*.64,t+h*.25,x,t+h*.17);
+  }
+}
+function pavement(view,r){
+  for(let x=0;x<W;x++){
+    const y=road(view,x);
+    for(const [half,color] of [[r+6,0x496878],[r+3,0x304b58],[r,0x101f2b],[r-3,0x1c3240]])
+      box(color,x,y-half,1,half*2);
+    for(let k of [-.66,-.33,.33,.66])box(0x172b35,x,y+k*r,1,Math.max(1,r*.08));
+    if(x%58<4)box(0x9ba79b,x,y-r-2,1,2);
+  }
+  for(let i=0;i<470;i++){
+    const x=rand()*W,y=road(view,x)+(rand()-.5)*r*2;
+    line(pick([0x203847,0x172c39]),x,y,x+6,y+6*tangent(view,x));
+  }
+  for(let x=0;x<W;x+=33)line(0x687270,x,road(view,x),x+12,road(view,x+12));
+}
+function water(y){
+  box(0x102737,0,y,W,H-y);
+  for(let i=0;i<740;i++)
+    box(pick([0x1a3847,0x284754,0x091e2f]),rand()*W,y+rand()*(H-y),rand()*23,1);
+}
+function distantHills(base){
+  for(let k=0;k<3;k++){
+    for(let x=0;x<W;x++){
+      let y=base-34+14*k+12*Math.sin(x/72+k*2)+6*Math.sin(x/29)+rand()*3;
+      box([0x243c50,0x172f40,0x0b1d2b][k],x,y,1,H);
+    }
+  }
+}
+// Harbor camera. Both rails converge beyond the far shore.
+function harbor(){
+  water(0);
+  for(let i=0;i<710;i++){
+    const x=rand()*480,y=rand()*201;
+    box(pick([0x132e40,0x1b3545,0x102635]),x,y,rand()*20,1);
+  }
+  // Snow on the breakwater, the wooded point and the village.
+  poly(black,0,0,371,0,344,31,215,81,69,123,49,88,69,58,144,38,53,49,0,24);
+  poly(0x284555,0,0,367,0,341,23,215,75,73,111,52,85,73,58,144,35,53,44,0,21);
+  poly(0x45616c,73,111,52,85,73,58,88,56,71,83,87,106,215,72);
+  poly(black,71,111,89,109,120,196,93,201);
+  poly(0x3e5865,73,110,86,107,114,193,97,197);
+  line(0x0a1823,0,80,62,67,6);line(0x384e5c,0,80,62,67);
+  for(let i=0;i<110;i++){
+    let x=194+rand()*157;
+    pine(x,rand()*(57-(x-194)*.27),15+rand()*26);
+  }
+  for(let x of [92,111,137,149,165])pine(x,73+rand()*18,24+rand()*26);
+  poly(0x0a1a25,393,0,480,0,480,115,415,68,450,57,447,43,403,21);
+  poly(0x354f5e,397,0,480,0,480,105,417,64,456,57,451,40,406,19);
+  for(const [x,y] of [[12,12],[40,17],[71,14],[104,25],[308,17],[412,15],[447,24],[465,39]]){
+    box(0x122430,x,y-8,25,9);
+    poly(0x486473,x-3,y-8,x+3,y-15,x+20,y-15,x+29,y-8);
+    box(0x728995,x+2,y-15,18,1);
+    for(let j=2;j<18;j+=5)box(pick([0xffbc72,0x324353]),x+j,y-5,3,3);
+    light(x+7,y-4,11,7,53,32,11);
+  }
+  // Moored boats and the snow-capped pontoon.
+  line(black,418,65,483,153,6);line(0x57717b,418,64,483,152,3);
+  for(let i=0;i<8;i++){
+    let x=387+i*10,y=68+i*11,w=24+i*2;
+    poly(0x06141e,x-3,y+2,x+w,y+7,x+w,y+13,x+4,y+10);
+    poly(0x354e5e,x-3,y,x+w,y+4,x+w,y+10,x+4,y+7);
+    poly(0x8298a0,x-3,y,x+w-6,y-2,x+w,y+4,x+9,y+5);
+    box(steel,x+8,y-4,11,7);box(i===3?0x33738b:0x678594,x+7,y-5,13,3);
+    line(rim,x+14,y-5,x+14,y-18);
+    if(i%2===0){box(0xffad62,x+14,y-18,1,1);light(x+14,y-18,7,6,84,42,9)}
+  }
+  poly(0x0b1d2c,203,65,274,88,392,201,294,201);
+  for(let [x,y,h] of [[191,39,33],[222,75,45],[292,149,50]]){
+    box(0x0a1b26,x,y,25,h);box(0x283d4b,x,y,18,h-4);
+    box(0x142735,x-4,y,34,6);
+  }
+  const left=y=>145+.88*y,right=y=>177+1.38*y;
+  for(let y=0;y<H;y++){
+    const x=left(y),w=right(y)-x;
+    box(0x0a1723,x-3,y,w+6,1);
+    box(0x425865,x,y,w,1);
+    box(0x192a39,x+w*.08,y,w*.84,1);
+    for(let k of [.11,.89])box(0x61727a,x+w*k,y,1+y/200,1);
+    box(0x937249,x+w*.5,y,1+y/130,1);
+  }
+  for(let side of [left,right]){
+    for(let j of [0,1,2]){
+      line(0x617987,side(0),-j*2,side(225),225-j*7);
+    }
+    for(let y=0;y<224;y+=5+y*.06)
+      line(0x4b6574,side(y),y,side(y),y-4-y*.05,2);
+  }
+  for(let [x,y,h,d] of [[280,75,43,1]]){
+    const t=y-h;
+    box(steel,x-3,y-4,7,5);box(black,x,t+4,3,h-5);box(0x576872,x,t+4,1,h-5);
+    line(0x576872,x,t+4,x+d*4,t);line(0x576872,x+d*4,t,x+d*14,t);
+    box(0xffe4a3,x+d*14-2,t,5,2);light(x+d*14,t,19,17,159,101,37);
+  }
+  light(303,127,57,36,69,44,12,.62);
+  light(224,54,32,20,57,38,15,.6);
+}
+function buildShot(view,id){
+  sky();
+  if(id===2){
+    // High oblique view through a break in the cedars.
+    box(0x284452,0,0,W,H);
+    for(let y=-5;y<252;y+=13)for(let x=-8;x<500;x+=11)
+      pine(x+rand()*10,y+rand()*9,28+rand()*39);
+    pavement(view,37);
+    for(let x=15;x<W;x+=55){
+      let y=road(view,x)-41;
+      box(black,x,y-9,2,10);box(0xf0af65,x,y-9,2,3);
+      light(x,y-8,6,7,69,37,11);
+    }
+    for(let i=0;i<78;i++){
+      const x=rand()*W;
+      pine(x,road(view,x)+105+rand()*38,35+rand()*31);
+    }
+  }
+  if(id===3){
+    // Low view along the trusses, above the river.
+    distantHills(87);water(100);
+    for(let x of [71,150,229,307,383,460]){
+      for(let i=0;i<35;i++)box(pick([0x533336,0x714038,0x273542]),x+rand()*15-9,151+rand()*50,rand()*6,1);
+    }
+    for(let x of [101,118,133]){
+      box(0x0c1922,x,39,8,51);
+      box(0x435862,x,39,8,2);box(0xff7351,x+3,37,2,2);
+      light(x+4,37,12,9,61,15,4);
+    }
+    for(let x=0;x<W;x+=26){
+      const t=82+rand()*11;
+      box(black,x,t,22,99-t);box(rim,x,t,22,2);
+      for(let j=2;j<21;j+=5)if(rand()<.5)box(0xd99a5c,x+j,t+4,2,2);
+    }
+    for(let x=44;x<W;x+=156){
+      const y=road(view,x);
+      box(black,x-11,y,22,57);box(steel,x-11,y,5,57);
+      box(0x304f5c,x-14,y+54,28,3);
+    }
+    for(let x=-34;x<W;x+=78){
+      const y=road(view,x)-14;
+      line(black,x,y,x+39,y-57,5);line(black,x+39,y-57,x+78,y+3,5);
+      line(rim,x,y,x+39,y-57);line(rim,x+39,y-57,x+78,y+3);
+      line(black,x+39,y-57,x+39,y,3);
+      box(0xe57a56,x+40,y-60,2,3);light(x+41,y-58,10,9,97,21,6);
+    }
+    line(black,0,51,W,73,6);line(0x527183,0,51,W,73);
+    pavement(view,16);
+    for(let x=0;x<W;x+=11)box(black,x,road(view,x)+13,2,9);
+    line(black,0,view.y+21,W,road(view,W)+21,6);
+    line(0x486271,0,view.y+20,W,road(view,W)+20);
+  }
+  if(id===4){
+    // Close view of the all-night garage.
+    distantHills(71);
+    for(let x=0;x<W;x+=6)pine(x,94,30+rand()*58);
+    box(0x294859,0,93,W,108);
+    box(0x142630,121,47,137,54);
+    box(0x435a64,117,43,145,5);
+    for(let x of [129,169]){
+      box(black,x,60,35,41);
+      for(let j=0;j<8;j++)box(0x253943,x+2,62+j*5,31,4);
+    }
+    for(let x=211;x<253;x+=8)box(0xe9ad68,x,66,7,19);
+    light(231,77,46,31,96,47,12);
+    for(let x of [277,348]){
+      box(steel,x,60,5,47);box(0x8c4135,x-5,83,15,26);
+      box(0xb9bca9,x-5,83,15,13);box(black,x-3,85,11,6);
+      box(0x7ac2b7,x,87,6,2);
+      line(black,x+11,88,x+14,101,2);line(black,x+14,101,x+7,105,2);
+    }
+    box(0x601f26,247,49,135,12);box(0xc16440,247,51,135,4);
+    box(0x859ba0,245,46,139,4);box(0xffe0a4,254,61,121,2);
+    pavement(view,32);
+    // A small roadside sign and wires frame the garage.
+    for(let x of [38,440]){
+      box(black,x,18,4,road(view,x)-57);box(steel,x-6,23,17,3);
+      for(let i=0;i<2;i++)for(let u=0;u<402;u++)
+        box(black,38+u,23+i*5+u*(402-u)*.00033,1,1);
+    }
+    box(steel,91,42,5,40);
+    box(0x732932,71,35,45,23);box(0x8dabae,70,33,47,3);
+    const letters=['111010101110100','100010101000100','110010101100100','100010101000100','100011101110111'];
+    for(let j=0;j<5;j++)for(let i=0;i<15;i++)
+      if(letters[j][i]==='1')box(0xffc38c,79+i*2,41+j*2,2,2);
+    light(93,46,34,21,85,24,14);
+    for(let x of [266,307,354]){
+      light(x,63,56,32,109,72,27);light(x,111,59,25,79,51,19);
+    }
+    for(let i=0;i<10;i++)bank(rand()*W,211,102,14+rand()*18,0x294a59,0x183241,0x395364);
+    for(let x of [0,21,461,479])pine(x,225,68+rand()*38);
+  }
+  if(id===5){
+    // Wide coastal overlook, lighthouse and illuminated sea mist.
+    distantHills(78);water(85);
+    poly(0x0a1c26,202,96,293,78,337,76,389,97);
+    poly(0x536873,297,83,303,26,315,26,322,83);
+    poly(0x243e4a,311,26,315,26,322,83,313,83);
+    box(0x7b3639,300,47,18,11);
+    box(black,296,25,26,4);box(0xffe5a2,302,16,14,9);
+    poly(black,297,16,309,7,321,16);
+    for(let x=0;x<302;x++){
+      let span=(302-x)*.13+2;
+      for(let y=Math.max(0,Math.floor(21-span*.45));y<21+span;y++){
+        const k=y*W+x,col=pixels[k],a=x/302;
+        pixels[k]=rgb((col&255)+49*a,(col>>8&255)+43*a,(col>>16&255)+28*a);
+      }
+    }
+    light(309,21,37,28,177,124,53);
+    for(let i=0;i<68;i++)box(pick([0x806750,0xaf8054,0x564f42]),300+rand()*18,97+rand()*40,rand()*8,1);
+    poly(0x0a1923,0,149,480,112,480,201,0,201);
+    pavement(view,19);
+    for(let x=0;x<W;x+=18)box(steel,x,road(view,x)-33,3,12);
+    line(rim,0,146,W,road(view,W)-33,2);
+    for(let x=0;x<W;x+=17)pine(x,239,21+rand()*48);
+    for(let x of [385,416,453,478])pine(x,217,74+rand()*44);
+    for(let x of [296,322])box(black,x,20,1,7);
+    box(black,296,20,27,1);
+    box(0xffc879,307,69,3,5);
+    for(let j=0;j<16;j++)box(0x52646b,78+j*4,79+Math.sin(j)*2,2,1);
+  }
+  if(view.harbor)harbor();
+  view.image=pixels.slice();
+}
+for(let i=2;i<shots.length;i++){
+  seed=3709+i;
+  buildShot(shots[i],i);
+}
+// Keep the same cold ambient light and fine snow texture across camera cuts.
+for(const view of shots){
+  for(let i=0;i<view.image.length;i++){
+    const col=view.image[i],r=col&255,g=col>>8&255,b=col>>16&255;
+    const grain=rand()*2.6-1.3;
+    if(b>r) view.image[i]=rgb(Math.max(0,r*.87+grain),g*.96+grain,b*.91+grain);
+  }
+}
+const ctx=document.querySelector('canvas').getContext('2d');
+const frame=ctx.createImageData(W,H);
+const output=new Uint32Array(frame.data.buffer);
+const keys=new Set();
+const start={scene:0,x:187,y:170,angle:-2.08,speed:0};
+const car={...start};
+
+let beamX,beamY;
+function renderCar(){
+  const view=shots[car.scene],{depth}=view;
+  let {scale}=view,px=car.x,py=car.y;
+  if(view.harbor){
+    // Route progress is linear in world space, foreshortened in the distance.
+    const t=car.x/W,along=t/(2.6-1.6*t);
+    const y=-4+225*along;
+    scale=.28+.67*along;
+    px=161+1.13*y-car.y*scale;
+    py=y+car.y*scale*.52;
+  }
+  pixels.set(view.image);
+  const oldSeed=seed;
+  seed=92;
+  const yaw=car.angle+(view.harbor?Math.atan(1/(1.13*depth)):Math.atan(tangent(view,car.x)/depth));
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  // Project longitudinal, lateral and vertical coordinates onto the snow.
+  const point=(u,v,z=0)=>[px+scale*(c*u-s*v),py+scale*(depth*(s*u+c*v)-z)];
+  const face=(color,...corners)=>poly(color,...corners.flatMap(p=>point(...p)));
+  const edge=(color,a,b)=>line(color,...point(...a),...point(...b));
+  [beamX,beamY]=point(51,0);
+  for(let side of [-1,1]){
+    light(...point(49,side*10),24*scale,10*scale,56,39,17);
+    light(...point(36,side*10),12*scale,6*scale,117,78,35);
+  }
+  // Soft headlight spill extends along the road.
+  for(let i=0;i<5;i++){
+    const d=59+i*8;
+    light(...point(d,0),(22+i*3)*scale,(10+i*2)*scale,15-i*2,11-i,5);
+  }
+  face(0x152730,[-35,-17],[35,-17],[35,17],[-35,17]);
+  face(0x0a161c,[-32,-15],[32,-15],[32,15],[-32,15]);
+  const near=c>0?1:-1,end=s>0?1:-1;
+  for(let side of [-14,14])for(let u of [-21,21]){
+    face(0x04090e,[u-5,side],[u+5,side],[u+5,side,8],[u-5,side,8]);
+    if(side*near>0)box(steel,...point(u,side,4),3,3);
+  }
+  const v=15*near,u=32*end;
+  face(0x0d1922,[-32,v,3],[32,v,3],[32,v,12],[-32,v,12]);
+  face(black,[u,-15,3],[u,15,3],[u,15,12],[u,-15,12]);
+  edge(rim,[-32,v,6],[32,v,6]);
+  edge(steel,[u,-15,4],[u,15,4]);
+  face(0x162832,[-32,-15,12],[32,-15,12],[32,15,12],[-32,15,12]);
+  edge(rim,[-32,v,12],[32,v,12]);
+  face(0x0b141d,[-19,v,12],[17,v,12],[10,near*12,21],[-12,near*12,21]);
+  edge(rim,[-3,v,12],[-3,near*12,21]);
+  for(let [base,top] of [[-19,-12],[17,10]]){
+    if(base*end>0)face(0x08131c,[base,-15,12],[base,15,12],[top,12,21],[top,-12,21]);
+    edge(rim,[base,v,12],[top,near*12,21]);
+  }
+  face(0x39555e,[-12,-12,21],[10,-12,21],[10,12,21],[-12,12,21]);
+  edge(0x72868b,[10,-12,21],[10,12,21]);
+  if(car.scene===0)light(165,149,40,18,53,37,17,.1);
+  for(let side of [-1,1]){
+    if(Math.abs(s)<.23){
+      if(side!==near)continue;
+      const [tx,ty]=point(-32,v,9),[hx,hy]=point(32,v,9);
+      box(0xff6052,tx,ty,2,2);
+      light(tx,ty,6,5,90,9,5);
+      box(0xffebbe,hx,hy,2,2);
+      light(hx,hy,8,6,155,100,42);
+    }else if(end<0){
+      for(let k of [9,13]){
+        const [x,y]=point(-32,k*side,9);
+        box(0xff625b,x-1,y,2,2);
+        light(x,y,5,4,car.speed<0?112:74,8,6);
+      }
+      box(0xc7b294,...point(-32,-2,6),4,1);
+    }else{
+      const [x,y]=point(32,side*11,9);
+      box(0xfff1cd,x-2,y,4,2);
+      light(x,y,9,6,193,126,53);
+    }
+  }
+  if(Math.abs(c)>.6){
+    for(const axle of [-21,21]){
+      const [wx,wy]=point(axle,v,4);
+      const r=Math.round(5*scale);
+      box(0x050b10,wx-r,wy-r+1,2*r,2*r-2);
+      box(0x050b10,wx-r+1,wy-r,2*r-2,2*r);
+      box(rim,wx-1,wy-1,2,2);
+    }
+  }
+  if(view.harbor){
+    // Foreground posts occlude the passing car.
+    for(const [x,y,h] of [[200,62,51],[278,151,107]]){
+      const t=y-h;
+      box(steel,x-3,y-4,7,5);box(black,x,t+4,3,h-5);box(0x576872,x,t+4,1,h-5);
+      line(0x576872,x,t+4,x-4,t);line(0x576872,x-4,t,x-14,t);
+      box(0xffe4a3,x-16,t,5,2);light(x-14,t,19,17,159,101,37);
+    }
+  }
+  if(car.scene===1){
+    for(let y=110;y<132;y++){
+      const sy=216-y,shift=Math.round(Math.sin(y*8)*1.5);
+      for(let x=Math.max(2,Math.floor(car.x)-27);x<Math.min(W-2,car.x+27);x++){
+        const k=sy*W+x+shift,src=pixels[k],dst=pixels[y*W+x];
+        if(src===valley[k])continue;
+        const mix=n=>((src>>n)&255)*.39+((dst>>n)&255)*.61;
+        pixels[y*W+x]=rgb(mix(0),mix(8),mix(16));
+      }
+    }
+  }
+  seed=oldSeed;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const k=y*W+x,col=pixels[k],shade=1-.22*((x-240)/253)**2-.19*((y-102)/117)**2;
+    output[k]=rgb((col&255)*shade,(col>>8&255)*shade,(col>>16&255)*shade);
+  }
+}
+renderCar();
+function drive(dt){
+  const held=(a,b)=>Number(keys.has(a)||keys.has(b));
+  const throttle=held('KeyW','ArrowUp')-held('KeyS','ArrowDown');
+  const steer=held('KeyD','ArrowRight')-held('KeyA','ArrowLeft');
+  if(!throttle&&!steer&&!car.speed)return;
+  const target=throttle>0?89:throttle*62;
+  const change=dt*(throttle?110:85);
+  car.speed+=Math.max(-change,Math.min(change,target-car.speed));
+  const angle=car.angle+steer*dt*1.85;
+  const view=shots[car.scene];
+  const travel=car.speed*dt*view.scale;
+  // Steering is relative to the road, independent of the camera angle.
+  let lane=(car.y-road(view,car.x)+Math.sin(angle)*travel*view.depth)/view.width;
+  lane=Math.max(-1,Math.min(1,lane));
+  car.angle=angle;
+  car.x+=Math.cos(angle)*travel;
+  if(car.x<0||car.x>=W){
+    const dir=car.x<0?-1:1;
+    car.scene=(car.scene+dir+shots.length)%shots.length;
+    car.x-=dir*W;
+  }
+  const next=shots[car.scene];
+  if(car.scene===0 && Math.abs(car.x-142)<39){
+    // Pass on the foreground side of the post.
+    lane=Math.max(lane,1-Math.abs(car.x-142)/39);
+  }
+  car.y=road(next,car.x)+lane*next.width;
+  renderCar();
+}
+const flakes=Array.from({length:170},()=>({
+  x:rand()*W,y:rand()*H,z:rand()**2,phase:rand()*6.28
+}));
+// Short local passes fade at the edge of each pool of light.
+for(const [cx,cy,w,h,count] of [[137,48,66,96,42],[beamX,beamY,62,38,19]]){
+  for(let i=0;i<count;i++)flakes.push({
+    x:cx+(rand()-.5)*w,y:cy+(rand()-.5)*h,z:rand()**2,
+    phase:rand()*6.28,cx,cy,w,h,moving:cy===beamY
+  });
+}
+let last,animation,t=0;
+function draw(now){
+  const dt=Math.min(.05,(now-(last??now))/1000);
+  last=now;t+=dt;
+  drive(dt);
+  ctx.putImageData(frame,0,0);
+  if(active)for(const f of flakes){
+    const source=shots[car.scene].lamp;
+    if(f.h&&!f.moving){
+      if(!source)continue;
+      f.x+=source[0]-f.cx; f.y+=source[1]-f.cy;
+      [f.cx,f.cy]=source;
+    }
+    if(f.moving){
+      f.x+=beamX-f.cx; f.y+=beamY-f.cy;
+      f.cx=beamX; f.cy=beamY;
+    }
+    f.y+=dt*(4+11*f.z);
+    f.x+=dt*(1+f.z*1.5+(2+2*f.z)*Math.sin(t*.58+f.phase));
+    if(f.h && f.y>=f.cy+f.h/2){
+      f.y=f.cy-f.h/2;
+      f.x=f.cx+(rand()-.5)*f.w;
+    }
+    if(f.y>=H){f.y=0;f.x=rand()*W}
+    if(!f.h)f.x=(f.x+W)%W;
+    const lamp=source?Math.exp(-(((f.x-source[0])/23)**2+((f.y-source[1])/36)**2)):0;
+    const beam=Math.exp(-(((f.x-beamX)/24)**2+((f.y-beamY)/10)**2));
+    const light=Math.max(lamp,.7*beam);
+    const warmth=Math.min(1,light*2);
+    ctx.fillStyle='rgb('+Math.round(182+73*warmth)+',222,'+Math.round(235-62*warmth)+')';
+    ctx.globalAlpha=.035+.078*f.z+light*(.24+.14*f.z);
+    if(f.h)ctx.globalAlpha*=Math.max(0,1-((f.y-f.cy)*2/f.h)**2);
+    const size=f.z>.91?2:1;
+    ctx.fillRect(Math.floor(f.x),Math.floor(f.y),size,size);
+  }
+  ctx.globalAlpha=1;
+  animation=requestAnimationFrame(draw);
+}
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let active=!motion.matches;
+function update(){
+  cancelAnimationFrame(animation);
+  last=undefined;
+  ctx.putImageData(frame,0,0);
+  if(!document.hidden)animation=requestAnimationFrame(draw);
+}
+function toggle(){active=!active;update()}
+document.addEventListener('click',toggle);
+const controls=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD','KeyR','Space'];
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||!controls.includes(e.code))return;
+  e.preventDefault();
+  if(e.repeat)return;
+  if(e.code==='Space')toggle();
+  else if(e.code==='KeyR'){Object.assign(car,start);keys.clear();renderCar()}
+  else keys.add(e.code);
+});
+document.addEventListener('keyup',e=>keys.delete(e.code));
+function stop(){keys.clear();car.speed=0}
+window.addEventListener('blur',stop);
+document.addEventListener('visibilitychange',()=>{stop();update()});
+motion.addEventListener('change',()=>{active=!motion.matches;update()});
+update();
+</script>
+</html>
