@@ -11,23 +11,13 @@ button{cursor:pointer;pointer-events:auto;color:inherit;font:inherit}
 #tune[aria-pressed=true]{right:2.2em;top:auto;bottom:2.2em;width:auto;height:auto;border-radius:3em;padding:.8em 2em;font-size:1.9em}
 #tune svg{width:100%;height:100%}
 @media(max-aspect-ratio:1/1){.dialkit-panel{--panel-room:54dvh!important}.dialkit-panel .dialkit-panel-inner:not([data-bubble]){max-height:54dvh!important;overflow-y:auto!important}}
-#levels{position:absolute;left:2.2em;top:2.2em;display:flex;gap:.55em;background:#0c081ce6;border:1px solid #ffffff36;padding:.5em;border-radius:4em}
-#levels button{font:bold clamp(11px,1.7em,18px) Arial;padding:.65em 1em;border:0;background:none;border-radius:2em}
-#levels button[aria-pressed=true]{color:#281526;background:#ffda65}
-#levels button:hover{background:#ffffff22}
-#levels button[aria-pressed=true]:hover{background:#ffda65}
 svg{width:100%;height:100%;fill:currentColor}
-button:hover{filter:brightness(1.17);transform:scale(1.05)}
+@media(hover:hover){button:hover{filter:brightness(1.12)}}
+button:active{translate:0 2px}
+button:focus-visible{outline:3px solid #66eaff;outline-offset:3px}
 #menu{position:absolute;top:26.5%;width:100%;transform:translateY(-50%)}
 #menu.below{top:var(--below);transform:none}
-#menu.popup{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transform:none;background:#05020ab3;pointer-events:none}
-#menu.popup #card,#menu.popup #next{width:min(88vw,400px);box-sizing:border-box;padding:22px 18px;background:#1b0f2cf2;border:2px solid #fff4af66;border-radius:24px;box-shadow:0 14px 40px #000c;animation:pop .3s ease-out}
-#menu.popup #play{pointer-events:auto}
-#upnext{font:700 14px system-ui,sans-serif;letter-spacing:.08em}
-#menu.popup #title{font-size:42px!important;margin:0 0 16px}
-#menu.popup #stats{font:700 16px system-ui,sans-serif;white-space:pre-line;line-height:1.8;margin:0}
-#menu.popup #play{font-size:18px}
-@keyframes pop{from{opacity:0;scale:.85}}
+@media(max-aspect-ratio:1/1){#menu.below h1{font-size:16.5em}#menu.below #play{font-size:4.5em}}
 h1{font:1000 10.1em/.9 "Arial Black",Arial,sans-serif;letter-spacing:-.056em;margin:0 0 .27em;transform:skew(-9deg) rotate(-4deg);color:#fff9e6;-webkit-text-stroke:.067em #240e37;paint-order:stroke fill;text-shadow:0 .056em #dd6981,0 .097em #270f39,0 .12em .15em #270d39}
 h1 span{display:block;color:#ffdc43;font-size:.86em;text-shadow:0 .062em #f26929,0 .11em #270f39,0 .13em .16em #270d39}
 h1 i{font-size:.48em;vertical-align:middle;letter-spacing:-.04em}
@@ -39,14 +29,44 @@ small{display:block;color:#ffdc68;letter-spacing:.12em;font-size:.66em;margin-bo
 #aim{position:absolute;width:22px;height:22px;border:2px solid white;border-radius:100%;transform:translate(-50%,-50%);box-shadow:0 0 3px black,inset 0 0 3px black}
 #aim:after{content:'';position:absolute;background:white;border-radius:100%;inset:7px}
 [hidden]{display:none!important}
-@media (pointer:coarse),(max-width:600px){#hud{font-size:24px;gap:1.1em;top:16px;left:14px}#hud small{font-size:.7em}}
+/* Level picker: three reels in a row. */
+#levels{position:absolute;left:2.2em;top:2.2em;display:flex;gap:4px;background:#160a1fe6;border:1px solid #fff4dc2e;padding:4px;border-radius:40px}
+#levels button{display:flex;align-items:center;gap:7px;font:700 14px system-ui,sans-serif;padding:6px 13px 6px 6px;border:0;background:none;border-radius:30px;white-space:nowrap}
+#levels b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff4dc1f}
+#levels button[aria-pressed=true]{color:#35111f;background:#ffd45c}
+#levels button[aria-pressed=true] b{background:#35111f;color:#ffd45c}
+/* Score display */
+#hud{gap:8px;font-variant-numeric:tabular-nums}
+#hud>div{min-width:4.2em;padding:6px 12px 7px;background:#160a1fcc;border:1px solid #fff4dc2e;border-radius:12px;line-height:1.1;text-shadow:none}
+#hud small{color:#d9bfa8;letter-spacing:0;font:700 .55em system-ui,sans-serif;margin:0 0 2px}
+#clock{color:#ffd45c}
+#clock.low{color:#ff6b57}
+/* Pause and end screens: a cinema ticket with a tear-off stub. */
+#menu.popup{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:none;background:#07030cc7;pointer-events:none}
+#menu.popup #card,#menu.popup #next{width:min(86vw,340px);padding:22px 26px;background:#fff1cf;color:#35111f;animation:pop .25s ease-out}
+#menu.popup #card{border-radius:16px 16px 0 0;-webkit-mask:radial-gradient(circle 12px at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 12px at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat}
+#menu.popup #next{position:relative;border-radius:0 0 16px 16px;padding-block:18px 20px;-webkit-mask:radial-gradient(circle 12px at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 0,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 12px at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 0,#0000 98%,#000) right/51% 100% no-repeat}
+#menu.popup #next:before{content:'';position:absolute;left:20px;right:20px;top:0;border-top:2px dashed #35111f59}
+#menu.popup #title{font-size:40px!important;margin:0 0 14px;color:#9a1b37;-webkit-text-stroke:0;text-shadow:none;transform:none;letter-spacing:-.02em}
+#menu.popup #stats{font:600 16px system-ui,sans-serif;margin:0;text-shadow:none;font-variant-numeric:tabular-nums;text-align:left}
+#stats p{display:flex;justify-content:space-between;gap:16px;margin:0;padding:5px 0}
+#stats p+p{border-top:1px solid #35111f1f}
+#stats p.done{color:#35111fa8}
+#menu.popup #play{pointer-events:auto;width:100%;font-size:18px;padding:13px;background:#9a1b37;color:#fff1cf;border:0;box-shadow:0 4px 0 #5a0d20}
+@keyframes pop{from{opacity:0;translate:0 14px}}
+@media(max-height:520px){#menu.popup #card{padding-block:12px}#menu.popup #next{padding-block:10px 12px}#menu.popup #title{font-size:28px!important;margin-bottom:6px}#menu.popup #stats{font-size:13px}#stats p{padding:1px 0}#menu.popup #play{padding:8px;font-size:15px}}
+@media(max-width:600px){#levels button{font-size:13px;gap:5px;padding-right:9px}#hud>div{min-width:3.8em;padding:5px 9px 6px}}
+@media(max-width:380px){#levels{left:8px}#levels b{display:none}#levels button{padding:8px 9px}}
+@media(prefers-reduced-motion:reduce){#menu.popup #card,#menu.popup #next{animation:none}}
+@media (pointer:coarse),(max-width:600px){#hud{font-size:24px;gap:8px;top:14px;left:12px}#hud small{font-size:.7em}#aim{width:46px;height:46px;border-width:4px}#aim:after{inset:14px}#sound,#pause,#tune{width:44px;height:44px;padding:10px;top:14px}#sound{right:12px}#pause{right:66px}#tune{right:120px}}
+@media(max-width:380px){#hud{font-size:22px;gap:6px;left:8px}#sound,#pause,#tune{width:40px;height:40px;padding:9px}#sound{right:8px}#pause{right:53px}#tune{right:98px}}
 .float{position:absolute;font:1000 clamp(17px,3em,42px) Arial;color:#ffea68;text-shadow:0 2px 3px #24091e;animation:up .85s forwards}
 @keyframes up{from{transform:translate(-50%,-80%)}to{transform:translate(-50%,-240%);opacity:0}}
 </style>
 <canvas></canvas><div id=ui>
-<div id=levels role=group aria-label="Choose level"><button id=winter aria-pressed=true>1 · Snowfall</button><button id=rail aria-pressed=false>2 · Rail Yard</button><button id=quarry aria-pressed=false>3 · Quarry</button></div>
+<div id=levels role=group aria-label="Choose level"><button id=winter aria-pressed=true><b>1</b>Snowfall</button><button id=rail aria-pressed=false><b>2</b>Rail Yard</button><button id=quarry aria-pressed=false><b>3</b>Quarry</button></div>
 <div id=menu class=below><div id=card><h1 id=title>POPCORN <span>ATTACK</span></h1><div id=stats hidden></div></div><div id=next><div id=upnext hidden></div><button id=play>▶ &nbsp;Click to Play</button></div></div>
-<div id=hud hidden><div><small>SCORE</small><span id=score>0</span></div><div><small>POPCORN</small><span id=ammo></span></div></div>
+<div id=hud hidden><div><small>Time</small><span id=clock>01:00</span></div><div><small>Score</small><span id=score>0</span></div></div>
 <div id=combo hidden></div><div id=aim hidden></div>
 <button id=pause hidden aria-label=Pause><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zm9 0h5v18h-5z"/></svg></button>
 <button id=tune hidden aria-label="Tune the hand" aria-pressed=false></button>
@@ -4029,12 +4049,6 @@ function haulTruck(g,x,y,angle){
  for(const s of[-1,1]){box2(g,46,s*13-4,6,8,'#fffbd3');box2(g,-52,s*16-4,5,8,'#ff4744');pool(g,-50,s*16,22,'#fb190e99')}
  g.restore()
 }
-function clock(progress,percent,show){
- if(!show)return
- const remaining=Math.ceil(runningTime*(1-progress)-1e-7)
- c.save();c.fillStyle=percent<30?'#ff6641':'#ffcf75';c.font='bold 50px monospace';c.shadowColor='#000';c.shadowBlur=8
- c.fillText(String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0'),40,73);c.restore()
-}
 // All three levels share the Snowfall artwork. Each one has its own road and layout.
 const maps={},pineEdge=(x,y)=>y<95||y>490||x<60||x>1150
 const layouts={
@@ -4174,7 +4188,7 @@ function immersion(){
  const percent=mode==='intro'?100:T.MathUtils.clamp(vibe,0,100)
  return {percent,color:percent<30?'#ff6641':'#27caff'}
 }
-function drive(elapsed,snowTime=elapsed,showClock=true){
+function drive(elapsed,snowTime=elapsed){
  if(!maps[level])prepareNight(level)
  const {route,canvas:backdrop}=maps[level]
  const start=route.findIndex(p=>p.x>=91),finish=route.findIndex(p=>p.x>=1100)
@@ -4240,7 +4254,7 @@ function drive(elapsed,snowTime=elapsed,showClock=true){
  let vignette=c.createRadialGradient(600,280,225,600,280,680)
  vignette.addColorStop(0,'#00000000');vignette.addColorStop(1,'#000b10a8')
  c.fillStyle=vignette;c.fillRect(0,0,1200,580)
- c.restore();clock(progress,percent,showClock);movie.needsUpdate=true
+ c.restore();movie.needsUpdate=true
 }
 const dark=lit(0x21152f),gold=basic(0xffc367),neon=basic(0x50182d),lamp=basic(0xd68a47)
 const screenBack=box(scene,dark,0,4.88,-20.35,18.4,9.3,.44)
@@ -4436,6 +4450,8 @@ function handDefaults(config){
  return Array.isArray(config)?config[0]:Object.fromEntries(Object.entries(config).map(([k,v])=>[k,handDefaults(v)]))
 }
 handPanel((name,config)=>applyHand(handDefaults(config)))
+// Phones show the hand small, so it is drawn larger in portrait.
+const handBoost=()=>camera.aspect<1?1.45:1
 function poseHand(shot,age){
  if(mode==="tune"){shot={cycle:1,delay:releaseAt,x:0,y:0,bonus:false};age=TUNE.preview}
  const scale=bucket.scale.x,aspect=camera.aspect
@@ -4454,7 +4470,7 @@ function poseHand(shot,age){
  const lift=REST.y+(aspect<1?.028:0)
  const across=side+strength*(.033*wind-(.126-.065*x)*reach)-.065*scoop
  const up=lift+strength*(.094*reach+.036*y*reach-.024*wind)-.059*scoop
- wrist.scale.setScalar(scale*TUNE.size)
+ wrist.scale.setScalar(scale*TUNE.size*handBoost())
  wrist.position.set(
   (aspect*.275+aimOffset.x+across*scale+TUNE.across*reach)*depth,
   (-.36+aimOffset.y+up*scale+TUNE.up*reach+.004*Math.sin(2*t))*depth,
@@ -4538,6 +4554,7 @@ function selectLevel(n){
  level=n;frame=-1
  ;['winter','rail','quarry'].forEach((id,i)=>$(id).setAttribute('aria-pressed',String(n===i+1)))
 }
+if(matchMedia('(pointer:coarse)').matches)$('play').textContent='▶  Tap to Play'
 $('winter').onclick=()=>selectLevel(1)
 $('rail').onclick=()=>selectLevel(2)
 $('quarry').onclick=()=>selectLevel(3)
@@ -4546,37 +4563,39 @@ function show(m){
  mode=m;held=false;touchAim=null
  let run=m==='run'
  for(let id of ['hud','pause','aim','combo','tune'])$(id).hidden=!run
+ // The hand tuning tool is for development: it shows only when the address ends in #tune.
+ if(location.hash!=='#tune')$('tune').hidden=true
  $('menu').hidden=run;surface.style.cursor=run?'none':'default'
- $('menu').classList.toggle('popup',m==='won'||m==='over')
+ $('menu').classList.toggle('popup',m==='won'||m==='over'||m==='pause')
  $('menu').classList.remove('below')
  if(!run){
  $('title').textContent=m==='won'?'MOVIE ENDED':m==='over'?'GAME OVER':'PAUSED'
  $('title').style.fontSize='7.7em'
- $('stats').hidden=false;$('stats').textContent=(m==='won'&&level===3?'Total score  ':'Score  ')+score+(m==='pause'?'   ·   ':'\n')+'Best streak  '+best
- $('upnext').hidden=!(m==='won'&&level<3)
- // Between levels the popup leaves by itself; the other screens keep a button.
- $('play').hidden=m==='won'&&level<3
- if(m==='won'&&level<3)autoNext=setTimeout(()=>{start();if(document.hidden)show('pause')},2000)
- $('upnext').textContent=level<3?'UP NEXT · '+['RAIL YARD','QUARRY'][level-1]:''
+ const names=['Snowfall','Rail Yard','Quarry']
+ const row=(label,value,kind='')=>'<p class="'+kind+'"><span>'+label+'</span><span>'+value+'</span></p>'
+ let rows=m==='pause'?row('Level '+level,names[level-1])+row('This level',score-levelScore):''
+ rows+=row(m==='won'&&level===3?'Total score':'Score',score)+row('Best streak',best)
+ done.slice(0,level-1).forEach((points,i)=>rows+=row(names[i],points,'done'))
+ $('stats').hidden=false;$('stats').innerHTML=rows
  $('play').textContent=m==='pause'?'▶  Resume':m==='over'?'▶  Retry Level':'▶  Play Again'
  }
  if(hum)hum.gain.value=run?.045:0
 }
 // Score at the start of the current level, restored by Retry Level.
 let levelScore=0
-let autoNext=0
+// Points earned in each finished level, listed on the pause screen.
+const done=[]
 function start(){
- clearTimeout(autoNext)
  if(mode!=='pause'){
  // Score and best streak run on until the last level is finished.
  const onward=mode==='won'&&level<3
  if(mode==='won')selectLevel(onward?level+1:1)
- if(onward)levelScore=score
- else if(mode!=='over')levelScore=best=0
+ if(onward){done[level-2]=score-levelScore;levelScore=score}
+ else if(mode!=='over'){levelScore=best=0;done.length=0}
  for(let q of [...shots,...bits])scene.remove(q.o)
  shots.length=bits.length=0;gesture=null
   if(ripples.length){ripples.length=1;ripples[0].age=2;ripple(0)}
- score=levelScore;time=streak=rapid=refill=cool=0;next=1.9;vibe=100;ammo=8;lastRefill=-1
+ score=levelScore;time=streak=rapid=refill=cool=0;next=1.2;vibe=100;ammo=8;lastRefill=-1
  for(let p of people){p.active=false;p.duck=p.angry=0;p.body.position.y=0}
  scene.updateMatrixWorld();spawn()
  }
@@ -4718,11 +4737,11 @@ function impact(q){
  }else if(good){
  p.active=false;p.duck=.91;best=Math.max(best,++streak)
  if(streak%5===0)rapid=4
- vibe=Math.min(100,vibe+15)
+ vibe=Math.min(100,vibe+11)
  lastRefill=time
  tone(220,58,.13,.45,'triangle');tone(920,1680,.095,.12,'square')
  }else{
- p.angry=1.4;streak=0;vibe-=6;tone(176,61,.39,.18,'sawtooth')
+ p.angry=1.4;streak=0;vibe-=10;tone(176,61,.39,.18,'sawtooth')
  }
  score+=value
  let a=q.end.clone().project(camera),label=document.createElement('div')
@@ -4737,7 +4756,7 @@ function impact(q){
 // Advance the simulation in seconds.
 function play(dt){
  time=Math.min(runningTime,time+dt);next-=dt;cool-=dt;refill+=dt;rapid=Math.max(0,rapid-dt)
- if(next<=0){spawn();if(time>18&&rand()<.3)spawn();next=Math.max(.47,2-time*.029)*(.84+rand()*.32)}
+ if(next<=0){spawn();if(time>10&&rand()<.22)spawn();next=Math.max(.75,1.55-time*.015)*(1-.1*(level-1))*(.84+rand()*.32)}
  if(ammo<8&&refill>.85){ammo++;refill=0}
  if(gesture&&gesture.t>=gesture.cycle)gesture=null
  if(rapid&&held)fire()
@@ -4748,7 +4767,7 @@ function play(dt){
  if(!q.origin){
   poseHand(q,q.delay)
   q.origin=pos(grip)
-  q.startSize=.024*bucket.scale.x*TUNE.size
+  q.startSize=.024*bucket.scale.x*TUNE.size*handBoost()
   grip.getWorldQuaternion(q.o.quaternion)
   q.releaseRotation=q.o.rotation.clone()
   q.o.visible=true
@@ -4771,15 +4790,22 @@ function play(dt){
  if(p.active&&!visible(p)){p.active=false;next=Math.min(.25,next)}
  p.duck=Math.max(0,p.duck-dt);p.angry=Math.max(0,p.angry-dt)
  }
- if(people.some(p=>p.active))vibe-=3.9*dt
- $('score').textContent=score;$('ammo').textContent=rapid?'∞':ammo+' / 8'
+ // Every lit phone adds to the damage, so letting them pile up ends the movie.
+ const phones=people.filter(p=>p.active).length
+ if(phones)vibe-=(2+1.5*phones)*dt
+ $('score').textContent=score
+ const left=Math.ceil(runningTime-time-1e-7)
+ $('clock').classList.toggle('low',left<=10)
+ $('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')
  $('combo').textContent=rapid?'★ RAPID FIRE  '+Math.ceil(rapid)+'s':streak>1?streak+'× STREAK':''
  if(vibe<=0){show('over');tone(270,42,.8,.27,'triangle')}
  else if(time>=runningTime){
   // Kernels already thrown still count.
   for(const q of shots.splice(0)){if(q.origin)impact(q);scene.remove(q.o)}
   $('score').textContent=score
-  show('won');tone(420,1250,.46,.19)
+  if(level<3){mode='won';start()}
+  else show('won')
+  tone(420,1250,.46,.19)
  }
 }
 const aimOffset={x:-.12*camera.aspect,y:0}
