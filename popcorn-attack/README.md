@@ -17,6 +17,8 @@ Choose **Snowfall** or **Sunflower Valley** in the upper left, then select **Cli
 | Esc or the pause button | Pause or resume |
 | Speaker button | Toggle sound |
 
+The game pauses when the browser window loses focus. The bucket holds eight kernels and recovers one every 0.85 seconds between throws. Clicking with an empty bucket reloads it.
+
 ### Touch controls
 
 Swipe to aim and lift your finger to throw. During rapid fire, hold to keep throwing. Tap with an empty bucket to reload.
@@ -25,8 +27,6 @@ Swipe to aim and lift your finger to throw. During rapid fire, hold to keep thro
 
 - In portrait, the movie screen shrinks so both side edges stay visible, and all 19 viewers sit in four rows that fit the screen. Wider views keep the original theater layout.
 - The score and popcorn counters are larger on touch devices and narrow windows.
-
-The game pauses when the browser window loses focus. The bucket holds eight kernels and recovers one every 0.85 seconds between throws. Clicking with an empty bucket reloads it.
 
 ## Read the movie screen
 
