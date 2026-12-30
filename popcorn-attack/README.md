@@ -4,7 +4,7 @@ A first-person arcade game set in a dark, low-poly cinema. From a back-center se
 
 ## Play
 
-Open [index.html](./index.html) in a desktop browser with WebGL 2 enabled. The game runs offline from this single file. No installation, build step, or web server is required.
+Open [index.html](./index.html) in a desktop or mobile browser with WebGL 2 enabled. The game runs offline from this single file. No installation, build step, or web server is required.
 
 Choose **Snowfall** or **Sunflower Valley** in the upper left, then select **Click to Play**. Each level lasts 60 seconds.
 
@@ -16,6 +16,15 @@ Choose **Snowfall** or **Sunflower Valley** in the upper left, then select **Cli
 | Right-click or R | Refill the bucket |
 | Esc or the pause button | Pause or resume |
 | Speaker button | Toggle sound |
+
+### Touch controls
+
+Swipe to aim and lift your finger to throw. During rapid fire, hold to keep throwing. Tap with an empty bucket to reload.
+
+### Mobile layout
+
+- In portrait, the movie screen shrinks so both side edges stay visible, and all 19 viewers sit in four rows that fit the screen. Wider views keep the original theater layout.
+- The score and popcorn counters are larger on touch devices and narrow windows.
 
 The game pauses when the browser window loses focus. The bucket holds eight kernels and recovers one every 0.85 seconds between throws. Clicking with an empty bucket reloads it.
 
@@ -36,7 +45,8 @@ Aim at a glowing phone, its floating exclamation mark, or the distracted viewer�
 | Hit a distracted viewer | +100 | Restore 15 points of immersion and extend the streak |
 | Hit a distracted viewer during rapid fire | +200 | Restore 15 points of immersion and extend the streak |
 | Hit an undistracted viewer | −50 | Lose 6 points of immersion and reset the streak |
-| Miss | 0 | Reset the streak, except during rapid fire |
+| Hit the movie screen | −50 | Ripple the screen like a hanging sheet and reset the streak |
+| Miss everything | 0 | Reset the streak, except during rapid fire |
 
 Every fifth consecutive hit grants **four seconds of rapid fire** with golden kernels and unlimited ammo. Phones appear more frequently as the round progresses and can light up in pairs after 18 seconds.
 
