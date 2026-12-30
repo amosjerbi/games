@@ -58,7 +58,14 @@ All three levels are overhead night drives with the same snowy artwork. Each has
 2. **Rail Yard** takes the car from upper left to lower right, past parked ore wagons on sidings.
 3. **Quarry** follows a haul truck on a road with one deep dip, past frozen ponds.
 
-All levels are available from the title screen. Clearing Snowfall or Rail Yard offers **Next Level**. Clearing Quarry shows **Movie Saved** and offers **Play Again**. A loss offers **Retry Level**. Each round starts with fresh ammo, immersion, score, and streak counters. The results screen shows the round’s score and best streak.
+All levels are available from the title screen.
+
+### Between levels
+
+- Finishing Snowfall or Rail Yard shows a **Movie Ended** popup with the name of the next level. It closes after two seconds and the next level starts on its own.
+- Score and best streak carry from level to level. Ammo, immersion and the current streak start fresh. Kernels still in the air when the car finishes are counted.
+- Finishing Quarry keeps the popup open with the total score until you select **Play Again**, which starts over at Snowfall.
+- A loss shows **Game Over** and waits for **Retry Level**, which restores the score you had when that level started.
 
 ## Development summary
 

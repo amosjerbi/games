@@ -15,6 +15,14 @@ button{cursor:pointer;pointer-events:auto;color:inherit;font:inherit}
 svg{width:100%;height:100%;fill:currentColor}
 button:hover{filter:brightness(1.17);transform:scale(1.05)}
 #menu{position:absolute;top:26.5%;width:100%;transform:translateY(-50%)}
+#menu.popup{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transform:none;background:#05020ab3;pointer-events:none}
+#menu.popup #card,#menu.popup #next{width:min(88vw,400px);box-sizing:border-box;padding:22px 18px;background:#1b0f2cf2;border:2px solid #fff4af66;border-radius:24px;box-shadow:0 14px 40px #000c;animation:pop .3s ease-out}
+#menu.popup #play{pointer-events:auto}
+#upnext{font:700 14px system-ui,sans-serif;letter-spacing:.08em}
+#menu.popup #title{font-size:42px!important;margin:0 0 16px}
+#menu.popup #stats{font:700 16px system-ui,sans-serif;white-space:pre-line;line-height:1.8;margin:0}
+#menu.popup #play{font-size:18px}
+@keyframes pop{from{opacity:0;scale:.85}}
 h1{font:1000 10.1em/.9 "Arial Black",Arial,sans-serif;letter-spacing:-.056em;margin:0 0 .27em;transform:skew(-9deg) rotate(-4deg);color:#fff9e6;-webkit-text-stroke:.067em #240e37;paint-order:stroke fill;text-shadow:0 .056em #dd6981,0 .097em #270f39,0 .12em .15em #270d39}
 h1 span{display:block;color:#ffdc43;font-size:.86em;text-shadow:0 .062em #f26929,0 .11em #270f39,0 .13em .16em #270d39}
 h1 i{font-size:.48em;vertical-align:middle;letter-spacing:-.04em}
@@ -32,7 +40,7 @@ small{display:block;color:#ffdc68;letter-spacing:.12em;font-size:.66em;margin-bo
 </style>
 <canvas></canvas><div id=ui>
 <div id=levels role=group aria-label="Choose level"><button id=winter aria-pressed=true>1 · Snowfall</button><button id=rail aria-pressed=false>2 · Rail Yard</button><button id=quarry aria-pressed=false>3 · Quarry</button></div>
-<div id=menu><h1 id=title>POPCORN <span>ATTACK</span></h1><div id=stats hidden></div><button id=play>▶ &nbsp;Click to Play</button></div>
+<div id=menu><div id=card><h1 id=title>POPCORN <span>ATTACK</span></h1><div id=stats hidden></div></div><div id=next><div id=upnext hidden></div><button id=play>▶ &nbsp;Click to Play</button></div></div>
 <div id=hud hidden><div><small>SCORE</small><span id=score>0</span></div><div><small>POPCORN</small><span id=ammo></span></div></div>
 <div id=combo hidden></div><div id=aim hidden></div>
 <button id=pause hidden aria-label=Pause><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zm9 0h5v18h-5z"/></svg></button>
@@ -4477,21 +4485,35 @@ function show(m){
  let run=m==='run'
  for(let id of ['hud','pause','aim','combo'])$(id).hidden=!run
  $('menu').hidden=run;surface.style.cursor=run?'none':'default'
+ $('menu').classList.toggle('popup',m==='won'||m==='over')
  if(!run){
- $('title').textContent=m==='won'?(level<3?'LEVEL CLEAR':'MOVIE SAVED'):m==='over'?'GAME OVER':'PAUSED'
+ $('title').textContent=m==='won'?'MOVIE ENDED':m==='over'?'GAME OVER':'PAUSED'
  $('title').style.fontSize='7.7em'
- $('stats').hidden=false;$('stats').textContent='Score  '+score+'   ·   Best streak  '+best
- $('play').textContent=m==='pause'?'▶  Resume':m==='won'&&level<3?'▶  Next Level':m==='over'?'▶  Retry Level':'▶  Play Again'
+ $('stats').hidden=false;$('stats').textContent=(m==='won'&&level===3?'Total score  ':'Score  ')+score+(m==='pause'?'   ·   ':'\n')+'Best streak  '+best
+ $('upnext').hidden=!(m==='won'&&level<3)
+ // Between levels the popup leaves by itself; the other screens keep a button.
+ $('play').hidden=m==='won'&&level<3
+ if(m==='won'&&level<3)autoNext=setTimeout(()=>{start();if(document.hidden)show('pause')},2000)
+ $('upnext').textContent=level<3?'UP NEXT · '+['RAIL YARD','QUARRY'][level-1]:''
+ $('play').textContent=m==='pause'?'▶  Resume':m==='over'?'▶  Retry Level':'▶  Play Again'
  }
  if(hum)hum.gain.value=run?.045:0
 }
+// Score at the start of the current level, restored by Retry Level.
+let levelScore=0
+let autoNext=0
 function start(){
+ clearTimeout(autoNext)
  if(mode!=='pause'){
- if(mode==='won')selectLevel(level%3+1)
+ // Score and best streak run on until the last level is finished.
+ const onward=mode==='won'&&level<3
+ if(mode==='won')selectLevel(onward?level+1:1)
+ if(onward)levelScore=score
+ else if(mode!=='over')levelScore=best=0
  for(let q of [...shots,...bits])scene.remove(q.o)
  shots.length=bits.length=0;gesture=null
   if(ripples.length){ripples.length=1;ripples[0].age=2;ripple(0)}
- time=score=best=streak=rapid=refill=cool=0;next=1.9;vibe=100;ammo=8;lastRefill=-1
+ score=levelScore;time=streak=rapid=refill=cool=0;next=1.9;vibe=100;ammo=8;lastRefill=-1
  for(let p of people){p.active=false;p.duck=p.angry=0;p.body.position.y=0}
  scene.updateMatrixWorld();spawn()
  }
@@ -4642,7 +4664,12 @@ function play(dt){
  $('score').textContent=score;$('ammo').textContent=rapid?'∞':ammo+' / 8'
  $('combo').textContent=rapid?'★ RAPID FIRE  '+Math.ceil(rapid)+'s':streak>1?streak+'× STREAK':''
  if(vibe<=0){show('over');tone(270,42,.8,.27,'triangle')}
- else if(time>=runningTime){show('won');tone(420,1250,.46,.19)}
+ else if(time>=runningTime){
+  // Kernels already thrown still count.
+  for(const q of shots.splice(0)){if(q.origin)impact(q);scene.remove(q.o)}
+  $('score').textContent=score
+  show('won');tone(420,1250,.46,.19)
+ }
 }
 const aimOffset={x:0,y:0}
 let last=performance.now(),t=0,frame=-1
