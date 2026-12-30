@@ -148,6 +148,8 @@ function setLens(fov){
  camera.fov=fov
  camera.updateProjectionMatrix()
 }
+// The aisle as it was played, frame by frame, for watching again.
+let tape=[],broke=[]
 const bits=[],geo=new T.BoxGeometry(),materials=new Map()
 function removeBit(){
  const bit=bits.shift()
@@ -155,14 +157,23 @@ function removeBit(){
 }
 function breakBox(item,quiet=false,counts=true){
  shop.show(item,false)
+ broke.push({item,quiet,chain})
  if(level.type==='sugar'&&counts)sugared=Math.min(1,sugared+1/50)
  pricePopup(item,quiet,counts)
  if(quiet){
   if(item.p.kind==='gold'&&!boosting)boost=Math.min(100,boost+cfg.goldBoost)
   return
  }
- impact(level.type,Math.sign(item.x),item.row,chain)
- batSound(weapon,Math.sign(item.x),chain)
+ crash(item,chain)
+ if(item.p.kind==='gold'){
+  cueSound('gold')
+  if(!boosting)boost=Math.min(100,boost+cfg.goldBoost)
+ }
+}
+// What a hit looks and sounds like, in the run and again in its replay.
+function crash(item,streakLength){
+ impact(level.type,Math.sign(item.x),item.row,streakLength)
+ batSound(weapon,Math.sign(item.x),streakLength)
  fragments(item,item.p.kind==='gold'?16:{food:2,bakery:3,toys:4,games:6,tech:6,tv:10,coffee:5,sugar:5}[level.type])
  if(item.glass){
   glassSound(Math.sign(item.x))
@@ -173,10 +184,6 @@ function breakBox(item,quiet=false,counts=true){
  if(level.type==='sugar'){
   powder.burst(item)
   for(let i=0;i<2;i++)powder.trail(Math.sign(item.x)*.86,pos.z,level.speed)
- }
- if(item.p.kind==='gold'){
-  cueSound('gold')
-  if(!boosting)boost=Math.min(100,boost+cfg.goldBoost)
  }
 }
 function fragments(item,count){
@@ -373,6 +380,7 @@ function reply(show){
 function startAisle(){
  wifey.hidden=true
  reply(false)
+ tape=[];broke=[]
  // Only the first aisle gets the full wind-up.
  introSeconds=levelIndex?cfg.chargeSeconds:cfg.messageSeconds+cfg.introSeconds
  levelName.textContent=(levelIndex+1)+' / '+levels.length+'  '+level.name
@@ -628,10 +636,104 @@ function animate(now){
   if(!remaining){chain=0;streak.classList.remove('active')}
  }
  updateBoost()
+ film(dt,boosting,sweep,stride)
  draw(scene,foreground,camera,cfg.speedBlur*(1+(boosting?.55:0)+.38*remaining/cfg.streakSeconds),rush,rushClock)
  if(covered>=level.length){complete();return}
  frameId=requestAnimationFrame(animate)
 }
+function film(dt,boosting,sweep,stride){
+ const {girl,cat}=family
+ tape.push({dt,boosting,sweep,stride,side,aim:shop.heights[row],phase:runPhase,
+  x:pos.x,z:pos.z,lean:player.rotation.z,scale:player.scale.x,frost:frost.value,broke,
+  girl:girl.group.visible&&girl.group.position.clone(),
+  cat:cat.group.visible&&[cat.group.position.clone(),cat.group.rotation.clone()]})
+ broke=[]
+}
+// Watch the aisle again from in front of Dad. Nothing is scored: the shelves are
+// filled back up, and the same products break at the same moments.
+const card=document.querySelector('#finish'),skip=document.querySelector('#skip')
+let rerun=null
+function watch(){
+ if(!finished||celebration||rerun||!tape.length)return
+ const {girl,cat}=family
+ const actors=[player,girl.group,cat.group].map(g=>({g,position:g.position.clone(),rotation:g.rotation.clone(),scale:g.scale.clone(),visible:g.visible}))
+ for(const frame of tape)for(const {item} of frame.broke)shop.show(item,true)
+ function clear(){
+  while(bits.length)removeBit()
+  flour.clear();powder.clear();dust.clear()
+  document.querySelectorAll('.price').forEach(tag=>tag.remove())
+ }
+ clear()
+ card.hidden=true
+ skip.hidden=false
+ skip.focus({preventScroll:true})
+ let index=0,clock=0,due=0,hold=.9,then=performance.now(),id
+ function step(frame){
+  pos.x=frame.x;pos.z=frame.z
+  player.rotation.z=frame.lean
+  player.scale.setScalar(frame.scale)
+  dad.update(frame.stride,frame.side,frame.aim,frame.boosting,frame.phase,frame.sweep)
+  girl.group.visible=!!frame.girl
+  if(frame.girl){
+   girl.group.position.copy(frame.girl)
+   girl.update(frame.stride,-frame.side,frame.aim,frame.boosting,frame.phase,frame.sweep)
+  }
+  cat.group.visible=!!frame.cat
+  if(frame.cat){
+   cat.group.position.copy(frame.cat[0])
+   cat.group.rotation.copy(frame.cat[1])
+   cat.update(frame.dt,clock,false,false)
+  }
+  frost.value=frame.frost
+  for(const {item,quiet,chain} of frame.broke){
+   shop.show(item,false)
+   if(!quiet)crash(item,chain)
+  }
+  if(frame.boosting){
+   dust.kick(dad.foot(heel),1)
+  }
+ }
+ // The camera runs backwards ahead of him, down the aisle.
+ function shoot(){
+  const k=1+.35*tallness()
+  setLens(runLens())
+  camera.position.set(pos.x*.3,1.04+.95*k,pos.z-3.9*k)
+  camera.lookAt(pos.x*.5,1.04,pos.z+.4)
+ }
+ function frame(now){
+  const dt=clamp((now-then)*.001,0,.05)
+  then=now
+  clock+=dt
+  while(index<tape.length&&due<=clock){step(tape[index]);due+=tape[index].dt;index++}
+  shoot()
+  updateBits(dt);flour.update(dt);powder.update(dt);dust.update(dt)
+  draw(scene,foreground,camera,0)
+  // A beat on the last shot, so the final hits can land.
+  if(index>=tape.length&&(hold-=dt)<=0)return rerun()
+  id=requestAnimationFrame(frame)
+ }
+ rerun=()=>{
+  cancelAnimationFrame(id)
+  rerun=null
+  // Skipping still leaves the shelves as the run left them.
+  for(const frame of tape)for(const {item} of frame.broke)shop.show(item,false)
+  clear()
+  frost.value=0
+  for(const {g,position,rotation,scale,visible} of actors){
+   g.position.copy(position);g.rotation.copy(rotation);g.scale.copy(scale);g.visible=visible
+  }
+  skip.hidden=true
+  card.hidden=false
+  setLens(runLens())
+  chase(pos.x*.46,2.44,pos.z+3.8,pos.x*.62,pos.z-1.05)
+  draw(scene,foreground,camera,0)
+  document.querySelector('#watch').focus({preventScroll:true})
+ }
+ id=requestAnimationFrame(frame)
+}
+document.querySelector('#watch').onclick=watch
+skip.onclick=()=>rerun?.()
+addEventListener('keydown',e=>{if(e.key==='Escape'&&rerun){e.preventDefault();rerun()}})
 function effects(dt,duo){
  rush=T.MathUtils.damp(rush,boosting?1:0,boosting?12:6,dt)
  rushClock+=dt

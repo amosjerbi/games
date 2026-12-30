@@ -44,6 +44,7 @@ window.__screen=()=>{
  if(!q('#pause').hidden)return 'paused'
  if(b.classList.contains('victory'))return q('#finale').classList.contains('party')?'party':'finale'
  if(!q('#finish').hidden)return 'results'
+ if(!q('#skip').hidden)return 'replay'
  if(b.classList.contains('intro'))return 'intro'
  return 'play'
 }
@@ -133,7 +134,7 @@ window.__layout=()=>{
   found('page wider than screen','innerWidth '+innerWidth+', screen '+Math.round(visualViewport.width)+' on '+screen)
  for(const b of all){
   // A modal screen covers the buttons under it on purpose.
-  const modal={paused:['resume','sound'],saved:['continue','restart','sound','bat '],results:['advance','sound','bat ']}[screen]
+  const modal={paused:['resume','sound'],saved:['continue','restart','sound','bat '],results:['advance','retry','watch','sound','bat '],replay:['skip','sound']}[screen]
   if(modal&&!modal.some(n=>b.name.startsWith(n)))continue
   if(b.l<-1||b.t<-1||b.r>innerWidth+1||b.b>innerHeight+1)found('button off screen',b.name+' on '+screen+' at '+size)
   else if(!b.hit)found('button covered',b.name+' on '+screen+' at '+size+(b.topButton?' by '+b.topButton:''))
@@ -143,7 +144,7 @@ window.__layout=()=>{
   const a=live[i],b=live[j],w=Math.min(a.r,b.r)-Math.max(a.l,b.l),h=Math.min(a.b,b.b)-Math.max(a.t,b.t)
   if(w>2&&h>2)found('buttons overlap',a.name+' + '+b.name+' on '+screen+' at '+size)
  }
- const need={paused:'resume',results:'advance',party:'replay'}[screen]
+ const need={paused:'resume',results:'advance',replay:'skip',party:'replay'}[screen]
  if(need&&!all.some(b=>b.name===need))found('soft lock','no '+need+' button on '+screen)
 }
 })()
@@ -393,7 +394,7 @@ class Masher:
                 return
             if screen == 'saved':
                 self.page.wait_for_timeout(450)
-            want = dict(paused='resume', results='advance', party='replay', saved='continue').get(screen)
+            want = dict(paused='resume', results='advance', replay='skip', party='replay', saved='continue').get(screen)
             if want:
                 b = next((b for b in self.page.evaluate('__buttons()') if b['name'] == want and b['hit']), None)
                 if b:

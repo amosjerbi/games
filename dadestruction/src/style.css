@@ -92,9 +92,11 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
 #finish article{background:#10203bf5;border-block:5px solid #368cee;text-align:center;padding:1.6em 2em;font-size:clamp(14px,1.55vw,27px);max-width:94vw;box-shadow:0 10px 0 #0a132a;transform:skew(-4deg)}
 #finish h1{margin:.1em 0 .15em;color:#ffdb27;font-size:min(7vw,12vh);font-weight:900;letter-spacing:-.04em;text-shadow:0 .055em #cb3c20}
 #finish article{position:relative;padding-top:3.4em}
-#retry{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:9px;border:2px solid #455b7b;border-radius:50%;background:#182a4b;cursor:pointer;transform:skew(4deg)}
-#retry svg{display:block;width:100%;height:100%;fill:none;stroke:#ffdb27;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-#retry:is(:hover,:focus-visible){outline:3px solid white;outline-offset:3px}
+#retry,#watch{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:9px;border:2px solid #455b7b;border-radius:50%;background:#182a4b;cursor:pointer;transform:skew(4deg)}
+#retry svg,#watch svg{display:block;width:100%;height:100%;fill:none;stroke:#ffdb27;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+#watch{right:60px}
+#retry:is(:hover,:focus-visible),#watch:is(:hover,:focus-visible){outline:3px solid white;outline-offset:3px}
+#skip{position:fixed;z-index:3;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));transform:skew(-7deg);padding:.6em 1.3em;border:none;background:#ffda2c;color:#111e36;font:900 18px Rubik,Arial,sans-serif;box-shadow:0 4px #dd5920;cursor:pointer}
 #advance{margin-top:2.4em;cursor:pointer;background:#ffda2c;color:#111e36;padding:.5em 1.25em;border:none;font:inherit;font-weight:900;box-shadow:0 .15em #dd5920}
 #advance:is(:hover,:focus-visible){outline:3px solid white;outline-offset:4px}
 #sound{position:absolute;z-index:11;left:2.2%;top:3%;width:clamp(36px,3.4vw,56px);aspect-ratio:1;padding:.4em;font-size:clamp(14px,1.3vw,22px);background:#101d37e8;border:2px solid #8db5de;border-radius:.4em;color:white;cursor:pointer}
