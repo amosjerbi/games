@@ -26,6 +26,7 @@ small{display:block;color:#ffdc68;letter-spacing:.12em;font-size:.66em;margin-bo
 #aim{position:absolute;width:22px;height:22px;border:2px solid white;border-radius:100%;transform:translate(-50%,-50%);box-shadow:0 0 3px black,inset 0 0 3px black}
 #aim:after{content:'';position:absolute;background:white;border-radius:100%;inset:7px}
 [hidden]{display:none!important}
+@media (pointer:coarse),(max-width:600px){#hud{font-size:24px;gap:1.1em;top:16px;left:14px}#hud small{font-size:.7em}}
 .float{position:absolute;font:1000 clamp(17px,3em,42px) Arial;color:#ffea68;text-shadow:0 2px 3px #24091e;animation:up .85s forwards}
 @keyframes up{from{transform:translate(-50%,-80%)}to{transform:translate(-50%,-240%);opacity:0}}
 </style>
@@ -4245,9 +4246,31 @@ function drive(elapsed,snowTime=elapsed,showClock=true){
  c.restore();movie.needsUpdate=true
 }
 const dark=lit(0x21152f),gold=basic(0xffc367),neon=basic(0x50182d),lamp=basic(0xd68a47)
-box(scene,dark,0,4.88,-20.35,18.4,9.3,.44)
-const projection=mesh(scene,new T.PlaneGeometry(17.8,8.6),new T.MeshBasicMaterial({map:movie,color:0xe2dcf4}),0,4.88,-20)
+const screenBack=box(scene,dark,0,4.88,-20.35,18.4,9.3,.44)
+const projection=mesh(scene,new T.PlaneGeometry(17.8,8.6,72,36),new T.MeshBasicMaterial({map:movie,color:0xe2dcf4,vertexColors:true}),0,4.88,-20)
 // Soft light spill follows the projection perimeter, leaving the picture clear.
+// The screen is a hanging sheet: hits send a ripple through it, edges stay pinned.
+const sheet=projection.geometry.attributes.position,flat=sheet.array.slice(),ripples=[]
+const shade=sheet.clone();shade.array.fill(1)
+projection.geometry.setAttribute('color',shade)
+function ripple(dt){
+ if(!ripples.length)return
+ for(const r of ripples)r.age+=dt
+ while(ripples.length&&ripples[0].age>1.1)ripples.shift()
+ for(let i=0;i<sheet.count;i++){
+  const x=flat[3*i],y=flat[3*i+1]
+  const pin=Math.min(1,(8.9-Math.abs(x))/1.5,(4.3-Math.abs(y))/1.5)
+  let dx=0,dy=0,dz=0,light=1
+  for(const r of ripples){
+   const ox=x-r.x,oy=y-r.y,d=Math.hypot(ox,oy)||1,front=d-r.age*11
+   const wave=Math.sin(front*2.2)*Math.exp(-front*front*.16)*(1-r.age/1.1)**2*pin
+   dx+=ox/d*wave*.85;dy+=oy/d*wave*.85;dz+=wave*.1;light-=Math.max(0,-wave)*.8-wave*.3
+  }
+  sheet.setXYZ(i,x+dx,y+dy,Math.max(-.1,dz))
+  const v=Math.max(.45,Math.min(1.25,light));shade.setXYZ(i,v,v,v)
+ }
+ sheet.needsUpdate=shade.needsUpdate=true
+}
 function screenHalo(){
  const spread=7, density=24
  const width=17.8+2*spread,height=8.6+2*spread
@@ -4265,7 +4288,7 @@ function screenHalo(){
  mask.putImageData(image,0,0)
  const material=new T.MeshBasicMaterial({map:texture(mask),transparent:true,depthWrite:false,blending:T.AdditiveBlending})
  const scale=13/20
- mesh(scene,new T.PlaneGeometry(width*scale,height*scale),material,0,4.88*scale,-20*scale)
+ material.userData.mesh=mesh(scene,new T.PlaneGeometry(width*scale,height*scale),material,0,4.88*scale,-20*scale)
  return material
 }
 const screenSpill=screenHalo()
@@ -4291,7 +4314,7 @@ function cushion(w,h,d){
  return new T.ExtrudeGeometry(q,{depth:d,steps:1,bevelSize:.04,bevelThickness:.045,bevelSegments:1,curveSegments:3})
 }
 const back=cushion(1.11,1.22,.22),panel=cushion(.98,1.12,.05)
-const people=[],heads=[]
+const people=[],heads=[],chairs=[]
 for(let i=0;i<6;i++){
  let style=i%3,cap=style===1
  let model=create('dad',{outfit:{cap,crown:i===1?'#3869d1':'#f34451',brim:'#ffb72c'},face:{glasses:style===2},brows:{tilt:.27,height:-.08},mouth:{smile:-.14,open:.05},beard:{visible:cap}})
@@ -4307,6 +4330,7 @@ for(let [depth,y,count,cast] of rows){
  for(let i=-count;i<=count;i++){
  let x=1.37*i,z=-depth+.027*x*x
  let chair=group(scene,x,y,z);chair.rotation.y=x*.042
+ chairs.push({o:chair,x,y,z,turn:x*.042})
  mesh(chair,back,seat,0,-1.52,.35).rotation.x=.13
  mesh(chair,panel,lit(0x871133),0,-1.51,.6).rotation.x=.13
  box(chair,arm,.67,-.99,.35,.18,.64,1.2)
@@ -4322,7 +4346,7 @@ for(let [depth,y,count,cast] of rows){
  glow(phone,0,0,.08,.78,1,0x5afcff,1)
  let beam=mesh(phone,new T.ConeGeometry(.45,1.24,12,1,true),new T.MeshBasicMaterial({color:0x58dfff,transparent:true,opacity:.14,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}),-side*.14,.53,0);beam.rotation.z=pi+side*.26
  let sign=new T.Sprite(signMat);phone.add(sign);sign.position.set(0,.65,.01);sign.renderOrder=20
- people.push({body,h,phone,sign,depth,active:false,duck:0,angry:0,n})
+ people.push({chair,beam,body,h,phone,sign,depth,seatDepth:depth,x,active:false,duck:0,angry:0,n})
  }
  for(let s of [-1,1])for(let j=0;j<4;j++){
  let a=s*(1.37*count+1.25),b=-depth+.027*a*a+.48*j
@@ -4411,9 +4435,44 @@ function poseHand(shot,age){
 let lastRefill=-1,mode='intro',score,streak,best,time,next,vibe,ammo=8,cool=0,rapid=0,refill=0,held=false,mx=0,my=0,kick=0,muted=false,ac,bus,hum
 const shots=[],bits=[],aim=$('aim'),surface=renderer.domElement
 let kernelScale=1
+// Portrait screens: seat all 20 viewers in four rows of five, fully in frame.
+function seat5(p,x){
+ const side=x>0?-1:1
+ p.phone.position.x=side*.52;p.phone.rotation.z=-side*.19
+ p.beam.position.x=-side*.14;p.beam.rotation.z=pi+side*.26
+}
+function arrange(){
+ const portrait=camera.aspect<1,half=Math.tan(T.MathUtils.degToRad(camera.fov/2))
+ for(const q of chairs){q.o.visible=true;q.o.position.set(q.x,q.y,q.z);q.o.rotation.y=q.turn;q.o.scale.setScalar(1)}
+ for(const p of people){p.depth=p.seatDepth;seat5(p,p.x)}
+ if(!portrait)return
+ const taken=new Set(people.map(p=>p.chair)),spare=chairs.filter(q=>!taken.has(q.o))
+ for(const q of spare)q.o.visible=false
+ // height is where the row's heads sit on screen (-1 bottom, 1 top).
+ const plan=depth=>{const pitch=2*depth*half*camera.aspect*.94/5;return{pitch,scale:pitch/1.37}}
+ const put=(o,col,depth,height)=>{const {pitch,scale}=plan(depth);o.visible=true;o.position.set(col*pitch,height*depth*half,-depth);o.rotation.y=0;o.scale.setScalar(scale)}
+ const back=[...people].sort((a,b)=>b.seatDepth-a.seatDepth)
+ let e=0
+ ;[[13.6,0],[11.2,-.14],[9.2,-.28],[7.5,-.42]].forEach(([depth,height],r)=>{
+  const row=back.slice(r*5,r*5+5).sort((a,b)=>a.x-b.x)
+  row.forEach((p,i)=>{
+   const col=i-(row.length-1)/2
+   // Every phone on the same side, so neighbouring markers never stack.
+   put(p.chair,col-.18,depth,height);p.depth=depth/plan(depth).scale;seat5(p,-1)
+  })
+  for(const col of[-3,3])put(spare[e++].o,col,depth,height)
+ })
+ for(let col=-3;col<=3;col++)put(spare[e++].o,col,6.3,-.68)
+}
 function resize(){
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
  renderer.setPixelRatio(Math.min(1.7,devicePixelRatio));renderer.setSize(innerWidth,innerHeight)
+ // Narrow (portrait) views: shrink the movie screen so both side edges stay in frame.
+ const fit=Math.min(1,.92*2*20*Math.tan(T.MathUtils.degToRad(camera.fov/2))*camera.aspect/17.8)
+ projection.scale.set(fit,fit,1)
+ screenBack.scale.set(18.4*fit,9.3*fit,.44)
+ screenSpill.userData.mesh.scale.set(fit,fit,1)
+ arrange()
  const mobile=matchMedia('(pointer: coarse), (max-width: 600px)').matches
  bucket.scale.setScalar(Math.min(1,camera.aspect*.64)*(mobile?1.25:1))
  kernelScale=mobile?1.4:1
@@ -4462,6 +4521,7 @@ function start(){
  if(mode==='won')selectLevel(level===1?2:1)
  for(let q of [...shots,...bits])scene.remove(q.o)
  shots.length=bits.length=0;gesture=null
+  if(ripples.length){ripples.length=1;ripples[0].age=2;ripple(0)}
  time=score=best=streak=rapid=refill=cool=0;next=1.9;vibe=100;ammo=8;lastRefill=-1
  for(let p of people){p.active=false;p.duck=p.angry=0;p.body.position.y=0}
  scene.updateMatrixWorld();spawn()
@@ -4478,7 +4538,7 @@ window.onkeydown=e=>{
 function pos(o){return o.getWorldPosition(new V())}
 function visible(p){
  let a=pos(p.phone).project(camera),b=pos(p.h).project(camera)
- return Math.abs(a.x)<.93&&Math.abs(b.x)<.98&&a.y>-.86&&!(a.x>.32&&a.y<-.41)
+ return Math.abs(a.x)<.93&&Math.abs(b.x)<.98&&a.y>-.86&&!(a.x>.32&&a.y<(camera.aspect<1?-.55:-.41))
 }
 function spawn(){
  let list=people.filter(p=>!p.active&&!p.duck&&!p.angry&&visible(p))
@@ -4537,18 +4597,27 @@ function fire(){
  if(!rapid)ammo--
  cool=rapid?.125:.35;kick=.04;refill=0
  let p=target(),end=p?pos(p.active?p.phone:p.h):new V(mx,my,.5).unproject(camera).normalize().multiplyScalar(17)
+ // A throw with no viewer under the crosshair may land on the movie screen.
+ let screen=null
+ if(!p){
+  const ray=new V(mx,my,.5).unproject(camera).normalize(),at=ray.multiplyScalar((projection.position.z-camera.position.z)/ray.z)
+  const x=at.x/projection.scale.x,y=(at.y-projection.position.y)/projection.scale.y
+  if(Math.abs(x)<=8.9&&Math.abs(y)<=4.3){screen={x,y};end=at}
+ }
  const bonus=rapid>0,cycle=bonus?.125:.35
  const o=kernel(scene,bonus)
  o.visible=false
- gesture={o,p,end,duration:(kernelScale>1?.26:.145)+end.length()*.012,t:0,bonus,cycle,delay:cycle*.27,x:mx,y:my}
+ gesture={o,p,end,screen,duration:(kernelScale>1?.26:.145)+end.length()*.012,t:0,bonus,cycle,delay:cycle*.27,x:mx,y:my}
  shots.push(gesture)
 }
 function impact(q){
  let p=q.p
- if(!p){if(!q.bonus)streak=0;return}
- if(p.duck)return
- let good=p.active,value=good?(q.bonus?200:100):-50
- if(good){
+ if(!p&&!q.screen){if(!q.bonus)streak=0;return}
+ if(p&&p.duck)return
+ let good=!!p&&p.active,value=good?(q.bonus?200:100):-50
+ if(!p){
+  streak=0;ripples.push({...q.screen,age:0});tone(130,48,.32,.3,'sine')
+ }else if(good){
  p.active=false;p.duck=.91;best=Math.max(best,++streak)
  if(streak%5===0)rapid=4
  vibe=Math.min(100,vibe+15)
@@ -4633,6 +4702,7 @@ function loop(now){
  if(level===2)rim.color.setHSL(.135+.02*Math.sin(t*.8),.68,.76)
  else rim.color.setHSL(.528+.014*Math.sin(t*.8),.56,.67)
  kick=Math.max(0,kick-dt)
+ if(mode!=='pause')ripple(dt)
  bucket.position.set(camera.aspect*.275+aimOffset.x,-.36+aimOffset.y+.005*Math.sin(2*t)-kick*.42,-1)
  if(gesture&&!shots.includes(gesture))gesture=null
  poseHand(gesture,gesture?.t||0)
