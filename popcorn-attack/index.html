@@ -31,7 +31,7 @@ small{display:block;color:#ffdc68;letter-spacing:.12em;font-size:.66em;margin-bo
 @keyframes up{from{transform:translate(-50%,-80%)}to{transform:translate(-50%,-240%);opacity:0}}
 </style>
 <canvas></canvas><div id=ui>
-<div id=levels role=group aria-label="Choose level"><button id=winter aria-pressed=true>1 · Snowfall</button><button id=summer aria-pressed=false>2 · Sunflower Valley</button></div>
+<div id=levels role=group aria-label="Choose level"><button id=winter aria-pressed=true>1 · Snowfall</button><button id=rail aria-pressed=false>2 · Rail Yard</button><button id=quarry aria-pressed=false>3 · Quarry</button></div>
 <div id=menu><h1 id=title>POPCORN <span>ATTACK</span></h1><div id=stats hidden></div><button id=play>▶ &nbsp;Click to Play</button></div>
 <div id=hud hidden><div><small>SCORE</small><span id=score>0</span></div><div><small>POPCORN</small><span id=ammo></span></div></div>
 <div id=combo hidden></div><div id=aim hidden></div>
@@ -3985,111 +3985,68 @@ function sampleRoad(route,curves){
   route.push({x,y,distance})
  }}
 }
-// Sunflower Valley. Paint the landscape once and animate the windmill.
-const valley=canvas(1200,580),summerRoute=[]
-function prepareValley(){
- sampleRoad(summerRoute,[
-  [[-85,406],[188,421],[148,141],[363,139]],
-  [[363,139],[557,137],[598,455],[802,451]],
-  [[802,451],[998,447],[988,173],[1280,165]]
- ])
- const g=valley
- let state=867
- const rnd=()=>((state=state*16807%2147483647)/2147483647)
- function rect(x,y,w,h,tint){g.fillStyle=tint;g.fillRect(x,y,w,h)}
- function disk(x,y,r,tint){
-  g.fillStyle=tint;g.beginPath();g.arc(x,y,r,0,2*pi);g.fill()
+const box2=(g,x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
+const poly=(g,col,...p)=>{g.fillStyle=col;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill()}
+function haulTruck(g,x,y,angle){
+ g.save();g.translate(x,y);g.rotate(angle);g.scale(1.1,1.1)
+ for(const s of[-1,1]){
+  let beam=g.createLinearGradient(40,0,180,0);beam.addColorStop(0,'#ffefb5aa');beam.addColorStop(1,'#ffdc8200')
+  poly(g,beam,42,s*15,180,s*15-42,180,s*15+42)
  }
- const meadow=g.createLinearGradient(0,0,650,580)
- meadow.addColorStop(0,'#d8ea66');meadow.addColorStop(.5,'#89cb48');meadow.addColorStop(1,'#479c45')
- rect(0,0,1200,580,meadow)
- for(let j=0;j<3700;j++)disk(rnd()*1200,rnd()*580,rnd()*15,rnd()<.5?'#e8ff870e':'#45702c0c')
- for(let j=0;j<2500;j++)rect(rnd()*1200,rnd()*580,2+rnd()*4,2,rnd()<.5?'#47763155':'#fff89388')
- // Crop rows and a split-rail fence.
- g.save();g.translate(865,87);g.rotate(.18)
- rect(-147,-157,294,249,'#d89f42')
- for(let j=-144;j<144;j+=14){
-  rect(j,-150,10,236,'#ffc847')
-  for(let i=-150;i<83;i+=8)disk(j+4,i,4,'#ffe472')
- }
+ box2(g,-44,-18,100,44,'#00090d99')
+ for(const wx of[-38,-14,28])for(const s of[-1,1])box2(g,wx,s*24-6,18,12,'#05090d')
+ box2(g,-48,-22,66,44,'#b9831f');box2(g,-43,-17,56,34,'#4c3815')
+ for(const [ox,oy,r] of[[-30,-6,10],[-14,6,11],[0,-5,9],[-32,9,7],[-6,10,7]])poly(g,'#8d958e',ox-r,oy,ox,oy-r,ox+r,oy+2,ox+2,oy+r*.7)
+ box2(g,20,-19,28,38,'#d59a2a');box2(g,32,-15,10,30,'#102532');box2(g,22,-6,6,12,'#ff8a2a')
+ for(const s of[-1,1]){box2(g,46,s*13-4,6,8,'#fffbd3');box2(g,-52,s*16-4,5,8,'#ff4744');pool(g,-50,s*16,22,'#fb190e99')}
  g.restore()
- function fence(x,y,n,a){
-  g.save();g.translate(x,y);g.rotate(a)
-  rect(4,6,n*23,5,'#183f244a');rect(0,0,n*23,5,'#82502c');rect(0,0,n*23,3,'#ffe0a4')
-  for(let i=0;i<=n;i++){rect(i*23-3,-2,7,9,'#744223');rect(i*23-3,-3,7,6,'#ffebc1')}
-  g.restore()
- }
- fence(689,156,13,.18);fence(120,479,10,-.22)
- function tree(x,y,r){
-  disk(x+r*.58,y+r*.68,r*1.13,'#153e2966')
-  disk(x,y,r,'#1b713b')
-  for(let k=0;k<8;k++){
-   let a=k*2.4,b=x+Math.cos(a)*r*.55,d=y+Math.sin(a)*r*.55
-   disk(b,d,r*.54,'#287b38');disk(b-r*.08,d-r*.13,r*.48,'#54a937')
-  }
-  disk(x-r*.16,y-r*.19,r*.77,'#77c839')
-  disk(x-r*.4,y-r*.45,r*.43,'#a5d943')
-  disk(x-r*.1,y-r*.57,r*.21,'#c1e84d')
- }
- for(let i=0;i<165;i++){
-  let x=rnd()*1200,y=rnd()*580
-  if(x<165&&y<261||y<71&&x<421||y>480&&x<520||x>975&&y>352||x>1060&&y<130||x>711&&x<860&&y>518)tree(x,y,12+rnd()*27)
- }
- for(let [x,y] of [[305,330],[395,365],[118,514],[789,262],[910,256],[1110,489]]){
-  for(let j=0;j<35;j++){
-   let a=rnd()*pi*2,r=rnd()*66,b=x+r*Math.cos(a),d=y+r*.62*Math.sin(a)
-   disk(b+2,d+3,5,'#347337');disk(b,d,5,rnd()<.7?'#ffda21':'#fff4ca');disk(b,d,2.6,'#99491d')
-  }
- }
- // Red tiled farmhouse with a white ridge and chimney.
- g.save();g.translate(389,328);g.rotate(-.26)
- rect(-54,-23,146,104,'#24552f77');rect(-69,-43,138,105,'#fff2c7')
- rect(-14,35,28,27,'#7b3524');rect(-49,38,16,17,'#4099ad');rect(32,38,16,17,'#4099ad')
- rect(-75,-49,150,95,'#b73822');rect(-75,-49,150,47,'#ff7641')
- for(let j=-72;j<74;j+=7)rect(j,-47,2,91,'#fff6af40')
- rect(-76,-5,152,6,'#ffe39f');rect(31,-38,19,21,'#913825');rect(30,-40,17,13,'#fff6d4')
- g.restore()
- tree(462,275,23);tree(297,394,27);tree(459,414,30)
- const road=summerRoute.map(({x,y})=>[x,y])
- g.lineJoin='round'
- for(let [width,color] of [[115,'#44683266'],[106,'#dfc88e'],[93,'#3e4b4c'],[83,'#757978'],[74,'#5c6566']])ribbon(g,road,width,color)
- for(let offset of [-39,39]){
-  let edge=summerRoute.slice(1).map(({x,y},i)=>{
-   let a=Math.atan2(y-summerRoute[i].y,x-summerRoute[i].x)
-   return [x-offset*Math.sin(a),y+offset*Math.cos(a)]
-  })
-  ribbon(g,edge,3,'#fff7d7')
- }
- pool(g,145,57,400,'#ffde6e33')
 }
-function sunshine(t){
- c.save()
- c.translate(788,90)
- c.fillStyle='#14392055';c.beginPath();c.arc(16,21,32,0,pi*2);c.fill()
- c.fillStyle='#d34b28';c.beginPath();c.arc(0,0,31,0,pi*2);c.fill()
- c.rotate(.6*t)
- for(let j=0;j<4;j++){
-  c.rotate(pi/2);c.fillStyle='#703d26';c.fillRect(-2,-78,5,79)
-  c.fillStyle='#fff6e1';c.fillRect(2,-77,14,56)
-  c.fillStyle='#d4b37f';for(let i=-72;i<-18;i+=11)c.fillRect(2,i,14,2)
- }
- c.fillStyle='#ffd253';c.beginPath();c.arc(0,0,8,0,pi*2);c.fill()
- c.restore()
+function clock(progress,percent,show){
+ if(!show)return
+ const remaining=Math.ceil(runningTime*(1-progress)-1e-7)
+ c.save();c.fillStyle=percent<30?'#ff6641':'#ffcf75';c.font='bold 50px monospace';c.shadowColor='#000';c.shadowBlur=8
+ c.fillText(String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0'),40,73);c.restore()
 }
-function prepareNight(){
- const g=night
+// All three levels share the Snowfall artwork. Each one has its own road and layout.
+const maps={},pineEdge=(x,y)=>y<95||y>490||x<60||x>1150
+const layouts={
+ 1:{
+  curves:[[[-100,530],[180,535],[186,338],[336,306]],[[336,306],[486,274],[638,460],[779,303]],[[779,303],[920,146],[878,54],[1310,86]]],
+  pines:(x,y)=>x<192&&y<360||y<60||y>480&&x<795||x>1040&&y>240||x>670&&x<803&&y<156,
+  sheds:[[345,85,203,78,-.14],[517,126,82,160,-.14],[960,478,185,88,.19]],
+  tanks:[[615,60],[613,136],[1102,391],[1102,470]],
+  lamps:[[130,354],[423,229],[645,466],[754,204],[1013,189],[910,392],[231,122]]
+ },
+ 2:{
+  curves:[[[-100,150],[180,140],[190,350],[360,375]],[[360,375],[530,400],[620,190],[790,200]],[[790,200],[960,210],[900,500],[1310,490]]],
+  pines:pineEdge,
+  sheds:[[170,475,190,82,.12],[470,88,180,80,-.1],[1045,135,150,92,.16]],
+  tanks:[[900,75],[975,70],[105,345],[108,270]],
+  lamps:[[110,255],[300,265],[440,280],[640,330],[780,285],[890,420],[1080,400]],
+  sidings:[[400,478,470],[470,540,400]]
+ },
+ 3:{
+  curves:[[[-100,320],[90,340],[200,140],[390,170]],[[390,170],[590,200],[560,470],[770,450]],[[770,450],[960,430],[990,190],[1310,230]]],
+  pines:pineEdge,
+  sheds:[[545,75,130,70,.1],[455,500,150,82,-.16],[930,95,170,76,-.08]],
+  tanks:[[115,160],[185,115],[1140,360],[1140,440]],
+  lamps:[[150,330],[370,265],[470,130],[670,330],[760,365],[905,465],[1030,165]],
+  ponds:[[250,455,128,76],[785,170,100,68],[1010,490,88,54]]
+ }
+}
+function prepareNight(n){
+ const spec=layouts[n],g=n===1?night:canvas(1200,580),route=n===1?winterRoute:[]
+ maps[n]={canvas:g.canvas,route}
  let state=173
  const rnd=()=>((state=state*16807%2147483647)/2147483647)
  function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
  function oval(x,y,w,h,color){
   g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,0,0,2*pi);g.fill()
  }
- const path=new Path2D('M -100 530 C 180 535 186 338 336 306 S 638 460 779 303 S 878 54 1310 86')
- const route=winterRoute
- sampleRoad(route,[
- [[-100,530],[180,535],[186,338],[336,306]],
- [[336,306],[486,274],[638,460],[779,303]],
- [[779,303],[920,146],[878,54],[1310,86]]])
+ const path=new Path2D()
+ path.moveTo(...spec.curves[0][0])
+ for(const [,a,b,d] of spec.curves)path.bezierCurveTo(...a,...b,...d)
+ sampleRoad(route,spec.curves)
  const sky=g.createLinearGradient(0,0,350,580)
  sky.addColorStop(0,'#11282e');sky.addColorStop(.6,'#31545b');sky.addColorStop(1,'#183a42')
  rect(0,0,1200,580,sky)
@@ -4109,7 +4066,7 @@ function prepareNight(){
  }
  for(let i=0;i<400;i++){
   let x=rnd()*1200,y=rnd()*580
-  if(x<192&&y<360||y<60||y>480&&x<795||x>1040&&y>240||x>670&&x<803&&y<156)pine(x,y,11+rnd()*26)
+  if(spec.pines(x,y)&&(n===1||route.every((p,k)=>k%8||Math.hypot(p.x-x,p.y-y)>92)))pine(x,y,11+rnd()*26)
  }
  function shed(x,y,w,h,a){
   g.save();g.translate(x,y);g.rotate(a)
@@ -4123,18 +4080,31 @@ function prepareNight(){
   for(let i=6;i<w-14;i+=24)rect(i-w/2,h/2+2,12,5,rnd()<.4?'#e4aa67':'#233739')
   g.restore()
  }
- shed(345,85,203,78,-.14);shed(517,126,82,160,-.14);shed(960,478,185,88,.19)
- for(let i=0;i<5;i++){
+ // Frozen ponds and parked wagons give levels 2 and 3 their own character.
+ for(const [x,y,rx,ry] of spec.ponds||[])for(const [d,color] of[[16,'#66889066'],[9,'#1c343b'],[0,'#0a1d27']])oval(x,y,rx+d,ry+d,color)
+ for(const [x,y,rx,ry] of spec.ponds||[])for(let i=0;i<14;i++)rect(x-rx*.6+rnd()*rx,y-ry*.55+rnd()*ry,10+rnd()*38,2,'#8fc0d02e')
+ for(const [x,y,w] of spec.sidings||[]){
+  rect(x-20,y-21,w+40,42,'#14272e')
+  for(let i=-14;i<w+30;i+=20)rect(x+i,y-19,9,38,'#2f2a25')
+  for(const dy of[-13,10]){rect(x-20,y+dy,w+40,5,'#061116');rect(x-20,y+dy,w+40,1,'#7f9aa0')}
+  for(let i=30;i<w-100;i+=128){
+   rect(x+i+9,y-11,112,38,'#03131999');rect(x+i-8,y-3,128,6,'#050f12')
+   rect(x+i,y-19,112,38,'#2b3b41');rect(x+i+5,y-14,102,28,'#0c171b')
+   for(let j=14;j<100;j+=17)oval(x+i+j,y+rnd()*8-4,11,8,'#3d4d52')
+  }
+ }
+ for(const shape of spec.sheds)shed(...shape)
+ if(n===1)for(let i=0;i<5;i++){
   let x=205+i*32
   rect(x,174,26,54,'#101d23');rect(x,174,23,49,'#40545b')
   for(let j=0;j<11;j++)rect(x,175+j*4,23,1,'#142a30')
  }
- for(let [x,y] of [[615,60],[613,136],[1102,391],[1102,470]]){
+ for(let [x,y] of spec.tanks){
   oval(x+13,y+17,36,36,'#061619aa');oval(x,y,34,34,'#0d2026')
   oval(x,y-4,31,31,'#41616a');oval(x-1,y-5,26,26,'#2a464f')
   oval(x-6,y-8,6,6,'#11252d')
  }
- for(let [x,y] of [[369,177],[839,525]]){
+ for(let [x,y] of n===1?[[369,177],[839,525]]:[]){
   g.save();g.translate(x,y);g.rotate(-.36)
   rect(0,4,174,21,'#00161d80');rect(0,0,174,16,'#091619')
   for(let i=0;i<171;i+=14)rect(i,0,2,16,'#425158')
@@ -4157,7 +4127,7 @@ function prepareNight(){
   })
   ribbon(g,line,offset===15||offset===-15?7:2,'#071c2280')
  }
- for(let [x,y] of [[130,354],[423,229],[645,466],[754,204],[1013,189],[910,392],[231,122]]){
+ for(let [x,y] of spec.lamps){
   pool(g,x,y,110,'#ff94394d');pool(g,x,y,48,'#ffc86f66')
   ribbon(g,[[x+26,y+28],[x+41,y+70]],5,'#05101599')
   ribbon(g,[[x+26,y+28],[x+18,y+8],[x,y]],5,'#06151b')
@@ -4169,7 +4139,7 @@ function prepareNight(){
   for(let j=0;j<3;j++)pixels.data[i+j]+=value
  }
  g.putImageData(pixels,0,0)
- for(let i=0;i<420;i++)flakes.push([rnd()*1200,rnd()*580,rnd()*2+.4])
+ if(!flakes.length)for(let i=0;i<420;i++)flakes.push([rnd()*1200,rnd()*580,rnd()*2+.4])
 }
 // The car tracks movie time. The lit road length shows immersion.
 function immersion(){
@@ -4177,18 +4147,17 @@ function immersion(){
  return {percent,color:percent<30?'#ff6641':'#27caff'}
 }
 function drive(elapsed,snowTime=elapsed,showClock=true){
- const sunny=level===2,route=sunny?summerRoute:winterRoute
- if(!route.length){if(sunny)prepareValley();else prepareNight()}
+ if(!maps[level])prepareNight(level)
+ const {route,canvas:backdrop}=maps[level]
  const start=route.findIndex(p=>p.x>=91),finish=route.findIndex(p=>p.x>=1100)
- const progress=Math.min(1,elapsed/runningTime),remaining=Math.ceil(runningTime*(1-progress)-1e-7)
+ const progress=Math.min(1,elapsed/runningTime)
  const distance=route[start].distance+progress*(route[finish].distance-route[start].distance)
  let i=start
  while(i<finish&&route[i+1].distance<=distance)i++
  let p=route[i],q=route[i+1],u=(distance-p.distance)/(q.distance-p.distance)
  let x=p.x+u*(q.x-p.x),y=p.y+u*(q.y-p.y),angle=Math.atan2(q.y-p.y,q.x-p.x)
  const {percent,color:light}=immersion()
- c.save();c.drawImage(sunny?valley.canvas:night.canvas,0,0)
- if(sunny)sunshine(snowTime)
+ c.save();c.drawImage(backdrop,0,0)
  c.lineCap='round';c.lineJoin='round'
  const end=route[finish]
  const boundary=end.distance-(end.distance-route[start].distance)*percent/100
@@ -4210,8 +4179,10 @@ function drive(elapsed,snowTime=elapsed,showClock=true){
   c.fillStyle=(k+j)%2?'#10181b':'#eee8d7';c.fillRect(k*10-10,j*10-40,10,10)
  }
  c.restore()
+ if(level===3)haulTruck(c,x,y,angle)
+ else{
  c.save();c.translate(x,y);c.rotate(angle)
- if(!sunny)for(let s of [-1,1]){
+ for(let s of [-1,1]){
   let beam=c.createLinearGradient(34,0,184,0)
   beam.addColorStop(0,'#ffefb5bd');beam.addColorStop(1,'#ffdc8200')
   c.fillStyle=beam;c.beginPath();c.moveTo(35,s*14);c.lineTo(184,s*14-45);c.lineTo(184,s*14+45);c.fill()
@@ -4221,11 +4192,11 @@ function drive(elapsed,snowTime=elapsed,showClock=true){
  }
  panel(-47,-21,92,49,'#00090dcc',10)
  panel(-43,-21,86,42,'#050e14',9)
- panel(-40,-19,80,38,sunny?'#ff9850':'#43616b',6)
- panel(-37,-17,74,34,sunny?'#ed3619':'#13232d',5)
- panel(18,-16,20,32,sunny?'#ff5928':'#263d46')
+ panel(-40,-19,80,38,'#43616b',6)
+ panel(-37,-17,74,34,'#13232d',5)
+ panel(18,-16,20,32,'#263d46')
  panel(-27,-17,45,34,'#030a10',6)
- panel(-17,-15,24,30,sunny?'#fff9db':'#69828a',4);panel(-13,-14,20,28,sunny?'#ff6731':'#4a626d')
+ panel(-17,-15,24,30,'#69828a',4);panel(-13,-14,20,28,'#4a626d')
  panel(9,-14,5,28,'#173640')
  for(let s of [-1,1]){
   panel(7,s*22-2,7,5,'#0b171b')
@@ -4233,17 +4204,15 @@ function drive(elapsed,snowTime=elapsed,showClock=true){
   pool(c,41,13*s,25,'#ffcb75aa');panel(38,s*13-4,5,8,'#fffbd3')
  }
  c.restore()
- if(!sunny)for(let [fx,fy,r] of flakes){
+ }
+ for(let [fx,fy,r] of flakes){
   c.fillStyle='rgba(212,239,245,'+(.08+r*.13)+')'
   c.fillRect((fx+snowTime*18*r)%1200,(fy+snowTime*29*r)%580,r,r*1.4)
  }
  let vignette=c.createRadialGradient(600,280,225,600,280,680)
- vignette.addColorStop(0,'#00000000');vignette.addColorStop(1,sunny?'#15351339':'#000b10a8')
+ vignette.addColorStop(0,'#00000000');vignette.addColorStop(1,'#000b10a8')
  c.fillStyle=vignette;c.fillRect(0,0,1200,580)
- if(sunny&&showClock){c.fillStyle='#132b1ddd';c.beginPath();c.roundRect(21,19,194,72,16);c.fill()}
- c.fillStyle=percent<30?'#ff6641':'#ffcf75';c.font='bold 50px monospace';c.shadowColor='#000';c.shadowBlur=8
- if(showClock)c.fillText(String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0'),40,73)
- c.restore();movie.needsUpdate=true
+ c.restore();clock(progress,percent,showClock);movie.needsUpdate=true
 }
 const dark=lit(0x21152f),gold=basic(0xffc367),neon=basic(0x50182d),lamp=basic(0xd68a47)
 const screenBack=box(scene,dark,0,4.88,-20.35,18.4,9.3,.44)
@@ -4497,11 +4466,11 @@ function tone(a,b,d,v,type='sine'){
 $('sound').onclick=()=>{muted=!muted;sound();$('waves').setAttribute('d',muted?'M16 9l6 6m0-6l-6 6':'M16 8q4 4 0 8M19 4q8 8 0 16')}
 function selectLevel(n){
  level=n;frame=-1
- $('winter').setAttribute('aria-pressed',String(n===1))
- $('summer').setAttribute('aria-pressed',String(n===2))
+ ;['winter','rail','quarry'].forEach((id,i)=>$(id).setAttribute('aria-pressed',String(n===i+1)))
 }
 $('winter').onclick=()=>selectLevel(1)
-$('summer').onclick=()=>selectLevel(2)
+$('rail').onclick=()=>selectLevel(2)
+$('quarry').onclick=()=>selectLevel(3)
 function show(m){
  $('levels').hidden=true
  mode=m;held=false;touchAim=null
@@ -4509,16 +4478,16 @@ function show(m){
  for(let id of ['hud','pause','aim','combo'])$(id).hidden=!run
  $('menu').hidden=run;surface.style.cursor=run?'none':'default'
  if(!run){
- $('title').textContent=m==='won'?(level===1?'LEVEL CLEAR':'MOVIE SAVED'):m==='over'?'GAME OVER':'PAUSED'
+ $('title').textContent=m==='won'?(level<3?'LEVEL CLEAR':'MOVIE SAVED'):m==='over'?'GAME OVER':'PAUSED'
  $('title').style.fontSize='7.7em'
  $('stats').hidden=false;$('stats').textContent='Score  '+score+'   ·   Best streak  '+best
- $('play').textContent=m==='pause'?'▶  Resume':m==='won'&&level===1?'▶  Next Level':m==='over'?'▶  Retry Level':'▶  Play Again'
+ $('play').textContent=m==='pause'?'▶  Resume':m==='won'&&level<3?'▶  Next Level':m==='over'?'▶  Retry Level':'▶  Play Again'
  }
  if(hum)hum.gain.value=run?.045:0
 }
 function start(){
  if(mode!=='pause'){
- if(mode==='won')selectLevel(level===1?2:1)
+ if(mode==='won')selectLevel(level%3+1)
  for(let q of [...shots,...bits])scene.remove(q.o)
  shots.length=bits.length=0;gesture=null
   if(ripples.length){ripples.length=1;ripples[0].age=2;ripple(0)}
@@ -4691,16 +4660,15 @@ function loop(now){
  if(tracking)play(dt)
  const tick=mode==='intro'?Math.floor(t*24):'road'+Math.floor(time*30)+'/'+vibe
  if(tick!==frame){
-  projection.material.color.setHex(level===2?0xffffff:0xe2dcf4)
+  projection.material.color.setHex(0xe2dcf4)
   if(mode==='intro')drive(0,t,false)
   else drive(time)
   frame=tick
  }
- screenSpill.color.setHex(level===2?0xffedab:0x88dfff)
+ screenSpill.color.setHex(0x88dfff)
  screenSpill.opacity=.24+.012*Math.sin(t*2)
  rim.intensity=1.32+.31*Math.sin(t*2)
- if(level===2)rim.color.setHSL(.135+.02*Math.sin(t*.8),.68,.76)
- else rim.color.setHSL(.528+.014*Math.sin(t*.8),.56,.67)
+ rim.color.setHSL(.528+.014*Math.sin(t*.8),.56,.67)
  kick=Math.max(0,kick-dt)
  if(mode!=='pause')ripple(dt)
  bucket.position.set(camera.aspect*.275+aimOffset.x,-.36+aimOffset.y+.005*Math.sin(2*t)-kick*.42,-1)

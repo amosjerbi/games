@@ -6,7 +6,7 @@ A first-person arcade game set in a dark, low-poly cinema. From a back-center se
 
 Open [index.html](./index.html) in a desktop or mobile browser with WebGL 2 enabled. The game runs offline from this single file. No installation, build step, or web server is required.
 
-Choose **Snowfall** or **Sunflower Valley** in the upper left, then select **Click to Play**. Each level lasts 60 seconds.
+Choose **Snowfall**, **Rail Yard** or **Quarry** in the upper left, then select **Click to Play**. Each level lasts 60 seconds.
 
 | Control | Action |
 | --- | --- |
@@ -52,17 +52,20 @@ Every fifth consecutive hit grants **four seconds of rapid fire** with golden ke
 
 ## Levels
 
-1. **Snowfall** follows a dark car through a snowy industrial yard at night. Falling snow, amber lamps, headlights, and red taillights stand out against cool blue shadows.
-2. **Sunflower Valley** follows an orange car through green meadows, sunflower patches, and golden fields past a farmhouse and a turning windmill. Warm light spills into the theater.
+All three levels are overhead night drives with the same snowy artwork. Each has its own road, and only the car, the road light and the falling snow move.
 
-Both levels are available from the title screen. Clearing Snowfall offers **Next Level**. Clearing Sunflower Valley shows **Movie Saved** and offers **Play Again**. A loss offers **Retry Level**. Each round starts with fresh ammo, immersion, score, and streak counters. The results screen shows the round’s score and best streak.
+1. **Snowfall** follows a dark car through a snowy industrial yard. Amber lamps, headlights, and red taillights stand out against cool blue shadows.
+2. **Rail Yard** takes the car from upper left to lower right, past parked ore wagons on sidings.
+3. **Quarry** follows a haul truck on a road with one deep dip, past frozen ponds.
+
+All levels are available from the title screen. Clearing Snowfall or Rail Yard offers **Next Level**. Clearing Quarry shows **Movie Saved** and offers **Play Again**. A loss offers **Retry Level**. Each round starts with fresh ammo, immersion, score, and streak counters. The results screen shows the round’s score and best streak.
 
 ## Development summary
 
 - Built the theater in Three.js with descending red seats, curtains, wall lamps, aisle lights, and audience models adapted from the supplied `dadestruction` project.
-- Darkened the auditorium and widened the soft glow around the projection. Its color follows the selected level.
+- Darkened the auditorium and widened the soft glow around the projection. It casts a cool night-time glow.
 - Added a striped bucket and an animated throwing hand together on the lower right. Kernels leave the fingertips, spin through an arc, and burst into particles on impact.
-- Replaced the original space-themed projection with two overhead driving scenes. The title screen previews the selected landscape before the clock starts.
+- Replaced the original space-themed projection with three overhead driving scenes. The title screen previews the selected level before the clock starts.
 - Moved the immersion indicator from the upper-left HUD onto the road. The HUD keeps score and ammo visible. The final balance uses fixed drain and a 15-point refill per hit.
 - Added synthesized Web Audio effects for throws, hits, penalties, reloads, round transitions, and projector hum. Phone activation is silent, with a cyan glow, beam, and pulsing marker as the cue.
 
@@ -74,4 +77,4 @@ Both levels are available from the title screen. Clearing Snowfall offers **Next
 | [index-0.html](./index-0.html) | Earlier standalone version with the original space-themed projection |
 | [prompt.md](./prompt.md) | Original game brief |
 
-The current game draws each animated movie on a canvas and maps it onto the 3D screen. To adjust the game, look for `drive()` and `immersion()` for road rendering, `play()` for pacing and drain, `impact()` for rewards and penalties, and `prepareNight()` and `prepareValley()` for the two landscapes.
+The current game draws each animated movie on a canvas and maps it onto the 3D screen. To adjust the game, look for `drive()` and `immersion()` for road rendering, `play()` for pacing and drain, `impact()` for rewards and penalties, and `layouts` and `prepareNight()` for each level’s road and scenery.
