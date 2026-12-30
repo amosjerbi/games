@@ -10,6 +10,7 @@ export const bats=[
  {id:'baguette',name:'Baguette',icon:'🥖',stars:5},
  {id:'pan',name:'Frying pan',icon:'🍳',stars:12},
  {id:'chicken',name:'Rubber chicken',icon:'🐔',stars:20},
+ {id:'chopsticks',name:'Sticks',icon:'🥢',stars:40},
  {id:'spoon',name:'Sugar spoon',icon:'🥄',stars:0,coat:true}
 ]
 export const unlocked=(bat,stars,coated,kept=[])=>bat.coat?!!coated:stars>=bat.stars||kept.includes(bat.id)
@@ -34,6 +35,18 @@ const builds={
   for(const s of [-1,1]){
    add(g,ball(.2),0xffffff,0,.99,s*.055).scale.set(1,1.2,.42)
    for(const [x,y] of [[-.08,.92],[.07,1.0],[-.02,1.11]])add(g,new T.BoxGeometry(.085,.085,.085),0xffffff,x,y,s*.14).rotation.set(.5,.6,.3)
+  }
+ },
+ chopsticks(g){
+  // A pair held together at the grip and opening towards the tips.
+  for(const s of [-1,1]){
+   const stick=new T.Group()
+   add(stick,rod(.035,.055,1.02),0xd9a25f,0,.51,0)
+   add(stick,rod(.057,.057,.3),0xc8322b,0,.06,0)
+   add(stick,rod(.06,.06,.04),0xffd45a,0,.23,0)
+   stick.position.set(s*.06,-.12,0)
+   stick.rotation.z=-s*.09
+   g.add(stick)
   }
  },
  baguette(g){

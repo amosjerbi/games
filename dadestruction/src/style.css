@@ -324,3 +324,4 @@ canvas{display:block;width:100vw;height:100vh;cursor:default}
  .scrolled #swipe{visibility:hidden}
 }
 .bats b svg{display:block}
+@media(max-width:360px){.bats{gap:3px}.bats small{font-size:8px}#finish .bats button,#saved .bats button{padding-inline:0}}

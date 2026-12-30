@@ -44,7 +44,7 @@ With a mouse or touch screen, press and hold on the side and height you want to 
 - **Avoid the shoppers.** Bumping into one, or catching one with a low swing, costs up to 35% boost.
 - **Keep hitting** to build your streak. It pays ×2 at 25 hits, ×3 at 75 and ×5 at 150, and ends after 1.5 seconds without a smash or when you bump a shopper.
 - **Stars:** one to five per aisle. Finishing gives one, and demolishing more products earns the rest. The results card shows the range for each.
-- **Unlockable bats:** collect stars to swap the wooden bat for a baguette (5), a frying pan (12) or a rubber chicken (20). Turn all white in Sugar Rush to unlock the big sugar spoon. Pick one after any aisle. The girl uses the same one as Dad.
+- **Unlockable bats:** collect stars to swap the wooden bat for a baguette (5), a frying pan (12), a rubber chicken (20) or a pair of chopsticks (40). Turn all white in Sugar Rush to unlock the big sugar spoon. Pick one after any aisle. The girl uses the same one as Dad.
 - **Progress is saved** in your browser after each aisle, so you can continue later.
 - **The damage counter** starts over on every aisle. The ending shows the total for the whole run.
 - **On an upright phone** the ending moves in on the dancing family, and you swipe up to read each aisle's damage.

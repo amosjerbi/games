@@ -133,6 +133,10 @@ export function batSound(id,side,streak){
  }else if(id==='spoon'){
   voice('sine',1650,1500,.09,.1,pan)
   voice('noise',5200,2600,.12,.13,pan,.012)
+ }else if(id==='chopsticks'){
+  // Two quick wooden clicks, one for each stick.
+  voice('triangle',2100,1700,.04,.16,pan)
+  voice('triangle',2500,2000,.04,.14,pan,.045)
  }else if(id==='baguette'){
   voice('noise',2600,900,.07,.3,pan)
  }else if(id==='chicken'&&streak%4===1){
