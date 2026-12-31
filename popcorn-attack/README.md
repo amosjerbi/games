@@ -13,15 +13,15 @@ Choose **Snowfall**, **Rail Yard** or **Quarry** in the upper left, then select 
 | Move the mouse | Aim the crosshair |
 | Left-click | Throw a kernel |
 | Hold left-click during rapid fire | Throw continuously |
-| Right-click or R | Refill the bucket |
+| Hold the bucket, the right mouse button or R | Refill the bucket |
 | Esc or the pause button | Pause or resume |
 | Speaker button | Toggle sound |
 
-The game pauses when the browser window loses focus. The bucket holds eight kernels and recovers one every 0.85 seconds between throws. Clicking with an empty bucket reloads it. The game shows no popcorn counter.
+The game pauses when the browser window loses focus. The bucket holds 12 throws and does not refill by itself. The popcorn in the tub drops as you throw, and there is no number counter. Press and hold the bucket to refill it, which takes about 1.5 seconds from empty. You cannot throw while refilling. A prompt appears when the bucket is empty.
 
 ### Touch controls
 
-Swipe to aim and lift your finger to throw. During rapid fire, hold to keep throwing. Tap with an empty bucket to reload.
+Swipe to aim and lift your finger to throw. During rapid fire, hold to keep throwing. Press and hold the bucket to refill it.
 
 ### Mobile layout
 
@@ -36,9 +36,20 @@ Pausing shows the level, the points scored in it, the total score, the best stre
 
 **The car shows time. The glowing road shows immersion.** The car travels at a steady pace toward the finish, and the countdown at the top left shows the seconds left, turning red for the last 10. The lit section can shrink or grow independently of the car.
 
-- Immersion starts at 100%. While phones are lit, it drains by 2 percentage points per second, plus 1.5 for each lit phone. Put every phone away to stop the drain.
+- Immersion starts at 100%. While phones are lit, it drains by 2 percentage points per second, plus 1.5 for each lit phone. A caller counts as 1.6 phones, and a child’s watch does not drain it. Put every phone away to stop the drain.
 - The road glows cyan like the phones and turns red below 30%. Each successful hit restores 11 percentage points, capped at 100%, and triggers a brief flash.
 - If the light disappears, the movie is ruined. Reach the finish with immersion remaining to clear the level.
+
+## Viewers
+
+| Marker | Viewer | What to do |
+| --- | --- | --- |
+| Blue exclamation mark | Regular phone | Hit once |
+| Yellow lightning bolt | Texter, whose phone goes dark after about 3 seconds | Hit quickly for a 100-point bonus |
+| Orange 2 | Caller, with the phone at an ear | Hit twice |
+| Green watch | Kid with a glowing watch, whose light goes out after about 3.5 seconds | Do not throw |
+
+Texters, callers and kids first appear early in Snowfall, each with a short tip.
 
 ## Aiming and scoring
 
@@ -48,6 +59,10 @@ Aim at a glowing phone, its floating exclamation mark, or the distracted viewer�
 | --- | ---: | --- |
 | Hit a distracted viewer | +100 | Restore 11 points of immersion and extend the streak |
 | Hit a distracted viewer during rapid fire | +200 | Restore 11 points of immersion and extend the streak |
+| Hit a texter | +200 (+300 during rapid fire) | Restore 11 points of immersion and extend the streak |
+| First hit on a caller | +50 | The marker changes from 2 to 1 |
+| Second hit on a caller | +200 (+300 during rapid fire) | Restore 11 points of immersion and extend the streak |
+| Hit a kid with a watch | −100 | Lose 10 points of immersion and reset the streak |
 | Hit an undistracted viewer | −50 | Lose 10 points of immersion and reset the streak |
 | Hit the movie screen | −50 | Ripple the screen like a hanging sheet and reset the streak |
 | Miss everything | 0 | Reset the streak, except during rapid fire |
