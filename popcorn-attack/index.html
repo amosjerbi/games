@@ -64,12 +64,16 @@ small{display:block;color:#ffdc68;letter-spacing:.12em;font-size:.66em;margin-bo
 @media(max-width:380px){#hud{font-size:22px;gap:6px;left:8px}#sound,#pause,#tune{width:40px;height:40px;padding:9px}#sound{right:8px}#pause{right:53px}#tune{right:98px}}
 .float{position:absolute;font:1000 clamp(17px,3em,42px) Arial;color:#ffea68;text-shadow:0 2px 3px #24091e;animation:up .85s forwards}
 @keyframes up{from{transform:translate(-50%,-80%)}to{transform:translate(-50%,-240%);opacity:0}}
+#combo{white-space:nowrap}
+#refill{position:fixed;transform:translate(-50%,-100%);padding:8px 14px;border-radius:999px;background:#fff1cf;color:#35111f;font:700 14px system-ui,sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 3px 0 #9a1b37}
+#refill[hidden]{display:none}
+#aim.empty{opacity:.35}
 </style>
 <canvas></canvas><div id=ui>
 <div id=levels role=group aria-label="Choose level"><button id=winter aria-pressed=true><b>1</b>Snowfall</button><button id=rail aria-pressed=false><b>2</b>Rail Yard</button><button id=quarry aria-pressed=false><b>3</b>Quarry</button></div>
 <div id=menu class=below><div id=card><h1 id=title>POPCORN <span>ATTACK</span></h1><div id=stats hidden></div></div><div id=next><div id=upnext hidden></div><button id=play>▶ &nbsp;Click to Play</button></div></div>
 <div id=hud hidden><div><small>Time</small><span id=clock>01:00</span></div><div><small>Score</small><span id=score>0</span></div></div>
-<div id=combo hidden></div><div id=aim hidden></div>
+<div id=combo hidden></div><div id=refill hidden></div><div id=aim hidden></div>
 <button id=pause hidden aria-label=Pause><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zm9 0h5v18h-5z"/></svg></button>
 <button id=tune hidden aria-label="Tune the hand" aria-pressed=false></button>
 <button id=sound aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2z"/><path id=waves stroke="currentColor" stroke-width="2" fill="none" d="M16 8q4 4 0 8M19 4q8 8 0 16"/></svg></button>
@@ -4370,14 +4374,20 @@ for(let [depth,y,count,cast] of rows){
 }
 const bucket=group(camera),cream=basic(0x75697c),red=basic(0x77152d)
 for(let j=0;j<20;j++)mesh(bucket,new T.CylinderGeometry(.145,.106,.265,1,1,true,j*pi/10,pi/10+.001),j%2?cream:red,0,-.132,0)
-mesh(bucket,new T.CylinderGeometry(.15,.15,.019,24),cream,0,0,0)
+const rim3=basic(0x75697c);rim3.side=T.DoubleSide
+mesh(bucket,new T.CylinderGeometry(.15,.15,.019,24,1,true),rim3,0,0,0)
+mesh(bucket,new T.CylinderGeometry(.143,.143,.004,24),basic(0x33101c),0,-.012,0)
 const butter=[0xffda72,0xfff8db,0xffe6a2].map(color=>new T.MeshLambertMaterial({color,emissive:color,emissiveIntensity:.34,flatShading:true}))
 const tubCorn=butter.map(m=>{const c=m.clone();c.emissiveIntensity=.105;return c})
+const heap=[]
 for(let j=0;j<105;j++){
  let a=j*2.4,r=.132*Math.sqrt(j/105),s=.034+random()*.025
  let k=mesh(bucket,round,tubCorn[j%3],Math.sin(a)*r,.065-r*.4+random()*.022,Math.cos(a)*r)
  k.scale.setScalar(s);k.rotation.set(a,j,0)
+ // Kernels leave in a scattered order as the tub empties.
+ heap.push({k,y:k.position.y,rank:(j*47%105)/105})
 }
+function fillTub(f){for(const q of heap){q.k.visible=q.rank<f;q.k.position.y=q.y-(1-f)*.035}}
 bucket.rotation.set(.06,-.43,.17)
 // toon-hand-grip.blend, frames 1, 7, 13, 19 and 25 in preview-camera space.
 // Each vertex stores bind x/y and five xyz poses as signed shorts, followed by triangle indices.
@@ -4482,11 +4492,11 @@ function poseHand(shot,age){
  palm.rotation.set(REST.twist,0,REST.bend*(1-reach))
  flexHand(open)
  const winding=shot&&age<shot.delay
- const loaded=winding||(u>.82&&(ammo>0||rapid>0))
+ const loaded=winding||(u>.82&&(ammo>=1||rapid>0))
  special.visible=loaded&&(winding?shot.bonus:rapid>0)
  ready.visible=loaded&&!special.visible
 }
-let lastRefill=-1,mode='intro',score,streak,best,time,next,vibe,ammo=8,cool=0,rapid=0,refill=0,held=false,mx=0,my=0,kick=0,muted=false,ac,bus,hum
+let lastRefill=-1,mode='intro',score,streak,best,time,next,vibe,ammo=12,cool=0,rapid=0,held=false,mx=0,my=0,kick=0,muted=false,ac,bus,hum
 const shots=[],bits=[],aim=$('aim'),surface=renderer.domElement
 let kernelScale=1
 // Portrait screens: seat all 20 viewers in four rows of five, fully in frame.
@@ -4562,7 +4572,8 @@ $('rail').onclick=()=>selectLevel(2)
 $('quarry').onclick=()=>selectLevel(3)
 function show(m){
  $('levels').hidden=true
- mode=m;held=false;touchAim=null
+ mode=m;held=false;touchAim=null;filling=null
+ if(m!=='run')$('refill').hidden=true
  let run=m==='run'
  for(let id of ['hud','pause','aim','combo','tune'])$(id).hidden=!run
  // The hand tuning tool is for development: it shows only when the address ends in #tune.
@@ -4597,8 +4608,9 @@ function start(){
  for(let q of [...shots,...bits])scene.remove(q.o)
  shots.length=bits.length=0;gesture=null
   if(ripples.length){ripples.length=1;ripples[0].age=2;ripple(0)}
- score=levelScore;time=streak=rapid=refill=cool=0;next=1.2;vibe=100;ammo=8;lastRefill=-1
- for(let p of people){p.active=false;p.duck=p.angry=0;p.body.position.y=0}
+ score=levelScore;time=streak=rapid=cool=noticeTime=0;lastRefill=-1;next=1.2;vibe=100;ammo=BUCKET
+ if(!score&&level===1)for(const k in met)delete met[k]
+ for(let p of people){p.active=false;p.duck=p.angry=0;p.body.position.y=0;p.type='normal';p.flinch=0;dress(p,'normal')}
  scene.updateMatrixWorld();spawn()
  }
  show('run');sound();tone(580,950,.13,.18)
@@ -4652,17 +4664,60 @@ window.onkeydown=e=>{
  if(e.repeat)return
  if(mode==='tune'){if(e.key==='Escape')closeTune();return}
  if(e.key==='Escape'){if(mode==='run')show('pause');else if(mode==='pause')start()}
- if(e.key.toLowerCase()==='r'&&mode==='run')reload()
+ if(e.key.toLowerCase()==='r'&&mode==='run')refillFrom('key')
 }
+window.onkeyup=e=>{if(e.key.toLowerCase()==='r'&&filling==='key')filling=null}
 function pos(o){return o.getWorldPosition(new V())}
 function visible(p){
  let a=pos(p.phone).project(camera),b=pos(p.h).project(camera)
  return Math.abs(a.x)<.93&&Math.abs(b.x)<.98&&a.y>-.86&&!(a.x>.32&&a.y<(camera.aspect<1?-.55:-.41))
 }
+// Kinds of viewer: what lights up, how long it lasts and how many hits it takes.
+const BUCKET=12
+function badge(fill,ink,draw){
+ const c=canvas(128,128);c.fillStyle=fill;c.beginPath();c.arc(64,64,57,0,7);c.fill()
+ c.fillStyle=c.strokeStyle=ink;c.textAlign='center';c.font='1000 90px Arial';draw(c)
+ return new T.SpriteMaterial({map:texture(c),depthTest:false})
+}
+const marks={
+ normal:signMat,
+ texter:badge('#ffd13b','#3a1600',c=>{c.beginPath();[[74,14],[34,72],[60,72],[50,114],[96,52],[68,52]].forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.fill()}),
+ caller:badge('#ff6a3d','#2b0500',c=>c.fillText('2',64,97)),
+ cracked:badge('#ff6a3d','#2b0500',c=>c.fillText('1',64,97)),
+ kid:badge('#6dff8b','#05331a',c=>{c.lineWidth=10;c.lineCap='round';c.strokeRect(38,38,52,52);c.beginPath();c.moveTo(52,36);c.lineTo(54,14);c.lineTo(74,14);c.lineTo(76,36);c.moveTo(52,92);c.lineTo(54,114);c.lineTo(74,114);c.lineTo(76,92);c.moveTo(64,50);c.lineTo(64,66);c.lineTo(76,66);c.stroke()})
+}
+const hues={normal:[0x27caff,0x5afcff,0xddffff],texter:[0xffb21e,0xffe066,0xfff1b8],caller:[0xff5a2b,0xff9466,0xffd9c7],kid:[0x2bff6a,0x8affa8,0xd5ffdf]}
+function dress(p,look){
+ p.look=look
+ const kind=look==='cracked'?'caller':look,kid=kind==='kid'
+ const [body,screen,g1,g2,beam,sign]=p.phone.children,[far,near,face]=hues[kind]
+ sign.material=marks[look];screen.material.color.setHex(face);g1.material.color.setHex(far);g2.material.color.setHex(near);beam.material.color.setHex(near)
+ // A child's watch is a small square of light with no beam.
+ body.scale.set(kid?.2:.266,kid?.2:.455,.06);screen.scale.set(kid?.14:.216,kid?.14:.38,.02)
+ g1.scale.set(kid?.8:1.62,kid?.8:1.65,1);g2.scale.set(kid?.42:.78,kid?.5:1,1);beam.visible=!kid
+ p.h.scale.setScalar(kid?.27:.35)
+}
+const lessons={texter:'Fast texter: 200 points',caller:'Caller: hit twice',kid:'Kid with a watch: hold fire'}
+const met={}
+let notice='',noticeTime=0
+function pick(){
+ const clock=time+(level-1)*60,kidOut=people.some(p=>p.active&&p.type==='kid')
+ // Each kind first appears on its own, early in the first movie.
+ for(const [kind,from] of [['texter',6],['caller',13],['kid',21]])if(clock>=from&&!met[kind])return kind
+ const r=rand()
+ if(clock>21&&!kidOut&&r<.13)return 'kid'
+ if(clock>13&&r<.3)return 'caller'
+ if(clock>6&&r<.48)return 'texter'
+ return 'normal'
+}
 function spawn(){
  let list=people.filter(p=>!p.active&&!p.duck&&!p.angry&&visible(p))
  if(!list.length)return
  let p=list[Math.floor(rand()*list.length)];p.active=true
+ const kind=pick()
+ p.type=kind;p.hp=kind==='caller'?2:1;p.life=kind==='texter'?3.2:kind==='kid'?3.5:Infinity
+ dress(p,kind)
+ if(lessons[kind]&&!met[kind]){met[kind]=true;notice=lessons[kind];noticeTime=2.6}
 }
 function move(e){
  mx=e.clientX/innerWidth*2-1;my=1-e.clientY/innerHeight*2
@@ -4677,26 +4732,39 @@ surface.oncontextmenu=e=>e.preventDefault()
 surface.onpointerdown=e=>{
  if(mode!=='run'||!e.isPrimary)return
  move(e)
+ const spot=bucketSpot()
+ if(Math.abs(e.clientX-spot.x)<spot.r&&e.clientY>spot.y-spot.r*.9&&refillFrom(e.pointerId))return
  if(e.pointerType==='touch'){
   surface.setPointerCapture(e.pointerId)
   // A swipe aims until lift. Rapid fire still shoots continuously while held.
   if(!rapid){touchAim=e.pointerId;return}
  }
- if(e.button===2)reload()
+ if(e.button===2){refillFrom(e.pointerId);return}
  if(e.button===0){held=true;fire()}
 }
 window.onpointerup=e=>{
  if(!e.isPrimary)return
  held=false
+ if(filling===e.pointerId){filling=null;return}
  if(touchAim===e.pointerId){
   touchAim=null
   if(mode==='run'){move(e);fire()}
  }
 }
 window.onpointercancel=e=>{
- if(e.isPrimary){held=false;touchAim=null}
+ if(e.isPrimary){held=false;touchAim=null;filling=null}
 }
-function reload(){if(ammo<8){ammo=8;cool=.36;kick=.22;tone(200,700,.2,.16,'triangle')}}
+let filling=null
+function bucketSpot(){
+ const v=bucket.localToWorld(new V(0,-.06,0)).project(camera)
+ const r=Math.max(56,.17*bucket.scale.x/Math.tan(T.MathUtils.degToRad(camera.fov/2))*innerHeight/2)
+ return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,r}
+}
+function refillFrom(id){
+ if(rapid||ammo>=BUCKET)return false
+ filling=id;held=false;touchAim=null
+ return true
+}
 // Project head, handset and marker into pointer coordinates.
 function target(){
  let best=Infinity,hit
@@ -4711,10 +4779,10 @@ function target(){
  return hit
 }
 function fire(){
- if(cool>0)return
- if(!ammo&&!rapid){reload();return}
+ if(cool>0||filling!==null)return
+ if(ammo<1&&!rapid){cool=.2;tone(130,70,.09,.2,'square');return}
  if(!rapid)ammo--
- cool=rapid?.125:.35;kick=.04;refill=0
+ cool=rapid?.125:.35;kick=.04
  let p=target(),end=p?pos(p.active?p.phone:p.h):new V(mx,my,.5).unproject(camera).normalize().multiplyScalar(17)
  // A throw with no viewer under the crosshair may land on the movie screen.
  let screen=null
@@ -4733,21 +4801,28 @@ function impact(q){
  let p=q.p
  if(!p&&!q.screen){if(!q.bonus)streak=0;return}
  if(p&&p.duck)return
- let good=!!p&&p.active,value=good?(q.bonus?200:100):-50
+ const kid=!!p&&p.active&&p.type==='kid'
+ let good=!!p&&p.active&&!kid,value=good?(q.bonus?200:100):kid?-100:-50
+ let text
  if(!p){
   streak=0;ripples.push({...q.screen,age:0});tone(130,48,.32,.3,'sine')
+ }else if(good&&p.hp>1){
+ p.hp--;value=50;dress(p,'cracked');p.flinch=.25
+ tone(300,120,.1,.3,'triangle')
  }else if(good){
+ if(p.type==='texter'||p.type==='caller')value+=100
  p.active=false;p.duck=.91;best=Math.max(best,++streak)
  if(streak%5===0)rapid=4
  vibe=Math.min(100,vibe+11)
  lastRefill=time
  tone(220,58,.13,.45,'triangle');tone(920,1680,.095,.12,'square')
  }else{
- p.angry=1.4;streak=0;vibe-=10;tone(176,61,.39,.18,'sawtooth')
+ p.angry=1.4;streak=0;vibe-=10;if(kid){p.active=false;text='−100 Kid!'}
+ tone(176,61,.39,.18,'sawtooth')
  }
  score+=value
  let a=q.end.clone().project(camera),label=document.createElement('div')
- label.className='float';label.textContent=good?'+'+value:'−50'
+ label.className='float';label.textContent=text||(good?'+'+value:'−50')
  label.style.cssText='left:'+((a.x+1)*50)+'%;top:'+((1-a.y)*50)+'%;color:'+(good?'#ffea68':'#ff6273')
  $('ui').append(label);label.onanimationend=()=>label.remove()
  for(let i=0;i<17;i++){
@@ -4757,9 +4832,13 @@ function impact(q){
 }
 // Advance the simulation in seconds.
 function play(dt){
- time=Math.min(runningTime,time+dt);next-=dt;cool-=dt;refill+=dt;rapid=Math.max(0,rapid-dt)
+ time=Math.min(runningTime,time+dt);next-=dt;cool-=dt;rapid=Math.max(0,rapid-dt);noticeTime-=dt
+ if(rapid)filling=null
+ if(filling!==null&&ammo<BUCKET){
+  const before=Math.floor(ammo);ammo=Math.min(BUCKET,ammo+dt*BUCKET/1.5)
+  if(Math.floor(ammo)>before)tone(240+40*ammo,380+40*ammo,.05,.09,'triangle')
+ }
  if(next<=0){spawn();if(time>10&&rand()<.22)spawn();next=Math.max(.75,1.55-time*.015)*(1-.1*(level-1))*(.84+rand()*.32)}
- if(ammo<8&&refill>.85){ammo++;refill=0}
  if(gesture&&gesture.t>=gesture.cycle)gesture=null
  if(rapid&&held)fire()
  for(let i=shots.length-1;i>=0;i--){
@@ -4790,16 +4869,28 @@ function play(dt){
  }
  for(let p of people){
  if(p.active&&!visible(p)){p.active=false;next=Math.min(.25,next)}
- p.duck=Math.max(0,p.duck-dt);p.angry=Math.max(0,p.angry-dt)
+ p.duck=Math.max(0,p.duck-dt);p.angry=Math.max(0,p.angry-dt);p.flinch=Math.max(0,(p.flinch||0)-dt)
+  // Texters and watches go dark by themselves.
+  if(p.active&&(p.life-=dt)<=0)p.active=false
  }
  // Every lit phone adds to the damage, so letting them pile up ends the movie.
- const phones=people.filter(p=>p.active).length
+ // A call is louder than a text, and a watch bothers nobody.
+ const phones=people.reduce((n,p)=>n+(p.active?({caller:1.6,kid:0}[p.type]??1):0),0)
  if(phones)vibe-=(2+1.5*phones)*dt
  $('score').textContent=score
  const left=Math.ceil(runningTime-time-1e-7)
  $('clock').classList.toggle('low',left<=10)
  $('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')
- $('combo').textContent=rapid?'★ RAPID FIRE  '+Math.ceil(rapid)+'s':streak>1?streak+'× STREAK':''
+ $('combo').textContent=noticeTime>0?notice:rapid?'★ RAPID FIRE  '+Math.ceil(rapid)+'s':streak>1?streak+'× STREAK':''
+ const tip=$('refill'),low=ammo<1
+ tip.hidden=rapid>0||!(filling!==null||low)
+ if(!tip.hidden){
+  const spot=bucketSpot()
+  tip.textContent=filling===null?(matchMedia('(pointer:coarse)').matches?'Hold the bucket to refill':'Hold the bucket or R to refill'):ammo<BUCKET?'Refilling…':'Full'
+  const half=tip.offsetWidth/2+8
+  tip.style.left=Math.max(half,Math.min(innerWidth-half,spot.x))+'px';tip.style.top=(spot.y-spot.r*1.75)+'px'
+ }
+ aim.classList.toggle('empty',low&&!rapid)
  if(vibe<=0){show('over');tone(270,42,.8,.27,'triangle')}
  else if(time>=runningTime){
   // Kernels already thrown still count.
@@ -4819,11 +4910,13 @@ function loop(now){
  const tracking=mode==='run'
  const dx=camera.aspect*(tracking?.112*mx-.155:-.12)
  const dy=tracking?(.036*my-.021)*bucket.scale.x:0
- if(mode!=='pause'){
+ // The tub holds still while it is being refilled.
+ if(mode!=='pause'&&filling===null){
   aimOffset.x=T.MathUtils.damp(aimOffset.x,dx,22,dt)
   aimOffset.y=T.MathUtils.damp(aimOffset.y,dy,22,dt)
  }
  if(tracking)play(dt)
+ fillTub(mode==='run'||mode==='pause'?ammo/BUCKET:1)
  const tick=mode==='intro'?Math.floor(t*24):'road'+Math.floor(time*30)+'/'+vibe
  if(tick!==frame){
   projection.material.color.setHex(0xe2dcf4)
@@ -4843,6 +4936,12 @@ function loop(now){
  for(let p of people){
  let active=mode==='intro'?[8,14].includes(p.n):p.active
  p.phone.visible=active
+ const kind=p.type||'normal',side=Math.sign(p.phone.position.x)||-1
+ // Callers hold the handset to an ear; a watch sits low on the wrist.
+ p.phone.position.set(side*(kind==='caller'?.4:.52),kind==='caller'?.14:kind==='kid'?-.2:.04,.09)
+ p.phone.position.x+=Math.sin(60*t)*.12*(p.flinch||0)
+ // A phone about to go dark blinks its marker.
+ p.phone.children[5].visible=!(p.life<1)||Math.sin(18*t)>0
  p.sign.scale.setScalar(p.depth*(.042+.004*Math.sin(6*t)))
  p.body.position.y=.014*Math.sin(t*1.8+p.n)-.71*Math.sin(p.duck*pi/.91)
  p.h.rotation.y=T.MathUtils.damp(p.h.rotation.y,p.angry>.3?-p.body.parent.rotation.y:pi+(active?.4*Math.sign(p.phone.position.x):.09*Math.sin(t+p.n)),12,dt)
