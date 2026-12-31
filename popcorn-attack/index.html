@@ -18,6 +18,8 @@ button:focus-visible{outline:3px solid #66eaff;outline-offset:3px}
 #menu{position:absolute;top:26.5%;width:100%;transform:translateY(-50%)}
 #menu.below{top:var(--below);transform:none}
 @media(max-aspect-ratio:1/1){#menu.below h1{font-size:16.5em}#menu.below #play{font-size:4.5em}}
+/* Wide screens: a shorter title that sits just under the movie, clear of the hand. */
+@media(min-aspect-ratio:1/1){#menu.below{top:calc(var(--below) - 11em)}#menu.below h1{font-size:11.6em;margin-block:0 .14em}#menu.below #play{font-size:2.4em}}
 h1{font:1000 10.1em/.9 "Arial Black",Arial,sans-serif;letter-spacing:-.056em;margin:0 0 .27em;transform:skew(-9deg) rotate(-4deg);color:#fff9e6;-webkit-text-stroke:.067em #240e37;paint-order:stroke fill;text-shadow:0 .056em #dd6981,0 .097em #270f39,0 .12em .15em #270d39}
 h1 span{display:block;color:#ffdc43;font-size:.86em;text-shadow:0 .062em #f26929,0 .11em #270f39,0 .13em .16em #270d39}
 h1 i{font-size:.48em;vertical-align:middle;letter-spacing:-.04em}
