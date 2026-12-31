@@ -51,6 +51,18 @@ Pausing shows the level, the points scored in it, the total score, the best stre
 
 Texters, callers and kids first appear early in Snowfall, each with a short tip.
 
+### Contagion
+
+A regular phone or a call left on too long lights up the nearest free seat, with a spark jumping across. The marker swells and pulses just before it spreads. The wait is about 6.5 seconds in Snowfall and gets shorter on later levels. Phones stop spreading once eight are lit.
+
+### Retaliation
+
+A kid you hit climbs up on the seat for 3.5 seconds, in a green shirt, blocking your view and your throws.
+
+### Revolt
+
+Every eighth phone you put away, the audience rises in a wave from left to right and turns to look at you. Seven to nine viewers stand for about 4.5 seconds, starting with those you hit. At least half of each row stays seated, so there are gaps to throw through. While anyone is standing, phones do not spread. A warning appears two hits before a revolt.
+
 ## Aiming and scoring
 
 Aim at a glowing phone, its floating exclamation mark, or the distracted viewer’s head. A hit makes the viewer duck, puts the phone away, and scatters popcorn. Viewers without active phones turn around angrily when hit.

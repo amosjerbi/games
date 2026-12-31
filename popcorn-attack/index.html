@@ -4607,10 +4607,11 @@ function start(){
  else if(mode!=='over'){levelScore=best=0;done.length=0}
  for(let q of [...shots,...bits])scene.remove(q.o)
  shots.length=bits.length=0;gesture=null
+ for(const q of sparks.splice(0))scene.remove(q.o)
   if(ripples.length){ripples.length=1;ripples[0].age=2;ripple(0)}
- score=levelScore;time=streak=rapid=cool=noticeTime=0;lastRefill=-1;next=1.2;vibe=100;ammo=BUCKET
+ grudge=0;score=levelScore;time=streak=rapid=cool=noticeTime=0;lastRefill=-1;next=1.2;vibe=100;ammo=BUCKET
  if(!score&&level===1)for(const k in met)delete met[k]
- for(let p of people){p.active=false;p.duck=p.angry=0;p.body.position.y=0;p.type='normal';p.flinch=0;dress(p,'normal')}
+ for(let p of people){p.active=false;p.duck=p.angry=0;p.body.position.y=0;p.type='normal';p.flinch=p.stand=p.wait=p.age=0;p.buttered=false;dress(p,'normal')}
  scene.updateMatrixWorld();spawn()
  }
  show('run');sound();tone(580,950,.13,.18)
@@ -4687,6 +4688,7 @@ const marks={
  kid:badge('#6dff8b','#05331a',c=>{c.lineWidth=10;c.lineCap='round';c.strokeRect(38,38,52,52);c.beginPath();c.moveTo(52,36);c.lineTo(54,14);c.lineTo(74,14);c.lineTo(76,36);c.moveTo(52,92);c.lineTo(54,114);c.lineTo(74,114);c.lineTo(76,92);c.moveTo(64,50);c.lineTo(64,66);c.lineTo(76,66);c.stroke()})
 }
 const hues={normal:[0x27caff,0x5afcff,0xddffff],texter:[0xffb21e,0xffe066,0xfff1b8],caller:[0xff5a2b,0xff9466,0xffd9c7],kid:[0x2bff6a,0x8affa8,0xd5ffdf]}
+const greenShirt=lit(0x1fa85a)
 function dress(p,look){
  p.look=look
  const kind=look==='cracked'?'caller':look,kid=kind==='kid'
@@ -4696,8 +4698,13 @@ function dress(p,look){
  body.scale.set(kid?.2:.266,kid?.2:.455,.06);screen.scale.set(kid?.14:.216,kid?.14:.38,.02)
  g1.scale.set(kid?.8:1.62,kid?.8:1.65,1);g2.scale.set(kid?.42:.78,kid?.5:1,1);beam.visible=!kid
  p.h.scale.setScalar(kid?.27:.35)
+ // Kids wear green, like the light on their watch, and borrow the clean-shaven face.
+ const shirt=p.body.children[1]
+ p.shirt||=shirt.material;shirt.material=kid?greenShirt:p.shirt
+ const front=p.h.getObjectByName('Painted face'),young=heads[0].getObjectByName('Painted face')
+ if(front?.material){p.grown||=front.material;front.material=kid?young.material:p.grown}
 }
-const lessons={texter:'Fast texter: 200 points',caller:'Caller: hit twice',kid:'Kid with a watch: hold fire'}
+const lessons={restless:'They’re getting restless',spread:'Phones spread: stop them early',block:'They’re in your way!',texter:'Fast texter: 200 points',caller:'Caller: hit twice',kid:'Kid with a watch: hold fire'}
 const met={}
 let notice='',noticeTime=0
 function pick(){
@@ -4710,15 +4717,67 @@ function pick(){
  if(clock>6&&r<.48)return 'texter'
  return 'normal'
 }
-function spawn(){
- let list=people.filter(p=>!p.active&&!p.duck&&!p.angry&&visible(p))
- if(!list.length)return
- let p=list[Math.floor(rand()*list.length)];p.active=true
- const kind=pick()
+function teach(key){if(lessons[key]&&!met[key]){met[key]=true;notice=lessons[key];noticeTime=2.6}}
+const free=p=>!p.active&&!p.duck&&!p.angry&&!p.stand&&visible(p)
+function light(p,kind){
+ p.active=true;p.age=0
  p.type=kind;p.hp=kind==='caller'?2:1;p.life=kind==='texter'?3.2:kind==='kid'?3.5:Infinity
- dress(p,kind)
- if(lessons[kind]&&!met[kind]){met[kind]=true;notice=lessons[kind];noticeTime=2.6}
+ dress(p,kind);teach(kind)
 }
+// Every phone put away leaves someone buttered. Enough of them and they rise together.
+const REVOLT=8
+let grudge=0
+function revolt(){
+ grudge=0;notice='Revolt!';noticeTime=2.2
+ const at=new Map(people.map(p=>[p,onScreen(p.h).x]))
+ // Those already hit go first, and others join until there is a crowd.
+ const order=[...people].sort((a,b)=>(b.buttered-a.buttered)||rand()-.5)
+ const rows=new Map(),size=new Map()
+ for(const p of people)size.set(p.seatDepth,(size.get(p.seatDepth)||0)+1)
+ let n=0
+ for(const p of order){
+  // Half of each row stays seated, so there are always gaps to throw through.
+  const taken=rows.get(p.seatDepth)||0
+  if(n>=9||taken>=Math.ceil(size.get(p.seatDepth)/2)||p.stand>0||(n>=7&&!p.buttered))continue
+  rows.set(p.seatDepth,taken+1);n++
+  // The wave runs from left to right.
+  p.wait=.05+Math.max(0,Math.min(1,at.get(p)/innerWidth))*1.1
+  p.total=p.stand=4.5;p.tall=.65*Math.min(1,(p.depth/12)**1.5);p.angry=p.wait+p.total
+  p.active=false;p.duck=0;p.buttered=false
+ }
+ tone(70,210,1.1,.3,'sawtooth')
+}
+function spawn(){
+ let list=people.filter(free)
+ if(list.length)light(list[Math.floor(rand()*list.length)],pick())
+}
+// A call or a text left on too long sets off the nearest neighbour.
+const patience=()=>7.1-.6*level
+const catching=p=>p.active&&(p.type==='normal'||p.type==='caller')
+const sparks=[]
+function onScreen(o){const v=pos(o).project(camera);return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight}}
+function spread(from){
+ const a=onScreen(from.h)
+ let near,best=Infinity
+ for(const p of people){
+  if(!free(p))continue
+  const b=onScreen(p.h),d=Math.hypot(b.x-a.x,(b.y-a.y)*1.6)
+  if(d<best){best=d;near=p}
+ }
+ if(!near)return
+ light(near,'normal');teach('spread')
+ // A spark jumps across to show where it came from.
+ const o=glow(scene,0,0,0,1,1,0x8ff4ff,1);o.material.depthTest=false
+ sparks.push({o,from:pos(from.phone),to:pos(near.phone),size:from.depth*.07,t:0})
+ tone(520,1040,.12,.08,'square')
+}
+// Where a standing viewer covers the screen, in pixels.
+function cover(p){
+ const head=onScreen(p.h),r=innerHeight*.51/p.depth*p.body.scale.x*1.25
+ return{left:head.x-r,right:head.x+r,top:head.y-r,bottom:head.y+r*3.2}
+}
+const standing=p=>p.stand>0&&!(p.wait>0)
+const inside=(c,x,y)=>x>c.left&&x<c.right&&y>c.top&&y<c.bottom
 function move(e){
  mx=e.clientX/innerWidth*2-1;my=1-e.clientY/innerHeight*2
  aim.style.left=e.clientX+'px';aim.style.top=e.clientY+'px'
@@ -4767,16 +4826,18 @@ function refillFrom(id){
 }
 // Project head, handset and marker into pointer coordinates.
 function target(){
+ const x=(mx+1)/2*innerWidth,y=(1-my)/2*innerHeight
+ const wall=people.filter(p=>standing(p)&&inside(cover(p),x,y)).sort((a,b)=>a.depth-b.depth)[0]
  let best=Infinity,hit
  for(let p of people){
- if(p.duck)continue
+ if(p.duck||standing(p)||(wall&&p.depth>=wall.depth))continue
  for(let obj of p.active?[p.h,p.phone,p.sign]:[p.h]){
  let v=pos(obj).project(camera),distance=Math.hypot((v.x-mx)*camera.aspect,v.y-my)*innerHeight/2
  let size=Math.max(14,innerHeight*(obj===p.sign?.29:.51)/p.depth)
  if(distance<size&&distance/size-(p.active?.45:0)<best){best=distance/size-(p.active?.45:0);hit=p}
  }
  }
- return hit
+ return hit||wall
 }
 function fire(){
  if(cool>0||filling!==null)return
@@ -4801,6 +4862,7 @@ function impact(q){
  let p=q.p
  if(!p&&!q.screen){if(!q.bonus)streak=0;return}
  if(p&&p.duck)return
+ if(p&&standing(p)){streak=0;tone(150,70,.12,.25,'triangle');scatter(q.end);return}
  const kid=!!p&&p.active&&p.type==='kid'
  let good=!!p&&p.active&&!kid,value=good?(q.bonus?200:100):kid?-100:-50
  let text
@@ -4811,13 +4873,14 @@ function impact(q){
  tone(300,120,.1,.3,'triangle')
  }else if(good){
  if(p.type==='texter'||p.type==='caller')value+=100
+ p.buttered=true;if(++grudge===REVOLT-2)teach('restless')
  p.active=false;p.duck=.91;best=Math.max(best,++streak)
  if(streak%5===0)rapid=4
  vibe=Math.min(100,vibe+11)
  lastRefill=time
  tone(220,58,.13,.45,'triangle');tone(920,1680,.095,.12,'square')
  }else{
- p.angry=1.4;streak=0;vibe-=10;if(kid){p.active=false;text='−100 Kid!'}
+ p.angry=1.4;streak=0;vibe-=10;if(kid){p.active=false;text='−100 Kid!';p.total=p.stand=3.5;p.tall=1;p.wait=0;p.angry=3.5;notice=lessons.block;noticeTime=1.8}
  tone(176,61,.39,.18,'sawtooth')
  }
  score+=value
@@ -4825,8 +4888,11 @@ function impact(q){
  label.className='float';label.textContent=text||(good?'+'+value:'−50')
  label.style.cssText='left:'+((a.x+1)*50)+'%;top:'+((1-a.y)*50)+'%;color:'+(good?'#ffea68':'#ff6273')
  $('ui').append(label);label.onanimationend=()=>label.remove()
+ scatter(q.end)
+}
+function scatter(at){
  for(let i=0;i<17;i++){
- let o=mesh(scene,round,i%2?gold:butter[1],...q.end.toArray());o.scale.setScalar(rand()*.08+.04)
+ let o=mesh(scene,round,i%2?gold:butter[1],...at.toArray());o.scale.setScalar(rand()*.08+.04)
  bits.push({o,v:new V(rand()*5-2.5,rand()*4+.5,rand()*3),t:.55})
  }
 }
@@ -4838,7 +4904,7 @@ function play(dt){
   const before=Math.floor(ammo);ammo=Math.min(BUCKET,ammo+dt*BUCKET/1.5)
   if(Math.floor(ammo)>before)tone(240+40*ammo,380+40*ammo,.05,.09,'triangle')
  }
- if(next<=0){spawn();if(time>10&&rand()<.22)spawn();next=Math.max(.75,1.55-time*.015)*(1-.1*(level-1))*(.84+rand()*.32)}
+ if(next<=0){spawn();if(time>10&&rand()<.22)spawn();next=1.2*Math.max(.75,1.55-time*.015)*(1-.1*(level-1))*(.84+rand()*.32)}
  if(gesture&&gesture.t>=gesture.cycle)gesture=null
  if(rapid&&held)fire()
  for(let i=shots.length-1;i>=0;i--){
@@ -4863,6 +4929,11 @@ function play(dt){
  q.o.rotation.set(q.releaseRotation.x+18*u,q.releaseRotation.y+22*u,q.releaseRotation.z);q.o.scale.setScalar(q.startSize*(1-flight)+.175*flight*kernelScale)
  if(u===1){impact(q);scene.remove(q.o);shots.splice(i,1)}
  }
+ for(let i=sparks.length-1;i>=0;i--){
+  const q=sparks[i],u=Math.min(1,(q.t+=dt)/.45)
+  q.o.position.lerpVectors(q.from,q.to,u);q.o.position.y+=Math.sin(u*pi)*q.size*3;q.o.scale.setScalar(q.size*(1.4-u*.5))
+  if(u===1){scene.remove(q.o);sparks.splice(i,1)}
+ }
  for(let i=bits.length-1;i>=0;i--){
  let q=bits[i];q.v.y-=13*dt;q.o.position.addScaledVector(q.v,dt);q.o.rotation.x+=dt*15
  if((q.t-=dt)<=0){scene.remove(q.o);bits.splice(i,1)}
@@ -4872,7 +4943,10 @@ function play(dt){
  p.duck=Math.max(0,p.duck-dt);p.angry=Math.max(0,p.angry-dt);p.flinch=Math.max(0,(p.flinch||0)-dt)
   // Texters and watches go dark by themselves.
   if(p.active&&(p.life-=dt)<=0)p.active=false
+  if(p.wait>0)p.wait-=dt;else p.stand=Math.max(0,(p.stand||0)-dt)
+  if(catching(p)&&!people.some(q=>q.stand>0)&&(p.age+=dt)>patience()&&people.filter(q=>q.active).length<8){p.age=0;spread(p)}
  }
+ if(grudge>=REVOLT&&!people.some(q=>q.stand>0))revolt()
  // Every lit phone adds to the damage, so letting them pile up ends the movie.
  // A call is louder than a text, and a watch bothers nobody.
  const phones=people.reduce((n,p)=>n+(p.active?({caller:1.6,kid:0}[p.type]??1):0),0)
@@ -4943,9 +5017,22 @@ function loop(now){
  // A phone about to go dark blinks its marker.
  p.phone.children[5].visible=!(p.life<1)||Math.sin(18*t)>0
  p.sign.scale.setScalar(p.depth*(.042+.004*Math.sin(6*t)))
- p.body.position.y=.014*Math.sin(t*1.8+p.n)-.71*Math.sin(p.duck*pi/.91)
- p.h.rotation.y=T.MathUtils.damp(p.h.rotation.y,p.angry>.3?-p.body.parent.rotation.y:pi+(active?.4*Math.sign(p.phone.position.x):.09*Math.sin(t+p.n)),12,dt)
+ // A kid who was hit climbs up on the seat, right in the line of sight.
+ const up=standing(p)?Math.max(0,Math.min(1,(p.total-p.stand)/.25,p.stand/.3)):0,tall=p.tall||1
+ p.body.position.y=.014*Math.sin(t*1.8+p.n)-.71*Math.sin(p.duck*pi/.91)+1.25*tall*up
+ p.body.position.z=tall*up
+ p.body.scale.setScalar(1+1.1*tall*up);p.h.position.y=.13*up
+ if(up&&!p.legs)p.legs=mesh(p.body,cube,p.body.children[1].material,0,-1.45,0),p.legs.scale.set(.9,1.3,.5)
+ if(p.legs)p.legs.visible=up>0,p.legs.material=p.body.children[1].material
+ // The marker swells when a phone is about to set off the next seat.
+ if(catching(p)&&p.age>patience()-1.5)p.sign.scale.multiplyScalar(1.2+.18*Math.sin(18*t))
+ p.h.rotation.y=T.MathUtils.damp(p.h.rotation.y,p.angry>.3&&!(p.wait>0)?-p.body.parent.rotation.y:pi+(active?.4*Math.sign(p.phone.position.x):.09*Math.sin(t+p.n)),12,dt)
  p.h.rotation.x=p.angry?-.19:active?-.16:0
+ }
+ for(const w of people){
+  if(!standing(w))continue
+  const c=cover(w)
+  for(const p of people)if(p!==w&&p.depth>w.depth){const at=onScreen(p.sign);if(inside(c,at.x,at.y))p.phone.children[5].visible=false}
  }
  renderer.render(scene,camera);requestAnimationFrame(loop)
 }
